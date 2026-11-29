@@ -104,9 +104,7 @@ od_grid_packet_reset1:
 .thumb_func
 od_grid_fixed_reset:
  GRID_SAVE
- ldr r0,=0x18e82ec
- movs r1,#4
- bl od_grid_forget_range
+ bl od_grid_fixed_init
  GRID_RESTORE
  movw r0,#0x7f98
  ldr pc,=0xaacfa5
@@ -122,3 +120,10 @@ od_grid_aa_original:
  add r7,sp,#12
  ldr pc,=0x414f49
  .ltorg
+
+.section .text.od_grid_upload_gate,"ax",%progbits
+.global od_grid_upload_gate
+.thumb_func
+od_grid_upload_gate:
+ ldr r2,[r6,#28]
+ b.w od_grid_upload

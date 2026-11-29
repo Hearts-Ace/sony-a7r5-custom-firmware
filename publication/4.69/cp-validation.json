@@ -1,0 +1,28 @@
+{
+  "cp_sha256": "1d3c814c7189e25ed95917d30aed6923dacead9c7412fc8a04a08a08651525db",
+  "baseline_cp_sha256": "ae308e6d692bb0ac1e6390f0981ca7b222551a6a9566b440b4b573b423a4c533",
+  "live_grid_upload_cases": 32,
+  "concurrent_write_or_reset_cases": 2,
+  "photo_frame_end_abi_cases": 12,
+  "prior_native_handoff_cases": 16,
+  "receive_lock_cases": 17,
+  "gamma_cases": 490,
+  "same_grid_nine_frames": {
+    "baseline_uploads": 9,
+    "candidate_uploads": 1
+  },
+  "resident_bytes": 8040,
+  "resident_capacity_bytes": 8064,
+  "evidence_sha256": {
+    "grid-upload-replay.json": "3e6992f1f4f73ae1388b08a1f9ca3ea1f60d3778cfec53121214deb169fd3416",
+    "handoff.json": "df8918997cccff1062e15af87d44be6b544ed746ecdcd4cb2adca5cbcdd51e5b",
+    "receive.json": "43fe5c971dfdaca253f9a6350a27bb0fb3a449317201474bfe23921cc2542675",
+    "gamma.json": "615aa5529eb8145ac9c3f4ce33f8239fdbecce7a7cf4c7a2b5919b0f0037c413"
+  },
+  "limits": [
+    "Memory-mapped hardware and synchronization service calls are fixtures.",
+    "The fixed live AA entry, uploader, table writes and photo epilogues execute actual Thumb instructions.",
+    "No optical or video capture."
+  ],
+  "device_acceptance_tested": false
+}

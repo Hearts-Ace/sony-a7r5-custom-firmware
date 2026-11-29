@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the R5 4.67 build offline from original R5 inputs.
+"""Package the R5 4.69 build offline from original R5 inputs.
 
 Reviewed AP/CP/WBI/AVCAM/MPR replacements are verified independently. Factory defaults remain original.
 No camera or block-device access is performed.
@@ -31,8 +31,8 @@ from signature import (require, digest_file, inspect, hashes_and_signature, veri
 from image_io import digest_stream
 
 OUT=None
-VERSION='4.67'
-TAG='467'
+VERSION='4.69'
+TAG='469'
 TAR=None
 NAME='BODYDATA.DAT'
 REFERENCE_DAT=None

@@ -55,18 +55,57 @@ od_photo_color_gate:
  .ltorg
 .endm
 FRAME_END od_live_frame_end,0x584,0x230bf7,0x580
-FRAME_END od_photo_end0,0x8e8,0x71771f,0x8e0
-FRAME_END od_photo_end1,0x8e4,0x7179bf,0x8e0
-FRAME_END od_photo_end2,0x8e8,0x717c45,0x8e0
-FRAME_END od_photo_end3,0x8ec,0x717f41,0x8e0
-FRAME_END od_photo_end4,0x8ec,0x71823d,0x8e0
-FRAME_END od_photo_end5,0x8e8,0x7184d1,0x8e0
-FRAME_END od_photo_end6,0x8e8,0x7187c9,0x8e0
-FRAME_END od_photo_end7,0x8e4,0x718acb,0x8e0
-FRAME_END od_photo_end8,0x8e8,0x718d51,0x8e0
-FRAME_END od_photo_end9,0x8e8,0x718fb7,0x8e0
-FRAME_END od_photo_end10,0x8e8,0x71921f,0x8e0
-FRAME_END od_photo_end11,0x8ec,0x719585,0x8e0
+
+.macro PHOTO_FRAME_END name, extent, resume
+.section .text.\name,"ax",%progbits
+.global \name
+.thumb_func
+\name:
+ push {r0-r3,r12,lr}
+ ldr r2,=\resume
+ b.w od_photo_end_\extent
+ .ltorg
+.endm
+
+PHOTO_FRAME_END od_photo_end0,8e8,0x71771f
+PHOTO_FRAME_END od_photo_end1,8e4,0x7179bf
+PHOTO_FRAME_END od_photo_end2,8e8,0x717c45
+PHOTO_FRAME_END od_photo_end3,8ec,0x717f41
+PHOTO_FRAME_END od_photo_end4,8ec,0x71823d
+PHOTO_FRAME_END od_photo_end5,8e8,0x7184d1
+PHOTO_FRAME_END od_photo_end6,8e8,0x7187c9
+PHOTO_FRAME_END od_photo_end7,8e4,0x718acb
+PHOTO_FRAME_END od_photo_end8,8e8,0x718d51
+PHOTO_FRAME_END od_photo_end9,8e8,0x718fb7
+PHOTO_FRAME_END od_photo_end10,8e8,0x71921f
+PHOTO_FRAME_END od_photo_end11,8ec,0x719585
+
+.section .text.od_photo_end_common,"ax",%progbits
+.thumb_func
+od_photo_end_8e4:
+ movw r1,#0x8e4
+ b.n od_photo_end_common
+.thumb_func
+od_photo_end_8e8:
+ movw r1,#0x8e8
+ b.n od_photo_end_common
+.thumb_func
+od_photo_end_8ec:
+ movw r1,#0x8ec
+.thumb_func
+od_photo_end_common:
+ mrs r12,apsr
+ push {r4,r12}
+ push {r2,r3}
+ add r0,sp,#40
+ bl od_native_frame_end
+ pop {r2,r3}
+ /* The displaced ADD discarded this frame word. Use it for the resume PC
+  * only after owner retirement so no continuation data lives below SP. */
+ str.w r2,[sp,#0x8fc]
+ RESTORE_VOLATILES
+ addw sp,sp,#0x8dc
+ pop {pc}
 
 .section .text.od_task_retire_gate,"ax",%progbits
 .global od_task_retire_gate

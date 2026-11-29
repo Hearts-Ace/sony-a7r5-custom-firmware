@@ -2,6 +2,7 @@
 #include "context.h"
 #include "owners.h"
 #include "grid_owners.h"
+#include "control.h"
 
 #define PTR(T,x) ((T *)(uintptr_t)(x))
 #define ORDER 0xe8c1d8u
@@ -33,6 +34,17 @@ unsigned od_grid_source(const uint32_t *work, const uint32_t *out)
     uint8_t *state = PTR(uint8_t, out[2]);
     uint32_t *field = (void *)(state + 0x20);
     unsigned index = PTR(const uint8_t, out[4])[0xb];
+
+    /* A native live LUT write owns the handshake until its final ack drops.
+     * Taking over mid-write skips the only native clear of state+0x28. */
+    if (!root[1]) {
+        unsigned count = PTR(const uint8_t, out[3])[0x27];
+        if ((count - 1u < 4u && state[0x28]) ||
+            (count == 5u && root[0x359])) {
+            (void)od_grid_state_stock(state);
+            return 0;
+        }
+    }
     struct r5g_lease pin;
     const struct od_context *c = od_work_pin(work, &pin);
     if (!od_match(c, work, env[0x25], 1) || root[0x36]) {
@@ -112,10 +124,12 @@ void od_grid_aa(uint32_t d, uint32_t a, uint32_t flags, const uint8_t *desc,
     extern void od_grid_aa_original(uint32_t, uint32_t, uint32_t, const uint8_t *, uint32_t, uint32_t);
     const uint32_t *source = (const void *)(desc + 0x14);
     uint32_t word = __atomic_load_n(source, __ATOMIC_ACQUIRE);
-    uint8_t local[28] __attribute__((aligned(4)));
+    uint8_t local[32] __attribute__((aligned(4)));
     for (unsigned i = 0; i < 28; ++i)
         local[i] = desc[i];
     uint32_t *packed = (void *)(local + 0x14);
+    uint32_t *upload_tag = (void *)(local + 28);
+    *upload_tag = 0;
     /* Even a stock read must not send the mutable original descriptor to AA
      * after classification. Its writer could install a token before the
      * original upload branch's pointer load. The local word is stable. */
@@ -135,8 +149,66 @@ void od_grid_aa(uint32_t d, uint32_t a, uint32_t flags, const uint8_t *desc,
         c = 0;
     }
     *packed = c ? (uint32_t)(uintptr_t)c->packed_grid[level] : 0;
+    if (c && (uintptr_t)desc == 0x18e82d8u)
+        *upload_tag = word & 0x0fffffffu;
     od_grid_aa_original(d, a, flags, local, copy, dst);
     od_work_drop(&pin);
+}
+
+/* The top nibble tracks concurrent native writers and invalidation during a
+ * write. The low 28 bits identify a completed generation and strength. */
+#define GRID_WRITER 0x10000000u
+#define GRID_WRITERS 0x70000000u
+#define GRID_INVALIDATED 0x80000000u
+
+void od_grid_upload(const void *device, const void *source, uint32_t tag)
+{
+    void (*upload)(const void *, const void *) = (void *)(uintptr_t)0x757069u;
+    unsigned id = ((unsigned (*)(const void *))(uintptr_t)0x25df9du)(device);
+    if (id >= 4) {
+        upload(device, source);
+        return;
+    }
+    uint32_t *slot = &OD_STATE->grid_uploaded[id];
+    uint32_t before = __atomic_load_n(slot, __ATOMIC_ACQUIRE);
+    uint32_t next;
+    do {
+        if (tag && before == tag)
+            return;
+        next = (before & GRID_WRITERS) + GRID_WRITER;
+        if (before & GRID_WRITERS)
+            next |= GRID_INVALIDATED;
+    } while (!__atomic_compare_exchange_n(slot, &before, next, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE));
+
+    upload(device, source);
+    before = __atomic_load_n(slot, __ATOMIC_ACQUIRE);
+    do {
+        next = (before & GRID_WRITERS) - GRID_WRITER;
+        if (next)
+            next |= GRID_INVALIDATED;
+        else if (!(before & GRID_INVALIDATED))
+            next = tag;
+    } while (!__atomic_compare_exchange_n(slot, &before, next, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE));
+}
+
+static void od_grid_invalidate_uploads(void)
+{
+    for (unsigned id = 0; id < 4; ++id) {
+        uint32_t *slot = &OD_STATE->grid_uploaded[id];
+        uint32_t before = __atomic_load_n(slot, __ATOMIC_ACQUIRE);
+        uint32_t next;
+        do {
+            next = before & GRID_WRITERS;
+            if (next)
+                next |= GRID_INVALIDATED;
+        } while (!__atomic_compare_exchange_n(slot, &before, next, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE));
+    }
+}
+
+void od_grid_fixed_init(void)
+{
+    od_grid_invalidate_uploads();
+    od_grid_forget_range(0x18e82ecu, 4);
 }
 
 /* The live ping-pong copy starts at native output +0x908. The grid state
@@ -157,6 +229,7 @@ void *od_grid_live_copy(uint8_t *dst, const uint8_t *src, uint32_t size)
 void *od_grid_live_reset(void *dst, uint32_t size)
 {
     void *(*zero)(void *,uint32_t) = (void *)(uintptr_t)0x5f58b0u;
+    od_grid_invalidate_uploads();
     od_grid_forget_range((uintptr_t)dst, size);
     return zero(dst, size);
 }

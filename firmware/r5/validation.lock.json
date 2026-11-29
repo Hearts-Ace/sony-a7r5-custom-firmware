@@ -1,12 +1,12 @@
 {
-  "version": "4.67",
+  "version": "4.69",
   "release_status": "unverified_candidate",
   "passed": false,
   "offline_only": true,
   "device_acceptance_tested": false,
   "components": {
     "AP": "7cbe4534c6b61dbec09044411279dc358668b8ba42d1fefed219e4de47b15266",
-    "CP": "19b416ba87568efc49f5a6694d02aa881f38649c41c6f3ec0130cd83792f609c",
+    "CP": "1d3c814c7189e25ed95917d30aed6923dacead9c7412fc8a04a08a08651525db",
     "AVCAM": "63005d933ba4d9d12d95fca97f1ba8a4627c64ab94d54be66f095bfd85396e15",
     "MPR": "ec691ef38a03d8b147dbb46e56f262e8103eda200dba649365e724d751307618"
   },
@@ -28,13 +28,13 @@
     },
     {
       "id": "cp-receive",
-      "path": "evidence/r5-receive.json",
-      "sha256": "17742a58c6578b0ea8d40066e32a86c6bf9ae9bc2b0ec76a57c6438e053dfc3b"
+      "path": "publication/4.69/cp-validation.json",
+      "sha256": "d1adfb1a816b31563a9143ac0347411188ed01d6594902abf731a3c783d6a258"
     },
     {
       "id": "cp-gamma",
-      "path": "evidence/r5-gamma.json",
-      "sha256": "6e7461282ff5fcc872a801e68e006970900405b237aba48c791d5a0926cac024"
+      "path": "publication/4.69/cp-validation.json",
+      "sha256": "d1adfb1a816b31563a9143ac0347411188ed01d6594902abf731a3c783d6a258"
     },
     {
       "id": "live-static",
@@ -115,6 +115,16 @@
       "id": "r5-snapshot",
       "path": "evidence/r5-snapshot.json",
       "sha256": "e7289d8fd838a82a58ffa42c28796acf82e1b9a63a73e46986aa49fb1dfe4e43"
+    },
+    {
+      "id": "sq-grid-handoff",
+      "path": "publication/4.69/cp-validation.json",
+      "sha256": "d1adfb1a816b31563a9143ac0347411188ed01d6594902abf731a3c783d6a258"
+    },
+    {
+      "id": "fixed-grid-repeat-upload",
+      "path": "publication/4.69/cp-validation.json",
+      "sha256": "d1adfb1a816b31563a9143ac0347411188ed01d6594902abf731a3c783d6a258"
     }
   ],
   "owner_handoff": {
@@ -195,6 +205,8 @@
     "4.67 从 4.65 冻结源码派生，按用户提供的 R5 audit-fixes-20261123 修复；4.66 只作为失败对照。",
     "中间 M4 clone、HEIF Notify 副本和 JPEG EXIF 替代原型已撤销；最终以参考 R5 的局部 view、显影后同步和私有 MPR 写头方案为准。",
     "离线回放不等同机身完整调度、物理介质写入或连续拍摄实测；参考包实机反馈不替代本包验收。",
-    "继续按参考 R5 清理 4.65/4.66 的快照跨代发布与回池返回值误判；前一中间 CP 作为负例证据保留。"
+    "继续按参考 R5 清理 4.65/4.66 的快照跨代发布与回池返回值误判；前一中间 CP 作为负例证据保留。",
+    "4.68 只验证原厂 live LUT 握手进行中出现自定义 owner 的交接。Owner 出现时点及 ack 为夹具，尚无本机 S&Q 录制验收。",
+    "4.69 固定 AA 路径回放观察实际原厂搬表指令与模拟 MMIO。S&Q 录制及切回照片取景的实机闪烁待复测。"
   ]
 }

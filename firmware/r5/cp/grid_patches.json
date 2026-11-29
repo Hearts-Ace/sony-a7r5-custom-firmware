@@ -89,5 +89,12 @@
     "kind": "b",
     "target": "od_grid_aa",
     "reason": "Decode generation/strength once at the sole AA function entry; pin exact native task or retained field owner across the original synchronous copy/upload"
+  },
+  {
+    "va": "0x415020",
+    "before": "42f322f8",
+    "kind": "bl",
+    "target": "od_grid_upload_gate",
+    "reason": "Skip repeated fixed live AA writes of the same generation and strength to the same CamCore SRAM"
   }
 ]

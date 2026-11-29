@@ -1,7 +1,7 @@
 {
   "source_only": true,
   "old_runtime_filter_code_imported": false,
-  "source_baseline": "Frozen 4.65 source and R5 audit-fixes-20261123 reference; the build consumes only the bundled source, locked official R5 4.00 binaries and external signing material",
+  "source_baseline": "Frozen 4.69 runtime, including R5 audit-fixes-20261123 aspect storage; the build consumes only the bundled source, locked official R5 4.00 binaries and external signing material",
   "files": [
     {
       "path": "inputs.lock.json",
@@ -40,7 +40,7 @@
     },
     {
       "path": "lib/package.py",
-      "sha256": "c773014d35c23ea3e2d95aa7b92e701909d02684214b7997c235d84c4f5aa6ac",
+      "sha256": "d5611acc92483e86fc20fcd052b479d201eaa1f928f06fa25123978b278fd1f0",
       "imported_source": "projects/firmware/development/prepared-submit464/build_support/lib/package.py",
       "imported_sha256": "0675df4b9d8e2d0ee827edbd2833ab93e513abcb8bbecd5512037a8b11144f4e",
       "modified": true
