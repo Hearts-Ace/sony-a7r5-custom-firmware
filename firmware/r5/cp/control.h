@@ -10,7 +10,7 @@ struct od_state {
     uint32_t accept_pending;
     struct od_owners owners;
     struct od_grid_owners grid;
-    uint32_t grid_uploaded[4];
+    uint32_t grid_built[4];
 };
 #define OD_STATE ((struct od_state *)(uintptr_t)0x1a39698u)
 _Static_assert(sizeof(struct od_state)<=2408,"reserved BSS gap");

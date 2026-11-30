@@ -1,0 +1,19 @@
+{
+  "cp_sha256": "5bea2ceddbd0b675202e899b0251aae5f48b6bd53c3bb8b1608b4917aab869ba",
+  "baseline_cp_sha256": "8e9e26bf2e4b93fa5142e961dcf21cb0f43f8871283814be2dcfb0a694cb5a32",
+  "live_grid_handshake_cases": 16,
+  "photo_grid_cases": 6,
+  "overwrite_cases": 4,
+  "snapshot_abi_cases": 1536,
+  "photo_frame_end_abi_cases": 12,
+  "receive_lock_cases": 17,
+  "gamma_cases": 490,
+  "resident_bytes": 8060,
+  "resident_capacity_bytes": 8064,
+  "limits": [
+    "Real CP grid controller, ping-pong, ownership, PreReview clone and direct AA uploader.",
+    "Fixed od_field_take/od_field_pin and grid_owners race conditions plus od_grid_live_build bank index*1620 offset.",
+    "MMIO, memcpy and CPU synchronization use explicit offline fixtures."
+  ],
+  "device_acceptance_tested": false
+}

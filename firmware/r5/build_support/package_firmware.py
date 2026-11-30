@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream a fully verified local 4.69 DAT from the original archive.
+"""Stream a fully verified local 4.73 DAT from the original archive.
 
 Only the final DAT and replacement members are stored. No second complete TAR,
 FDAT plaintext or previous custom-firmware archive is created or consumed.
@@ -32,7 +32,7 @@ def main():
     config = load_inputs(args.inputs, signing=True)
     report = json.loads((args.build / 'build.json').read_text())
     match_components(validation, report['components'])
-    assert report['passed'] and report['version'] == '4.69'
+    assert report['passed'] and report['version'] == '4.73'
     assert set(report['partitions']) == {'nflasha3', 'nflasha5', 'nflasha8', 'nflasha15'}
     for name, row in report['partitions'].items():
         assert identity(args.build / 'partitions' / name) == row
@@ -88,12 +88,12 @@ def main():
     expected_changed.add('0701_part_image_sum/part_image.sum')
     assert {row['member'] for row in facts if row['changed_from_stock']} == expected_changed
     assert set(replacements) == expected_changed
-    save(evidence / 'archive_verification_469.json', archive_receipt)
+    save(evidence / 'archive_verification_472.json', archive_receipt)
     package.ROOT = out / 'work'
     package.OUT = out
     package.TAR = overlay
-    package.VERSION = '4.69'
-    package.TAG = '469'
+    package.VERSION = '4.73'
+    package.TAG = '472'
     package.NAME = 'BODYDATA.DAT'
     package.REFERENCE_DAT = args.reference_dat.expanduser().resolve() if args.reference_dat else None
     package.components = lambda: dict(upstream_commit='086df3b1e33dfa0206553ac2bb003535c58ddb80', components=report['components'])
@@ -114,7 +114,7 @@ def main():
         device_acceptance_tested=False)
     save(out / 'verification.json', receipt)
     check()
-    print(json.dumps(dict(passed=True, version='4.69', output_sha256=receipt['output_sha256'],
+    print(json.dumps(dict(passed=True, version='4.73', output_sha256=receipt['output_sha256'],
         all_plaintext_verified=True, camera_io=False), ensure_ascii=False))
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build R5 4.69 from immutable original inputs and the locked current source.
+"""Build R5 4.73 from immutable original inputs and the locked current source.
 
 No camera, SD-card, USB, deployment or network operation exists here. The all
 stage requires a reviewed or explicitly unverified offline candidate receipt
@@ -99,7 +99,7 @@ def main():
             package_args += ['--reference-dat', args.reference_dat.expanduser().resolve()]
         run('05-package', SUPPORT / 'package_firmware.py', *package_args)
     check()  # All build intermediates must remain outside the source tree.
-    report = dict(passed=True, version='4.69', stage=args.stage,
+    report = dict(passed=True, version='4.73', stage=args.stage,
         source_lock_sha256=sha(HERE / 'sources.lock.json'), source_files=len(lock),
         components={key:dict(path=str(path.relative_to(out)), **actual[key]) for key,path in components.items()},
         partition_manifest=str((partitions / 'build.json').relative_to(out)),

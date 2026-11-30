@@ -140,6 +140,13 @@
     "reason": "od_capture_snapshot"
   },
   {
+    "va": "0xaddd5a",
+    "before": "17f730e2",
+    "kind": "bl",
+    "target": "od_clone_task_settings",
+    "reason": "Retain the exact source task color owner across the native compact settings clone"
+  },
+  {
     "va": "0xafcb80",
     "before": "f8f61ce3",
     "kind": "bl",

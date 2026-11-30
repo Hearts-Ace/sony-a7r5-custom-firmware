@@ -14,6 +14,34 @@
     "reason": "Take an independent generation reference for the native state snapshot"
   },
   {
+    "va": "0x231130",
+    "before": "00f080f8",
+    "kind": "bl",
+    "target": "od_grid_live_changed",
+    "reason": "Detect custom table changes at the native live start check"
+  },
+  {
+    "va": "0x231202",
+    "before": "00f017f8",
+    "kind": "bl",
+    "target": "od_grid_live_changed",
+    "reason": "Detect custom table changes while native live acknowledgement is pending"
+  },
+  {
+    "va": "0x231152",
+    "before": "00f07ffa",
+    "kind": "bl",
+    "target": "od_grid_live_build",
+    "reason": "Copy the packed custom table into the native live buffer at upload preparation"
+  },
+  {
+    "va": "0x231210",
+    "before": "00f020fa",
+    "kind": "bl",
+    "target": "od_grid_live_build",
+    "reason": "Use the native live buffer for a table change during acknowledgement"
+  },
+  {
     "va": "0x728c0a",
     "before": "dce91101",
     "kind": "b",
@@ -94,7 +122,7 @@
     "va": "0x415020",
     "before": "42f322f8",
     "kind": "bl",
-    "target": "od_grid_upload_gate",
-    "reason": "Skip repeated fixed live AA writes of the same generation and strength to the same CamCore SRAM"
+    "target": "od_grid_uploaded_gate",
+    "reason": "Invalidate a differing live grid key on the CamCore after a direct tagged photo upload"
   }
 ]

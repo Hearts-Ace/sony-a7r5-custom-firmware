@@ -56,15 +56,14 @@ od_photo_color_gate:
 .endm
 FRAME_END od_live_frame_end,0x584,0x230bf7,0x580
 
+.section .text.od_photo_end_common,"ax",%progbits
 .macro PHOTO_FRAME_END name, extent, resume
-.section .text.\name,"ax",%progbits
 .global \name
 .thumb_func
 \name:
  push {r0-r3,r12,lr}
- ldr r2,=\resume
- b.w od_photo_end_\extent
- .ltorg
+ movw r2,#(\resume & 0xffff)
+ b.n od_photo_end_\extent
 .endm
 
 PHOTO_FRAME_END od_photo_end0,8e8,0x71771f
@@ -80,7 +79,6 @@ PHOTO_FRAME_END od_photo_end9,8e8,0x718fb7
 PHOTO_FRAME_END od_photo_end10,8e8,0x71921f
 PHOTO_FRAME_END od_photo_end11,8ec,0x719585
 
-.section .text.od_photo_end_common,"ax",%progbits
 .thumb_func
 od_photo_end_8e4:
  movw r1,#0x8e4
@@ -102,6 +100,7 @@ od_photo_end_common:
  pop {r2,r3}
  /* The displaced ADD discarded this frame word. Use it for the resume PC
   * only after owner retirement so no continuation data lives below SP. */
+ movt r2,#0x71
  str.w r2,[sp,#0x8fc]
  RESTORE_VOLATILES
  addw sp,sp,#0x8dc

@@ -1,12 +1,12 @@
 {
-  "version": "4.69",
+  "version": "4.73",
   "release_status": "unverified_candidate",
   "passed": false,
   "offline_only": true,
   "device_acceptance_tested": false,
   "components": {
     "AP": "7cbe4534c6b61dbec09044411279dc358668b8ba42d1fefed219e4de47b15266",
-    "CP": "1d3c814c7189e25ed95917d30aed6923dacead9c7412fc8a04a08a08651525db",
+    "CP": "5bea2ceddbd0b675202e899b0251aae5f48b6bd53c3bb8b1608b4917aab869ba",
     "AVCAM": "63005d933ba4d9d12d95fca97f1ba8a4627c64ab94d54be66f095bfd85396e15",
     "MPR": "ec691ef38a03d8b147dbb46e56f262e8103eda200dba649365e724d751307618"
   },
@@ -27,16 +27,6 @@
       "sha256": "10db7ea90589194873399d1cc2d735cf93eaa16ff5fde40db559c9f57fb48948"
     },
     {
-      "id": "cp-receive",
-      "path": "publication/4.69/cp-validation.json",
-      "sha256": "d1adfb1a816b31563a9143ac0347411188ed01d6594902abf731a3c783d6a258"
-    },
-    {
-      "id": "cp-gamma",
-      "path": "publication/4.69/cp-validation.json",
-      "sha256": "d1adfb1a816b31563a9143ac0347411188ed01d6594902abf731a3c783d6a258"
-    },
-    {
       "id": "live-static",
       "path": "analysis/r5_owner_submit465_20261115/live-owner-copy-reviewed.md",
       "sha256": "c649470edffcc07c5c042d9890d2d5a2229fe48de00e64e8763b78b9b1f91b72"
@@ -55,11 +45,6 @@
       "id": "host-package",
       "path": "analysis/r5_owner_submit465_20261115/build-support-checks.json",
       "sha256": "8c572f2f13c9cffe4f0280c54d83b3d0433922b3b7ff375c1c0325187df9fe59"
-    },
-    {
-      "id": "cp-build",
-      "path": "build-result.json",
-      "sha256": "f2c6ed42168fb455df76982eddc9876c6364738b3711b8d9a97a1d221b6a392f"
     },
     {
       "id": "avcam-build",
@@ -117,14 +102,34 @@
       "sha256": "e7289d8fd838a82a58ffa42c28796acf82e1b9a63a73e46986aa49fb1dfe4e43"
     },
     {
-      "id": "sq-grid-handoff",
-      "path": "publication/4.69/cp-validation.json",
-      "sha256": "d1adfb1a816b31563a9143ac0347411188ed01d6594902abf731a3c783d6a258"
+      "id": "cp-build",
+      "path": "evidence/cp-build.json",
+      "sha256": "eb67dcb944599577416b7fa8493a80ba79af6d7a494aaffc705862e47002c9cc"
     },
     {
-      "id": "fixed-grid-repeat-upload",
-      "path": "publication/4.69/cp-validation.json",
-      "sha256": "d1adfb1a816b31563a9143ac0347411188ed01d6594902abf731a3c783d6a258"
+      "id": "cp-receive",
+      "path": "evidence/receive/receive-lock.json",
+      "sha256": "c392bcb15eca23f4027892d92ca89bff3fa827a06177d2c386c4a7e6ef649875"
+    },
+    {
+      "id": "cp-gamma",
+      "path": "evidence/gamma.json",
+      "sha256": "d05152367b7ae31ae9d992488b595391b82599ad936357ac776ac87e34c8f82b"
+    },
+    {
+      "id": "cp-mode-settings",
+      "path": "evidence/receive/replay.json",
+      "sha256": "fb8b6501138ed0d73d6e3ff6a59afb93d50aa59165f806c2b6cefe7db11fd786"
+    },
+    {
+      "id": "cp-grid-sync",
+      "path": "evidence/live-photo-grid.json",
+      "sha256": "20ae8d2135d4fda401eda0563971d9f7276f4820ff1c09dda19ef4db03886756"
+    },
+    {
+      "id": "cp-prereview-clone",
+      "path": "evidence/clone.json",
+      "sha256": "35b986077a2f82849b4bfa7fefa4f61a3678089fa07fd2262dd22ae66c843071"
     }
   ],
   "owner_handoff": {
@@ -150,7 +155,8 @@
       "evidence": [
         "live-static",
         "owner-static",
-        "cp-build"
+        "cp-build",
+        "cp-mode-settings"
       ]
     },
     "pending_gamma": {
@@ -168,7 +174,8 @@
       "boundary": "原厂 AA 三个同步 grid 提交调用使用 descriptor 所附 generation。",
       "reason": "三个入口有接线及前像核验；全链路并发更新、释放、各渲染结果未实机验证。",
       "evidence": [
-        "cp-build"
+        "cp-build",
+        "cp-grid-sync"
       ]
     },
     "capture_freeze_clone": {
@@ -179,7 +186,8 @@
         "owner-static",
         "cp-build",
         "r5-lifecycle",
-        "r5-routing"
+        "r5-routing",
+        "cp-prereview-clone"
       ]
     },
     "successful_pool_return": {
@@ -188,7 +196,8 @@
       "reason": "已核验补丁前像与指令边界，未复现全机任务退出与对象复用。",
       "evidence": [
         "owner-static",
-        "cp-build"
+        "cp-build",
+        "cp-prereview-clone"
       ]
     },
     "off_control_reclamation": {
@@ -206,7 +215,7 @@
     "中间 M4 clone、HEIF Notify 副本和 JPEG EXIF 替代原型已撤销；最终以参考 R5 的局部 view、显影后同步和私有 MPR 写头方案为准。",
     "离线回放不等同机身完整调度、物理介质写入或连续拍摄实测；参考包实机反馈不替代本包验收。",
     "继续按参考 R5 清理 4.65/4.66 的快照跨代发布与回池返回值误判；前一中间 CP 作为负例证据保留。",
-    "4.68 只验证原厂 live LUT 握手进行中出现自定义 owner 的交接。Owner 出现时点及 ack 为夹具，尚无本机 S&Q 录制验收。",
-    "4.69 固定 AA 路径回放观察实际原厂搬表指令与模拟 MMIO。S&Q 录制及切回照片取景的实机闪烁待复测。"
+    "4.73 由 4.67 冻结 ZIP 派生。取景／照片 PreReview 与全量模式设置的回放使用模拟 RAM、MMIO 和受控时序。整机启动、拍摄和录像仍待验证。",
+    "4.73 闪烁修复版在 4.67 派生树上修复了 owners.c 的 CLAIMED(0x80000000) 无锁读写竞态与双写重复槽位、grid_owners.c 同类 BUSY 竞态及 grid.c od_grid_live_build 的 index*1620 bank 偏移；实机录像闪烁消除仍需机身实拍复测。"
   ]
 }

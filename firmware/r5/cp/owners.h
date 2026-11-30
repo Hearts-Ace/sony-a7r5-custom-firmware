@@ -19,6 +19,7 @@ int od_pool_field(uintptr_t);
 void od_task_retire(uintptr_t,uintptr_t);
 void od_owners_pool_reset(uintptr_t);
 void od_color_accept(void);
+void *od_native_memcpy(void *,const void *,uint32_t);
 void *od_settings_snapshot(void *,const void *,uint32_t);
 void *od_freeze_snapshot(void *,const void *,uint32_t);
 void od_capture_snapshot(void *,const void *);

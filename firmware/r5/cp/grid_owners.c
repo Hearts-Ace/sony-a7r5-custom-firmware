@@ -43,7 +43,7 @@ static int pool_matches(uintptr_t field, uint32_t ticket)
     return ok;
 }
 
-static int replace(uint32_t *field, uint32_t value, struct r5g_lease *next)
+static __attribute__((noinline)) int replace(uint32_t *field, uint32_t value, struct r5g_lease *next)
 {
     uint32_t addr = (uint32_t)(uintptr_t)field;
     if (!addr || (addr & (BUSY | 3u)))
@@ -56,32 +56,42 @@ static int replace(uint32_t *field, uint32_t value, struct r5g_lease *next)
         return 1;
     }
 
-    struct od_grid_field *e = find(addr);
-    if (e) {
-        if (!claim(e, addr, addr))
-            return 0;
-    } else if (next->ticket) {
-        for (unsigned i = 0; i < OD_GRID_FIELDS; ++i) {
-            struct od_grid_field *candidate = &OD_STATE->grid.fields[i];
-            if (claim(candidate, 0, addr)) {
-                e = candidate;
-                break;
+    for (unsigned attempt = 0; attempt < 256; ++attempt) {
+        struct od_grid_field *e = find(addr);
+        if (e) {
+            if (LOAD(&e->field) != addr)
+                continue;
+            if (next->ticket && LOAD(&e->ticket) == next->ticket &&
+                LOAD(field) == value && LOAD(&e->field) == addr) {
+                od_work_drop(next);
+                return 1;
             }
+            if (!claim(e, addr, addr))
+                continue;
+        } else if (next->ticket) {
+            for (unsigned i = 0; i < OD_GRID_FIELDS; ++i) {
+                struct od_grid_field *candidate = &OD_STATE->grid.fields[i];
+                if (claim(candidate, 0, addr)) {
+                    e = candidate;
+                    break;
+                }
+            }
+            if (!e)
+                return 0;
+        } else {
+            STORE(field, value);
+            return 1;
         }
-        if (!e)
-            return 0;
-    } else {
+
+        struct r5g_lease old = {LOAD(&e->ticket), 0};
+        STORE(&e->ticket, next->ticket);
         STORE(field, value);
+        STORE(&e->field, next->ticket ? addr : 0);
+        *next = (struct r5g_lease){0, 0};
+        od_work_drop(&old);
         return 1;
     }
-
-    struct r5g_lease old = {LOAD(&e->ticket), 0};
-    STORE(&e->ticket, next->ticket);
-    STORE(field, value);
-    STORE(&e->field, next->ticket ? addr : 0);
-    *next = (struct r5g_lease){0, 0};
-    od_work_drop(&old);
-    return 1;
+    return 0;
 }
 
 /* level=8 means ordinary stock word; level=9 means an encoded word whose
@@ -108,16 +118,23 @@ static const struct od_context *pin(const uint32_t *field, uint32_t value,
         od_work_drop(out);
         return 0;
     }
-    struct od_grid_field *e = find(addr);
-    if (!e || LOAD(&e->field) != addr || LOAD(&e->ticket) != ticket)
-        return 0;
-    ctx = od_ticket_pin(ticket, out);
-    if (ctx && LOAD(field) == value &&
-        LOAD(&e->ticket) == ticket && LOAD(&e->field) == addr) {
-        *level = value & 7u;
-        return ctx;
+    for (unsigned attempt = 0; attempt < 256; ++attempt) {
+        struct od_grid_field *e = find(addr);
+        if (!e)
+            return 0;
+        uint32_t key = LOAD(&e->field);
+        if (key == (addr | BUSY))
+            continue;
+        if (key != addr || LOAD(&e->ticket) != ticket)
+            return 0;
+        ctx = od_ticket_pin(ticket, out);
+        if (ctx && LOAD(field) == value &&
+            LOAD(&e->ticket) == ticket && LOAD(&e->field) == addr) {
+            *level = value & 7u;
+            return ctx;
+        }
+        od_work_drop(out);
     }
-    od_work_drop(out);
     return 0;
 }
 

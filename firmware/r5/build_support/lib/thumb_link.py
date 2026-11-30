@@ -3,7 +3,7 @@ from elftools.elf.elffile import ELFFile
 from thumb_ops import branch
 
 RX=0x1195270
-def link(objects,base=RX,externals=None,drop_sections=(),read_only=False,audit=None):
+def link(objects,base=RX,externals=None,drop_sections=(),read_only=False,audit=None,use_section_alignment=False):
  data=bytearray();symbols=dict(externals or {});locals=[];pending=[]
  dropped=set();references=set();dropped_rows=[]
  for obj in objects:
@@ -22,7 +22,8 @@ def link(objects,base=RX,externals=None,drop_sections=(),read_only=False,audit=N
      continue
     if s['sh_size'] and (s['sh_flags']&4 or
        (read_only and s['sh_type']=='SHT_PROGBITS' and s['sh_flags']&2 and not s['sh_flags']&1)):
-     while len(data)%4:data.append(0)
+     alignment=max(2 if s['sh_flags']&4 else 1, s['sh_addralign']) if use_section_alignment else 4
+     data.extend(bytes((-(base+len(data)))%alignment))
      sections[ix]=len(data);data+=s.data()
    for ix,s in enumerate(sy.iter_symbols()):
     if s['st_shndx'] in sections:

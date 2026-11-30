@@ -95,7 +95,10 @@ def build(stock_cp, out):
         native_dimensions=0x48b9d9, native_pool_release=0xae08c9)
     provisional = dict(r5ss_cp_extended_consume=SOUND | 1, r5ss_cp_completion_hook=SOUND | 1,
         r5ss_cp_gain_hook=SOUND | 1, r5ss_guard_expected_crc_inverse=0xdeadbeef, **native_externals)
-    _, initial_symbols = link(filter_objects + guard_objects, base=RX, externals=provisional, read_only=True)
+    # Honor the ELF section alignments in the resident region. The frozen
+    # optional modules retain the original layout and identities.
+    _, initial_symbols = link(filter_objects + guard_objects, base=RX, externals=provisional,
+                              read_only=True, use_section_alignment=True)
     sound_sources = [AUX / name for name in ('r5_sound_receive.c', 'r5_sound_snapshot.c', 'r5_sound_completion.c',
         'r5_sound_completion_hooks.S', 'r5_sound_completion_state.c', 'r5_sound_gain.c', 'r5_sound_gain_hooks.S')]
     sound_objects = compile_sources(sound_sources, out / 'sound-objects',
@@ -112,7 +115,8 @@ def build(stock_cp, out):
         r5ss_cp_gain_hook=sound_symbols['r5ss_cp_gain_hook'],
         r5ss_guard_expected_crc_inverse=(~crc) & 0xffffffff, **native_externals)
     audit = {}
-    code, symbols = link(filter_objects + guard_objects, base=RX, externals=externals, read_only=True, audit=audit)
+    code, symbols = link(filter_objects + guard_objects, base=RX, externals=externals,
+                         read_only=True, audit=audit, use_section_alignment=True)
     code = bytearray(code)
     stub = (symbols['r5ss_cp_guard_original'] & ~1) - RX
     assert code[stub + 4:stub + 8] == bytes.fromhex('00bf00bf')
@@ -219,7 +223,7 @@ def build(stock_cp, out):
     target.write_bytes(candidate)
     (out / 'resident.bin').write_bytes(code)
     (out / 'optional.bin').write_bytes(optional_code)
-    save(out / 'build.json', dict(passed=True, version='4.69', stock_sha256=sha(stock_cp),
+    save(out / 'build.json', dict(passed=True, version='4.73', stock_sha256=sha(stock_cp),
         baseline_sha256=sha(baseline), sha256=sha(target), bytes=len(candidate),
         RX=hex(RX), resident_used=resident_used, resident_capacity=RX_END-RX,
         optional_crc32=hex(crc), optional_bytes=len(optional_code),
