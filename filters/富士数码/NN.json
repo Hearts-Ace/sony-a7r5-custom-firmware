@@ -1,25 +1,25 @@
 {
-  "schema": "r5-filter-description/1",
-  "id": "NN",
-  "name": "NOSTALGIC Neg.",
-  "short_name": "NN",
-  "series": "Fujifilm Film Simulation",
-  "description": "",
-  "updated": "2026-11-23",
-  "sha256": "84a1392ddb70627b6927dbb89d7306cb4e7806df1036705839fe5f85f3715b9a",
-  "camera_tested": false,
-  "order": 10,
-  "type": "digital",
-  "training_error": {
-    "status": "available",
-    "metric": "ΔE00",
-    "mean": 1.055093139151266,
-    "p95": 2.545233899777102,
-    "maximum": 7.8465013713147105,
-    "samples": 62715,
-    "split": "test",
-    "protocol": "fuji-algorithm-holdout-62715",
-    "label": "算法留出测试集",
-    "operator_sha256": "1d74680defab8ceb9dfe92b39bb5e16cbcd0e73abbe62e9fd1126d980557b195"
-  }
+ "schema": "r5-filter-description/1",
+ "id": "NN",
+ "name": "NOSTALGIC Neg.",
+ "short_name": "NN",
+ "series": "Fujifilm Film Simulation",
+ "description": "",
+ "updated": "2026-12-01",
+ "sha256": "8cdf6b484d562ccf02b58d75d3cd7fda9500b0039fd0697762fa8176ac510c7b",
+ "camera_tested": false,
+ "order": 10,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 1.004593520263984,
+  "p95": 2.1383618711045256,
+  "maximum": 6.471716646816281,
+  "samples": 62715,
+  "split": "test",
+  "protocol": "mac-pure-algorithm-62715",
+  "label": "Mac 纯算法评测集",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
 }

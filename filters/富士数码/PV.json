@@ -5,21 +5,21 @@
  "short_name": "PV",
  "series": "Fujifilm Film Simulation",
  "description": "",
- "updated": "2026-11-26",
- "sha256": "955c05cae77fe80908070dbfb174303b6d63c916b2dbd677d2f03c351751efb2",
+ "updated": "2026-12-01",
+ "sha256": "487822bd3baea73ddd705d46a847ae46cf4dcd35815983e49de765b5222cb231",
  "camera_tested": false,
  "order": 6,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.8921997028367875,
-  "p95": 2.064052597566469,
-  "maximum": 5.664219283165714,
-  "samples": 63733,
+  "mean": 1.0425488465442176,
+  "p95": 2.3257081724947604,
+  "maximum": 6.040034149951236,
+  "samples": 62715,
   "split": "test",
-  "protocol": "mac-pure-algorithm-63733",
+  "protocol": "mac-pure-algorithm-62715",
   "label": "Mac 纯算法评测集",
-  "operator_sha256": "adf3ce6b4c6a13cb1f9a7158f9dcd6d9c6633e9b4110078a2af52fecafe10345"
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
  }
 }
