@@ -10,9 +10,11 @@ struct od_state {
     uint32_t accept_pending;
     struct od_owners owners;
     struct od_grid_owners grid;
-    uint32_t grid_built[4];
+    uint32_t grid_built[4][3];
 };
+#ifndef OD_STATE
 #define OD_STATE ((struct od_state *)(uintptr_t)0x1a39698u)
+#endif
 _Static_assert(sizeof(struct od_state)<=2408,"reserved BSS gap");
 unsigned od_collect(void);
 unsigned od_native_dispatch(const uint8_t *,uint32_t);

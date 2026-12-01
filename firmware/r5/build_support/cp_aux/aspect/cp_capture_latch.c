@@ -180,3 +180,4 @@ uint32_t aspect_cp_select(uint32_t wire) {
  if (wire>=5u && wire<=8u) {aspect_selected_custom=wire-1u;return 2u;}
  aspect_selected_custom=0;return wire;
 }
+

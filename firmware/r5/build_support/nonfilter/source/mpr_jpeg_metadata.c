@@ -35,22 +35,22 @@ static uint32_t jpeg_dimensions(const uint8_t *p, uint32_t bytes,
 }
 /* 分类为真实 Exif getter 278800 对这些精确 WH 的输出；generic
  * 273bbc 的旧区间不同。正式门逐项以完整原生 Exif getter 对照。 */
-static const uint16_t crops[12][4] = {
-    {9504,5872,0,0},{6240,3856,0,0},{4752,2936,0,0},
-    {9504,3976,1,9},{6240,2608,1,9},{4752,1992,1,9},
-    {7920,6336,1,5},{5200,4160,1,5},{3968,3168,1,5},
-    {9504,5136,0,0},{6240,3376,0,0},{4752,2568,0,0}
+static const uint16_t crops[16][4] = {
+    {9504,5872,0,0},{6240,3856,0,0},{4752,2936,0,0},{3120,1928,0,0},
+    {9504,3976,1,9},{6240,2608,1,9},{4752,1992,1,9},{3120,1304,1,9},
+    {7920,6336,1,5},{5200,4160,1,5},{3968,3168,1,5},{2608,2080,1,5},
+    {9504,5136,0,0},{6240,3376,0,0},{4752,2568,0,0},{3120,1688,0,0}
 };
 void aspect_mpr_jpeg_metadata(void *object, const uint8_t *add, uint8_t *meta)
 {
     uint8_t *owned = object;
-    uint32_t id = 12, w = 0, h = 0;
+    uint32_t id = 16, w = 0, h = 0;
     if (pointer(object) == (const void *)aspect_mpr_native_jpeg_vtable
         && pointer(add) && jpeg_dimensions(pointer(add + 0x158),
                                             word(add + 0x150), &w, &h)) {
-        for (id = 0; id < 12; ++id)
+        for (id = 0; id < 16; ++id)
             if (w == crops[id][0] && h == crops[id][1]) break;
-        if (id < 12) {
+        if (id < 16) {
             uint8_t *source = owned + 0x13c0;
             *(uint32_t *)(source + 0x5c) = w;
             *(uint32_t *)(source + 0x60) = h;
@@ -59,7 +59,7 @@ void aspect_mpr_jpeg_metadata(void *object, const uint8_t *add, uint8_t *meta)
         }
     }
     aspect_mpr_native_cammeta(object, add, meta);
-    if (id < 12) {
+    if (id < 16) {
         meta[0] = 1;
         *(uint32_t *)(meta + 4) = w;
         *(uint32_t *)(meta + 8) = h;

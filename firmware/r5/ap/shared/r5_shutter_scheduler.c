@@ -9,7 +9,7 @@ int r5ss_expose(r5ss_scheduler*s,r5ss_exposure e){
  if(!enter(s)){__atomic_add_fetch(&s->contended,1,__ATOMIC_RELAXED);return R5SS_BUSY;}
  for(uint32_t i=0;i<s->used;i++)if(equal(e,s->seen[i])){s->duplicates++;leave(s);return R5SS_OK;}
  s->seen[s->next]=e;s->next=(s->next+1)&63;if(s->used<64)s->used++;
- if(s->audible&&s->wanted_generation&&!s->fault){if(s->serial!=__atomic_load_n(&s->consumed,__ATOMIC_ACQUIRE))s->coalesced++;__atomic_add_fetch(&s->serial,1,__ATOMIC_RELEASE);s->accepted++;}
+ if(s->audible&&s->wanted_generation&&!__atomic_load_n(&s->fault,__ATOMIC_ACQUIRE)){if(s->serial!=__atomic_load_n(&s->consumed,__ATOMIC_ACQUIRE))s->coalesced++;__atomic_add_fetch(&s->serial,1,__ATOMIC_RELEASE);s->accepted++;}
  leave(s);return R5SS_OK;
 }
 int r5ss_configure(r5ss_scheduler*s,uint32_t gen,uint32_t audible){

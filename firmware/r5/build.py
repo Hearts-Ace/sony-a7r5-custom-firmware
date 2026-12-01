@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build R5 4.73 from immutable original inputs and the locked current source.
+"""Build R5 4.74 from immutable original inputs and the locked current source.
 
 No camera, SD-card, USB, deployment or network operation exists here. The all
 stage requires a reviewed or explicitly unverified offline candidate receipt
@@ -81,6 +81,9 @@ def main():
     run('00-host-checks', HERE / 'run_checks.py', '--output', out / 'host-checks')
     run('01-ap', HERE / 'ap/build_ap.py', '--stock-ap', paths['stock_ap'], '--output', ap)
     run('02-cp', SUPPORT / 'build_cp.py', '--stock-cp', paths['stock_cp'], '--output', cp)
+    run('02b-waveform-v2', HERE / 'waveform/apply_waveform.py',
+        '--stock-ap', paths['stock_ap'], '--stock-cp', paths['stock_cp'],
+        '--ap', ap / 'appFw.so', '--cp', cp / 'cpapp-b.bin', '--output', out / 'waveform')
     run('03-retained-features', SUPPORT / 'build_nonfilter.py', '--inputs', config_path, '--output', retained)
     components = dict(AP=ap / 'appFw.so', CP=cp / 'cpapp-b.bin',
         AVCAM=retained / 'avcam/av-cam.bin', MPR=retained / 'mpr/libmpr.so')
@@ -99,7 +102,7 @@ def main():
             package_args += ['--reference-dat', args.reference_dat.expanduser().resolve()]
         run('05-package', SUPPORT / 'package_firmware.py', *package_args)
     check()  # All build intermediates must remain outside the source tree.
-    report = dict(passed=True, version='4.73', stage=args.stage,
+    report = dict(passed=True, version='4.74', stage=args.stage,
         source_lock_sha256=sha(HERE / 'sources.lock.json'), source_files=len(lock),
         components={key:dict(path=str(path.relative_to(out)), **actual[key]) for key,path in components.items()},
         partition_manifest=str((partitions / 'build.json').relative_to(out)),

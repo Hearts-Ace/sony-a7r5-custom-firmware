@@ -22,11 +22,11 @@ static uint32_t *tag(void *ifd, uint32_t id, uint32_t count,
 }
 int32_t aspect_mpr_raw_metadata(void *object, const uint8_t *cnv, int32_t bytes)
 {
-    static const uint16_t crops[12][2] = {
-        {9504,5872},{6240,3856},{4752,2936},
-        {9504,3976},{6240,2608},{4752,1992},
-        {7920,6336},{5200,4160},{3968,3168},
-        {9504,5136},{6240,3376},{4752,2568}
+    static const uint16_t crops[16][2] = {
+        {9504,5872},{6240,3856},{4752,2936},{3120,1928},
+        {9504,3976},{6240,2608},{4752,1992},{3120,1304},
+        {7920,6336},{5200,4160},{3968,3168},{2608,2080},
+        {9504,5136},{6240,3376},{4752,2568},{3120,1688}
     };
     static const uint16_t scenes[4][2] = {
         {1616,1000},{1616,680},{1344,1080},{1616,872}
@@ -41,9 +41,9 @@ int32_t aspect_mpr_raw_metadata(void *object, const uint8_t *cnv, int32_t bytes)
     uint32_t *crop = tag(ptr(app + 0x1868), 0x74c8, 2, lo, hi);
     if (!crop) return 0;
     uint32_t id;
-    for (id = 0; id < 12; ++id)
+    for (id = 0; id < 16; ++id)
         if (crop[0] == crops[id][0] && crop[1] == crops[id][1]) break;
-    if (id == 12) return 0;
+    if (id == 16) return 0;
     uint32_t w = crop[0], h = crop[1];
     /* IFD2由本张RAWheader EMB WH原生生成，不取配对格式M/S。 */
     const uint8_t *geometry = ptr(cnv + 0xd0);
@@ -59,8 +59,8 @@ int32_t aspect_mpr_raw_metadata(void *object, const uint8_t *cnv, int32_t bytes)
         uint32_t bytes, width, height, components, rest[2];
     } jpeg = {scene + 0xa2, scene_bytes - 0xa2, 0, 0, 0, {0,0}};
     if (aspect_mpr_native_jpeg_size(&jpeg) != 0
-        || jpeg.width != scenes[id / 3][0]
-        || jpeg.height != scenes[id / 3][1]) return -1;
+        || jpeg.width != scenes[id / 4][0]
+        || jpeg.height != scenes[id / 4][1]) return -1;
     uint32_t *width = tag(ptr(app + 0x48), 0xa002, 1, lo, hi);
     uint32_t *height = tag(ptr(app + 0x48), 0xa003, 1, lo, hi);
     uint32_t *full = tag(ptr(app + 0x50), 0xb02b, 2, lo, hi);

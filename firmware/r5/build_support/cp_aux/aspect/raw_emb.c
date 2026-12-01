@@ -50,3 +50,4 @@ uint32_t aspect_raw_exif_build(void *packet, uint8_t *header, uintptr_t task)
     put_little32(header + 0x14a30, crop.height);
     return result;
 }
+

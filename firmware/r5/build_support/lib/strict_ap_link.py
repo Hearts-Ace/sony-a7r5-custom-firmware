@@ -188,6 +188,11 @@ def link(objects,rx,rw,rx_prefix,externals=None,*,gc_objects=None,gc_report=None
       op=0x14000000 if kind==282 else 0x94000000
       if w&0xfc000000!=op:raise ValueError('B/BL opcode')
       w=struct.unpack('<I',branch(at,target,kind==283))[0]
+     elif kind==280:
+      if w&0xff000010!=0x54000000:raise ValueError('CONDBR19 opcode')
+      d=target-at
+      if d&3 or not -(1<<20)<=d<(1<<20):raise ValueError('CONDBR19 range')
+      w=(w&0xff00001f)|(((d>>2)&0x7ffff)<<5)
      elif kind==275:
       if w&0x9f000000!=0x90000000:raise ValueError('ADRP opcode')
       d=(target>>12)-(at>>12)

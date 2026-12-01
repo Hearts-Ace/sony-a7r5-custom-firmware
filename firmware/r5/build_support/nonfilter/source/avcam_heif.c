@@ -20,18 +20,18 @@ static uint32_t le32(const uint8_t *p)
         | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-/* 与已核实 Sony L/M/S 的 crop_core 输出及 AP 精确尺寸识别表一致。 */
-static const uint16_t aspect_crop_sizes[4][3][2] = {
-    {{9504,5872}, {6240,3856}, {4752,2936}},
-    {{9504,3976}, {6240,2608}, {4752,1992}},
-    {{7920,6336}, {5200,4160}, {3968,3168}},
-    {{9504,5136}, {6240,3376}, {4752,2568}}
+/* 与已核实 Sony 全幅 L/M/S 及 APS-C S 的 crop_core 输出及 AP 尺寸表一致。 */
+static const uint16_t aspect_crop_sizes[4][4][2] = {
+    {{9504,5872}, {6240,3856}, {4752,2936}, {3120,1928}},
+    {{9504,3976}, {6240,2608}, {4752,1992}, {3120,1304}},
+    {{7920,6336}, {5200,4160}, {3968,3168}, {2608,2080}},
+    {{9504,5136}, {6240,3376}, {4752,2568}, {3120,1688}}
 };
 
 static uint32_t aspect_match_crop_wh(uint32_t w, uint32_t h)
 {
     for (uint32_t r = 0; r < 4; ++r)
-        for (uint32_t t = 0; t < 3; ++t)
+        for (uint32_t t = 0; t < 4; ++t)
             if (w == aspect_crop_sizes[r][t][0] && h == aspect_crop_sizes[r][t][1])
                 return r + 4;
     return 0;
@@ -44,7 +44,7 @@ static uint32_t aspect_emb_source_ready(const aspect_geometry *g,
     if (!cw || !ch || (cw & 127u) || (g->x & 7u) || sw < raw_w || sh < raw_h
         || (uint32_t)g->x + ((sw + 127u) & ~127u) > cw
         || (uint32_t)g->y + ((sh + 7u) & ~7u) > ch) return 0;
-    for (uint32_t t = 0; t < 3; ++t)
+    for (uint32_t t = 0; t < 4; ++t)
         if (sw == aspect_crop_sizes[id - 4][t][0]
             && sh == aspect_crop_sizes[id - 4][t][1]) return 1;
     return 0;

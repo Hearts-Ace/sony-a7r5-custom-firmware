@@ -1,7 +1,7 @@
 {
   "source_only": true,
   "old_runtime_filter_code_imported": false,
-  "source_baseline": "Frozen 4.73 runtime, including R5 audit-fixes-20261123 aspect storage; the build consumes only the bundled source, locked official R5 4.00 binaries and external signing material",
+  "source_baseline": "Frozen 4.74 runtime, including R5 audit-fixes-20261123 aspect storage, APS-C S & stability fixes, and waveform-display-v2 (ASP2 cropped metering); the build consumes only the bundled source, locked official R5 4.00 binaries and external signing material",
   "files": [
     {
       "path": "inputs.lock.json",
@@ -40,7 +40,7 @@
     },
     {
       "path": "lib/package.py",
-      "sha256": "566262c3df4e671cc54846abe4533a44f4f6ae44ed050956dcac3ce2e5d0a92f",
+      "sha256": "5938075363f9454fd37a71c6b229bcfb1c2adbb0474a967a734ebe39c946667a",
       "imported_source": "projects/firmware/development/prepared-submit464/build_support/lib/package.py",
       "imported_sha256": "0675df4b9d8e2d0ee827edbd2833ab93e513abcb8bbecd5512037a8b11144f4e",
       "modified": true
@@ -54,10 +54,10 @@
     },
     {
       "path": "lib/strict_ap_link.py",
-      "sha256": "1734fd0d8069fbf034764a95b240085582e5f2e668ae7fa59102ee80db88ff41",
+      "sha256": "ff4d175b3f04966fc096b67297c50e627d3fe2d0dee46551b58714a7a2e2b261",
       "imported_source": "projects/firmware/development/prepared-submit464/build_support/lib/strict_ap_link.py",
       "imported_sha256": "1734fd0d8069fbf034764a95b240085582e5f2e668ae7fa59102ee80db88ff41",
-      "modified": false
+      "modified": true
     },
     {
       "path": "lib/image_io.py",
@@ -96,10 +96,10 @@
     },
     {
       "path": "lib/thumb_link.py",
-      "sha256": "2bbe431f8cdbec9a6bfab48c4f652f7a05a2ed32fa9532345e612f2846d4d64a",
+      "sha256": "2c1133c1c13900c5af414d1337022bdcd96c113edc1b67fa42edb1362adc1965",
       "imported_source": "projects/firmware/development/prepared-submit464/build_support/lib/thumb_link.py",
       "imported_sha256": "2bbe431f8cdbec9a6bfab48c4f652f7a05a2ed32fa9532345e612f2846d4d64a",
-      "modified": false
+      "modified": true
     },
     {
       "path": "lib/signature.py",
@@ -187,10 +187,10 @@
     },
     {
       "path": "cp_aux/r5_sound_guard_hooks.S",
-      "sha256": "85850e5277eadfc162f953c0bfe550decc92bff2b2a6f88e6bcfef4d3f5cc8d9",
+      "sha256": "13348bbb6560547705513022e1cb2b818b250d5ce42d5192410248cd67e8a7e1",
       "imported_source": "projects/firmware/development/prepared-submit464/build_support/cp_aux/r5_sound_guard_hooks.S",
       "imported_sha256": "85850e5277eadfc162f953c0bfe550decc92bff2b2a6f88e6bcfef4d3f5cc8d9",
-      "modified": false
+      "modified": true
     },
     {
       "path": "cp_aux/r5_sound_receive.c",
@@ -264,7 +264,7 @@
     },
     {
       "path": "cp_aux/aspect/raw_emb.c",
-      "sha256": "33dd5a7d067123c8ce3a8ce5d7b00572cf36958d6c633aeb61123f4133d12212",
+      "sha256": "0f67b6e0dc0fb40b6248f9d1ba32e86b8fe55dea8bf83691741ac0fb0313cf62",
       "imported_source": "projects/firmware/development/prepared-submit464/build_support/cp_aux/aspect/raw_emb.c",
       "imported_sha256": "1b7de547c8307bdfc3da5be9acb230b021eca7e04ed9f31838e5c9a845c3b063",
       "modified": true
@@ -278,7 +278,7 @@
     },
     {
       "path": "cp_aux/aspect/cp_capture_latch.c",
-      "sha256": "a2d095960f683bbaf6bdee45189a84b1a30c5a837ed8e6691addb0e1f94e7934",
+      "sha256": "896cc5dcb50c1794455d5e0721a015ce104a9ed97b813cd70c4a67ecbcc80fcb",
       "imported_source": "projects/firmware/development/prepared-submit464/build_support/cp_aux/aspect/cp_capture_latch.c",
       "imported_sha256": "03b16a6dad6ba48b11ef661d9215fffafd8c83dad42fa5140336f81a87ed4472",
       "modified": true
@@ -292,7 +292,7 @@
     },
     {
       "path": "cp_aux/aspect/cp_wrappers.S",
-      "sha256": "36eff49d9231ba20fa60cf1ceac418e6c4bea82f4e19c1e16cac031b4351af4f",
+      "sha256": "13b2ac44ac37098bde3e103af0fcf491e63fb5973c91e6bb06f1edf5c8e9e7a3",
       "imported_source": "projects/firmware/development/prepared-submit464/build_support/cp_aux/aspect/cp_wrappers.S",
       "imported_sha256": "c21a16eb80a9757c200a52f30b86c0325fd2a2e9ae9fec3184b226f69c19f151",
       "modified": true

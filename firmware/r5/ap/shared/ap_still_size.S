@@ -26,7 +26,7 @@ aspect_native_still_size:
     b.ne .Lnative
 .Ldimensions_known:
     adr x10, .Lpairs
-    mov w11, #12
+    mov w11, #16
 .Lnext:
     ldp w12, w13, [x10], #8
     cmp w8, w12
@@ -45,13 +45,17 @@ aspect_native_still_size:
     .word 9504, 5872
     .word 6240, 3856
     .word 4752, 2936
+    .word 3120, 1928
     .word 9504, 3976
     .word 6240, 2608
     .word 4752, 1992
+    .word 3120, 1304
     .word 7920, 6336
     .word 5200, 4160
     .word 3968, 3168
+    .word 2608, 2080
     .word 9504, 5136
     .word 6240, 3376
     .word 4752, 2568
+    .word 3120, 1688
 .size aspect_native_still_size,.-aspect_native_still_size

@@ -1,0 +1,69 @@
+{
+  "version": "4.74",
+  "release_status": "unverified_candidate",
+  "base_firmware": "Original R5 4.00",
+  "build_entry": "firmware/r5/build.py",
+  "source_files": 209,
+  "source_lock_sha256": "fa94c4ba34bd14b8d38de908e8dc38947c8f003f30a2937ae1ca9c8aa06957f9",
+  "validation_receipt_sha256": "762b11a9b23ad12fd61d7ba7505a73c74158f1977bb2299c330b68922022491f",
+  "previous_custom_firmware_input": false,
+  "aspect_reference": {
+    "name": "custom-aspect-ratios.zip",
+    "revision": "audit-fixes-20261123",
+    "sha256": "cc79fcb6d320172978770135449da7f93a13c9e488d2b0847eea9b6facb9d698"
+  },
+  "output_sha256": "ecbe1f16a3f3a1a2c672f559a962a7be6185b9a37e5e9c9d741df6379c0074ed",
+  "output_bytes": 754525608,
+  "saved_signature_valid": true,
+  "tampered_signature_rejected": true,
+  "outer_crc_valid": true,
+  "plaintext_verification": {
+    "independent_library": "PyCryptodome AES; encryption uses cryptography",
+    "plaintext_bytes": 751577088,
+    "decrypted_blocks": 736841,
+    "plaintext_sha256": "4db8e320ddc047e87beb57a26a4ec0f1b1ce70e7ee9b0091dfb81d20a0b354bc",
+    "every_plaintext_byte_matches": true,
+    "all_block_checksums_lengths_flags_and_padding_valid": true
+  },
+  "components": {
+    "AP": {
+      "bytes": 97583104,
+      "sha256": "0872d08e1eb99ce83237b1b43aecc54b2eac41ecaec6666b8dcc843bee55610c"
+    },
+    "CP": {
+      "bytes": 17617008,
+      "sha256": "dc95fbde9e83ae0aaa02271d0fb1ca4c6cbe2f3db45c389e6dd7b178ae789717"
+    },
+    "AVCAM": {
+      "bytes": 12959384,
+      "sha256": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594"
+    },
+    "MPR": {
+      "bytes": 3607404,
+      "sha256": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
+    }
+  },
+  "partitions": {
+    "nflasha8": {
+      "bytes": 24531968,
+      "sha256": "fd11aa240fdfafedd9c0289dbe03d1a2c6a529b6bcc4566f35312aac8e5ba161"
+    },
+    "nflasha15": {
+      "bytes": 410652672,
+      "sha256": "67f955d1cf7c58da3a19ccb2ffa55de8e37b3230fbcffa4762fccf3733b972b5"
+    },
+    "nflasha3": {
+      "bytes": 31803392,
+      "sha256": "a7cba62678b813bd16f5ae5ca3b3f03905659ec225e0383e717aa96ddb22d329"
+    },
+    "nflasha5": {
+      "bytes": 243789184,
+      "sha256": "eac727efd7af2142ddd9b8ae22387614eaaaba9dc9f04ce0434bf8e7c766d693"
+    }
+  },
+  "limits": [
+    "Offline signature, CRC, plaintext decryption, AP 690-case regression, CP receive-lock/aspect/filter replays, and waveform-display-v2 (ASP2 cropped metering across FF & APS-C) Unicorn replays passed.",
+    "Camera boot, EVF/LCD 30fps waveform smoothness, native 16:9 readout calibration, S&Q / video recording flicker elimination and aspect storage require real-camera verification."
+  ],
+  "device_acceptance_tested": false
+}

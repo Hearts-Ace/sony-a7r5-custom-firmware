@@ -1,5 +1,5 @@
 {
-  "cp_sha256": "5bea2ceddbd0b675202e899b0251aae5f48b6bd53c3bb8b1608b4917aab869ba",
+  "cp_sha256": "dc95fbde9e83ae0aaa02271d0fb1ca4c6cbe2f3db45c389e6dd7b178ae789717",
   "baseline_cp_sha256": "8e9e26bf2e4b93fa5142e961dcf21cb0f43f8871283814be2dcfb0a694cb5a32",
   "live_grid_handshake_cases": 16,
   "photo_grid_cases": 6,
@@ -15,5 +15,18 @@
     "Fixed od_field_take/od_field_pin and grid_owners race conditions plus od_grid_live_build bank index*1620 offset.",
     "MMIO, memcpy and CPU synchronization use explicit offline fixtures."
   ],
-  "device_acceptance_tested": false
+  "device_acceptance_tested": false,
+  "waveform_v2": {
+    "code_bytes": 2204,
+    "code_budget_bytes": 4096,
+    "zero_div_instructions": true,
+    "aspect_bridge": "ASP2 (0x00bef218 -> 0x01a39498)",
+    "ff_apsc_aspect_cases": 16,
+    "scenario_replays_passed": [
+      "shooting_lifecycle",
+      "playback_and_focus_mag",
+      "mode_switch_and_hot_toggle",
+      "ff_and_apsc_8_aspect_matrix"
+    ]
+  }
 }

@@ -16,9 +16,6 @@ r5ss_cp_guard_original:
 .thumb_func
 r5ss_cp_guard_consume:
  ldr r3,=r5_cp_stage413_consume
- ldrb r2,[r0]
- cmp r2,#0xe6
- bne .Ldispatch
  ldr r2,=r5ss_cp_extended_consume
  b 1f
 .thumb_func

@@ -25,7 +25,7 @@ static void put32(unsigned char *p,uint32_t at,uint32_t value) {
     for (unsigned i=0;i<4;i++)p[at+i]=(unsigned char)(value>>(8*i));
 }
 void r5_aspect_menu_init(void) {
-    if (initialized) return;
+    if (__atomic_load_n(&initialized, __ATOMIC_ACQUIRE)) return;
     for (unsigned position=0;position<8;position++) {
         uint32_t n=display_order[position];
         unsigned char *p=r5_aspect_menu_rows[position];
@@ -41,7 +41,7 @@ void r5_aspect_menu_init(void) {
         put32(p,0x28,~0u);put32(p,0x2c,~0u);put32(p,0x34,n);
         extra_rows[k]=(struct row_pair){alias,p};
     }
-    initialized=1;
+    __atomic_store_n(&initialized, 1, __ATOMIC_RELEASE);
 }
 void r5_aspect_rows_register_extra(void *m) {
     r5_aspect_menu_init();r5_native_row_insert(m,extra_rows,extra_rows+4);

@@ -6,9 +6,9 @@ enum { OD_GRID_FIELDS = 16 };
 #define OD_GRID_MARKER 0xa0000000u
 #define OD_GRID_TICKET_MAX 0x01ffffffu
 _Static_assert((R5G_SERIAL_MAX << 2 | 3u) == OD_GRID_TICKET_MAX, "encoded generation width");
-struct od_grid_field { uint32_t field, ticket, reserved; };
+struct od_grid_field { uint32_t field, ticket; };
 struct od_grid_owners { struct od_grid_field fields[OD_GRID_FIELDS]; };
-_Static_assert(sizeof(struct od_grid_owners) == 192, "grid ownership BSS budget");
+_Static_assert(sizeof(struct od_grid_owners) == 128, "grid ownership BSS budget");
 
 /* The native source word carries identity, never a parameter address.
  * Pool fields use the containing native task's owner. Other fields hold an

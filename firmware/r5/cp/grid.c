@@ -58,11 +58,12 @@ unsigned od_grid_live_changed(const uint32_t *work, const uint32_t *out)
     unsigned changed = ((unsigned (*)(const uint32_t *, const uint32_t *))
                          (uintptr_t)0x231235u)(work, out);
     const uint8_t *root = PTR(const uint8_t, work[0]);
+    unsigned index = PTR(const uint8_t, out[4])[0xb];
     unsigned camera = od_grid_camera(root);
-    if (camera >= 4)
+    if (camera >= 4 || index >= 3)
         return changed;
     struct r5g_lease pin;
-    unsigned built = OD_STATE->grid_built[camera];
+    unsigned built = __atomic_load_n(&OD_STATE->grid_built[camera][index], __ATOMIC_RELAXED);
     if (!od_grid_pin(work, &pin, 1))
         return built || changed;
     unsigned key = (pin.ticket << 3) | od_grid_level(root);
@@ -91,17 +92,17 @@ void od_grid_live_build(const uint32_t *work, const uint32_t *out)
         if (history[0x27] == 4)
             LIVE_FORCE_REBUILD = 0;
         od_native_memcpy(table, ctx->packed_grid[level], 1620);
-        OD_STATE->grid_built[camera] = (pin.ticket << 3) | level;
+        __atomic_store_n(&OD_STATE->grid_built[camera][index], (pin.ticket << 3) | level, __ATOMIC_RELEASE);
         od_work_drop(&pin);
         return;
     }
     ((void (*)(const uint32_t *, const uint32_t *))(uintptr_t)0x231655u)(work, out);
-    if (camera < 4 && OD_STATE->grid_built[camera]) {
+    if (camera < 4 && index < 3 && __atomic_load_n(&OD_STATE->grid_built[camera][index], __ATOMIC_RELAXED)) {
         /* In mode 1 the stock builder fills the inline table, while the
          * live uploader keeps reading the external buffer. Restore both. */
         if (table && env[6] == 1)
             od_native_memcpy(table, history + 0x5c, 1620);
-        OD_STATE->grid_built[camera] = 0;
+        __atomic_store_n(&OD_STATE->grid_built[camera][index], 0, __ATOMIC_RELAXED);
     }
 }
 
@@ -230,8 +231,10 @@ void od_grid_uploaded(const void *port, const void *table, unsigned photo_key)
     ((void (*)(const void *, const void *))(uintptr_t)0x757069u)(port, table);
     if (photo_key) {
         unsigned camera = ((unsigned (*)(const void *))(uintptr_t)0x25df9du)(port);
-        if (camera < 4 && OD_STATE->grid_built[camera] != photo_key)
-            OD_STATE->grid_built[camera] = 0;
+        if (camera < 4)
+            for (unsigned i = 0; i < 3; ++i)
+                if (__atomic_load_n(&OD_STATE->grid_built[camera][i], __ATOMIC_RELAXED) != photo_key)
+                    __atomic_store_n(&OD_STATE->grid_built[camera][i], 0, __ATOMIC_RELAXED);
     }
 }
 
@@ -255,6 +258,7 @@ static __attribute__((noinline)) void *od_grid_zero(void *dst, uint32_t size)
 static void od_grid_reset_built(void)
 {
     (void)od_grid_zero(OD_STATE->grid_built, sizeof(OD_STATE->grid_built));
+    __atomic_thread_fence(__ATOMIC_RELEASE);
 }
 
 /* Native live initialization clears both packet/state banks and its

@@ -17,7 +17,6 @@ static uint32_t half(const uint8_t *p){
 static uint32_t word(const uint8_t *p){
  return (uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24);
 }
-static uint32_t exposure_serial;
 int r5ss_parse_exposure(const void *packet,size_t bytes,uint32_t source,
                        r5ss_exposure *out){
  const uint8_t *p=(const uint8_t *)packet;

@@ -27,7 +27,7 @@ aspect_playback_badge:
     b.ne .Lnative
 .Ldimensions_known:
     adr x10, .Lpairs
-    mov w11, #12
+    mov w11, #16
 .Lnext:
     ldp w12, w13, [x10], #8
     ldp w14, w15, [x10], #8
@@ -49,14 +49,18 @@ aspect_playback_badge:
     .word 9504, 5872, 7, 0x02001e9c
     .word 6240, 3856, 7, 0x02001e9c
     .word 4752, 2936, 7, 0x02001e9c
+    .word 3120, 1928, 7, 0x02001e9c
     // 原生MPR把floor(100W/H)=230..239近似为2.35，AP class6。
     .word 9504, 3976, 6, 0x02001e9d
     .word 6240, 2608, 6, 0x02001e9d
     .word 4752, 1992, 6, 0x02001e9d
+    .word 3120, 1304, 6, 0x02001e9d
     .word 9504, 3976, 7, 0x02001e9d
     .word 6240, 2608, 7, 0x02001e9d
     .word 4752, 1992, 7, 0x02001e9d
+    .word 3120, 1304, 7, 0x02001e9d
     .word 9504, 5136, 7, 0x02001e9e
     .word 6240, 3376, 7, 0x02001e9e
     .word 4752, 2568, 7, 0x02001e9e
+    .word 3120, 1688, 7, 0x02001e9e
 .size aspect_playback_badge,.-aspect_playback_badge

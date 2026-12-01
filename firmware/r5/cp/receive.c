@@ -13,11 +13,8 @@ static void put(uint8_t *p,uint32_t x){((struct u32p *)p)->v=x;}
 static __attribute__((noinline)) uint32_t crc(const uint8_t *p,unsigned n,int wire){uint32_t c=~0u;for(unsigned i=0;i<n;i++){c^=wire&&i>=28&&i<32?0:p[i];for(unsigned k=0;k<8;k++)c=(c>>1)^(0xedb88320u&(0u-(c&1u)));}return ~c;}
 struct __attribute__((packed)) i16p { int16_t v; };
 static int signed16(const uint8_t *p){return ((const struct i16p *)p)->v;}
-static int name_valid(const uint8_t *p){unsigned i=0,j,n;uint32_t cp,min;if(!p[0])return 0;
- while(i<32&&p[i]){unsigned a=p[i++];if(a<128){if(a<32||a==127)return 0;continue;}
- if(a>=0xc2&&a<=0xdf){n=1;cp=a&31;min=128;}else if(a>=0xe0&&a<=0xef){n=2;cp=a&15;min=2048;}else if(a>=0xf0&&a<=0xf4){n=3;cp=a&7;min=65536;}else return 0;
- for(j=0;j<n;j++){if(i>=32||(p[i]&0xc0)!=0x80)return 0;cp=cp<<6|(p[i++]&63);}
- if(cp<min||cp>0x10ffff||(cp>=0xd800&&cp<=0xdfff)||cp<=159)return 0;}
+static int name_valid(const uint8_t *p){unsigned i=0;if(!p[0])return 0;
+ while(i<32&&p[i]){if(p[i]<32||p[i]==127)return 0;i++;}
  if(i==32)return 0;for(;i<32;i++)if(p[i])return 0;return 1;
 }
 static int valid(const uint8_t *p){uint32_t last=0;unsigned i,g;

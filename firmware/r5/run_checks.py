@@ -50,12 +50,26 @@ def main():
                 continue
             assert not re.search(retired, path.read_text()), 'Retired filter flow identifier in ' + str(path)
             audited.append(str(path.relative_to(HERE)))
+    for name, src_list in (
+        ('cp-generation', [HERE / 'tests/generation.c', HERE / 'cp/generation.c']),
+        ('cp-submit', [HERE / 'tests/submit.c', HERE / 'cp/submit.c', HERE / 'cp/generation.c']),
+    ):
+        cp_cmd = ['clang', '-std=c11', '-O1', '-g', '-fsanitize=address,undefined', '-pthread',
+            '-Wall', '-Wextra', '-Werror', '-I', str(HERE / 'cp'), '-I', str(HERE / 'common'),
+            *map(str, src_list), '-o', str(out / name)]
+        cp_compiled = subprocess.run(cp_cmd, capture_output=True, text=True)
+        (out / (name + '-compile.log')).write_text(cp_compiled.stdout + cp_compiled.stderr)
+        assert cp_compiled.returncode == 0, cp_compiled.stdout + cp_compiled.stderr
+        cp_run = subprocess.run([str(out / name)], capture_output=True, text=True)
+        (out / (name + '.log')).write_text(cp_run.stdout + cp_run.stderr)
+        assert cp_run.returncode == 0 and 'PASS' in cp_run.stdout, cp_run.stdout + cp_run.stderr
     report = dict(passed=True, scope='HOST_SOURCE_FIXTURES', camera_arm_code_executed=False,
         camera_io=False, device_acceptance_tested=False, compile_command=command,
         runtime_modes=modes, file_checks=file_report,
+        cp_host_checks=['cp-generation', 'cp-submit'],
         retired_filter_identifier_audit=dict(passed=True, pattern=retired, files=audited,
             boundary='Exact known retired filter identifiers in production AP/CP source only; not a general semantic equivalence proof'),
-        source_sha256={str(path.relative_to(HERE)):sha(path) for path in sources + [HERE / 'ap/tests/file.py', HERE / 'ap/r5_filter_file.c']})
+        source_sha256={str(path.relative_to(HERE)):sha(path) for path in sources + [HERE / 'ap/tests/file.py', HERE / 'ap/r5_filter_file.c', HERE / 'tests/generation.c', HERE / 'tests/submit.c']})
     save(out / 'checks.json', report)
     print(json.dumps(report, indent=2))
 

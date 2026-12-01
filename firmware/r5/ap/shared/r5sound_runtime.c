@@ -31,7 +31,7 @@ static struct {
 enum {S_READY,S_SCAN,S_SCAN_ERROR,S_REQUEST,S_LOADING,S_ACTIVE,S_OFF,S_QUERY,S_REGISTER,S_SAVE_ERROR,S_BOOT_ERROR,S_POLICY,S_PLAY_ERROR};
 unsigned r5sound_volume_get(void){unsigned s=LOAD(&run.step);return s?s:5;}
 unsigned r5sound_revision(void){return LOAD(&run.revision);}
-int r5sound_volume_blocked(void){return !LOAD(&run.published)||!LOAD(&run.selected)||LOAD(&run.request)||LOAD(&run.resuming)||run.fault;}
+int r5sound_volume_blocked(void){return !LOAD(&run.published)||!LOAD(&run.selected)||LOAD(&run.request)||LOAD(&run.resuming)||LOAD(&run.fault);}
 int r5sound_volume_enqueue(unsigned step){
  if(step<1||step>10||r5sound_volume_blocked())return -1;
  uint32_t z=0;if(!__atomic_compare_exchange_n(&run.request,&z,0x100u|step,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))return 1;
@@ -60,7 +60,7 @@ const char*r5sound_status(void){
 }
 int r5sound_request(unsigned i){
  if(LOAD(&run.resuming))return 1;
- if(!LOAD(&run.published)||i>run.catalog.count||run.fault)return -1;
+ if(!LOAD(&run.published)||i>run.catalog.count||LOAD(&run.fault))return -1;
  uint32_t z=0;if(!__atomic_compare_exchange_n(&run.request,&z,i+1,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))return 1;
  return 0;
 }
@@ -69,7 +69,7 @@ void r5sound_completed(uint32_t slot){if(slot<2)STORE(&run.completed[slot],1);}
 void r5sound_media(uint32_t slot,uint32_t status,uint32_t drive){if(slot<2)STORE(&run.media[slot],!status&&drive>='A'&&drive<='Z'?0x100u|drive:0);}
 void r5sound_power(const uint32_t*m){if(m&&(m[0]==0x920143u||m[0]==0x92015au))r5ss_bridge_power();}
 void r5sound_inbound(const uint8_t*p,uint32_t source){
- if(!run.token||run.fault||!r5_session_current())return;
+ if(!LOAD(&run.token)||LOAD(&run.fault)||!r5_session_current())return;
  r5ss_exposure e;if(r5ss_parse_exposure(p,r5_osal_msg_size(p),source,&e)){__atomic_add_fetch(&run.seen_exposures,1,__ATOMIC_RELEASE);(void)r5ss_expose(&run.scheduler,e);}
 }
 static unsigned drive(void){for(unsigned i=0;i<2;i++){uint32_t v=LOAD(&run.media[i]);if(v&0x100u)return v&255u;}return 0;}
@@ -169,7 +169,7 @@ static void diagnostic(const char*stage,int rc){
 static void end_request(unsigned status,int fault){
  STORE(&run.status,status);STORE(&run.request,0);run.changing=run.restoring=0;
  if(fault||status==S_POLICY||status==S_PLAY_ERROR){STORE(&run.selected,0);(void)r5ss_configure(&run.scheduler,0,0);}
- if(fault)run.fault=1;
+ if(fault)STORE(&run.fault,1);
  if(!fault&&run.selected&&run.backend.registered){
   r5ss_native_policy policy;
   if(run.backend.volume_step==r5sound_volume_get()&&!r5ss_native_gate(&policy))
@@ -224,15 +224,15 @@ int r5sound_service(void){
   rc=r5ss_reset_retired(&run.scheduler);if(rc>0)return 1;
   if(rc<0){STORE(&run.resuming,0);end_request(S_REGISTER,1);return 0;}
   if(run.audio){run.free(run.audio);run.audio=0;run.backend.encoded=0;}
-  run.fault=0;
+  STORE(&run.fault,0);
   if(resume_config()){STORE(&run.resuming,0);end_request(S_BOOT_ERROR,0);return 0;}
   STORE(&run.resuming,0);logit("RESUME_RELOAD",0,0,&epoch,1);
  }
- if(run.fault)return 0;
+ if(LOAD(&run.fault))return 0;
  if(run.retry){run.retry--;return 1;}
  uint32_t request=LOAD(&run.request);
  r5ss_native_policy policy;
- if((request||run.selected)&&r5ss_native_gate(&policy)){logit("POLICY_FAILED",0,-1,0,0);end_request(S_POLICY,run.token!=0);return 0;}
+ if((request||run.selected)&&r5ss_native_gate(&policy)){logit("POLICY_FAILED",0,-1,0,0);end_request(S_POLICY,LOAD(&run.token)!=0);return 0;}
  
  if(request){
   if(!run.changing){
@@ -240,11 +240,11 @@ int r5sound_service(void){
    run.volume_request=!!(request&0x100u);run.desired=run.volume_request?LOAD(&run.selected):request-1;run.target_step=run.volume_request?(request&255u):r5sound_volume_get();run.changing=1;run.attempts=run.persisted=0;STORE(&run.status,S_LOADING);
    logit("SELECT_BEGIN",run.desired?r5sound_name(run.desired):0,0,&run.desired,1);
   }
-  if(run.desired&&!run.token){
+  if(run.desired&&!LOAD(&run.token)){
    if(r5ss_bridge_bind_epoch(epoch))return 1;
    uint32_t token=0;int rc=r5ss_native_first_owner17(&token);
    if(rc){diagnostic("INITIAL_QUERY",rc);run.attempts++;if(rc<0||run.attempts>=30){end_request(S_QUERY,0);return 0;}run.retry=99;return 1;}
-   if(r5ss_backend_first_authorize(&run.backend,token)){diagnostic("INITIAL_AUTHORIZE_FAILED",-1);end_request(S_REGISTER,1);return 0;}run.token=token;
+   if(r5ss_backend_first_authorize(&run.backend,token)){diagnostic("INITIAL_AUTHORIZE_FAILED",-1);end_request(S_REGISTER,1);return 0;}STORE(&run.token,token);
   }
   if(run.backend.registered||r5ss_bridge_active()){
    r5ss_ops ops=r5ss_backend_ops(&run.backend);int rc=r5ss_tick(&run.scheduler,&ops);
@@ -255,8 +255,8 @@ int r5sound_service(void){
    int rc=0;
    if(!run.persisted&&!run.restoring){rc=save_config(0,0);logit("SELECT_OFF_SAVE",0,rc,0,0);if(rc){end_request(S_SAVE_ERROR,0);return 0;}run.persisted=1;}
    if(!r5_session_current()){end_request(S_OFF,0);return 0;}
-   rc=run.token?r5ss_backend_unload(&run.backend):0;if(rc>0)return 1;if(rc<0){diagnostic("UNLOAD_FAILED",rc);end_request(S_REGISTER,1);return 0;}
-   STORE(&run.selected,0);logit("SELECT_OFF",0,0,0,0);end_request(rc?S_SAVE_ERROR:S_OFF,0);return 0;
+   rc=LOAD(&run.token)?r5ss_backend_unload(&run.backend):0;if(rc>0)return 1;if(rc<0){diagnostic("UNLOAD_FAILED",rc);end_request(S_REGISTER,1);return 0;}
+   STORE(&run.selected,0);logit("SELECT_OFF",0,0,0,0);end_request(S_OFF,0);return 0;
   }
   if(!run.audio){
    if(run.generation==UINT32_MAX||load_selected(run.target_step)){
@@ -282,10 +282,9 @@ int r5sound_service(void){
   logit("REGISTER_OK",r5sound_name(run.desired),0,&run.backend.installed_bytes,1);
   run.free(run.audio);run.audio=0;run.backend.encoded=0;
   run.last_start=run.scheduler.starts;run.last_stop=run.scheduler.stops;run.logged_play=run.logged_stop=run.logged_done=run.logged_gate=0;STORE(&run.selected,run.desired);
-  rc=0;
   uint32_t applied[2]={run.generation,run.volume};logit("GAIN_BIND_OK",r5sound_name(run.desired),0,applied,2);
-  end_request(rc?S_SAVE_ERROR:S_ACTIVE,0);
-  (void)r5ss_configure(&run.scheduler,run.generation,policy.audible);return 1;
+  end_request(S_ACTIVE,0);
+  return 1;
  }
  if(!run.selected)return 0;
  if(!run.logged_gate&&LOAD(&run.seen_exposures)){uint32_t gate[3]={policy.silent_raw,run.volume,policy.audible};logit("SHUTTER_POLICY",r5sound_name(run.selected),0,gate,3);run.logged_gate=1;}

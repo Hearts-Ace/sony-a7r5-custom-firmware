@@ -21,10 +21,10 @@ static int read_all(struct r5_lut_directory*d,int fd,uint8_t*p,size_t cap,size_t
 }
 static int read_file(void*ctx,const char*name,uint8_t*p,size_t cap,size_t*out){
  struct r5_lut_directory*d=ctx;if(!safe(name)||!p||!out||d->phase!=2)return -1;
- int fd=d->api.openat(d->fd,name,RFLAGS,0);if(fd<0)return *d->api.error_number()==2?1:-1;
+ int fd=d->api.openat(d->fd,name,RFLAGS,0);if(fd<0){int *e=d->api.error_number();return e&&*e==2?1:-1;}
  int rc=read_all(d,fd,p,cap,out),close=d->api.close(fd);return rc||close?-1:0;
 }
-static int remove_file(void*ctx,const char*name){struct r5_lut_directory*d=ctx;if(!safe(name)||d->phase!=2)return -1;return d->api.unlinkat(d->fd,name,0)&&*d->api.error_number()!=2?-1:0;}
+static int remove_file(void*ctx,const char*name){struct r5_lut_directory*d=ctx;if(!safe(name)||d->phase!=2)return -1;if(!d->api.unlinkat(d->fd,name,0))return 0;int *e=d->api.error_number();return e&&*e==2?0:-1;}
 typedef intptr_t (*sound_pread)(int,void *,size_t,int64_t);
 static int pread_all(sound_pread read,int fd,uint8_t*p,size_t n,int64_t offset){
  size_t at=0;

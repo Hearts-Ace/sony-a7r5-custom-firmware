@@ -43,8 +43,6 @@ restore:
 .balign 4
 table:
  .hword 0xf327,selector-table
- .hword 0xf12d,memcopy-table
- .hword 0xd84b,capture-table
  .hword 0x3567,memcopy-table
  .hword 0x2a13,memcopy-table
  .hword 0xe083,clear-table
@@ -78,8 +76,6 @@ pool_reset:
 .balign 4
 memcopy:
  ldr pc,=0x5f51bc
-capture:
- b.w native_capture
 clear:
  ldr pc,=0x5f58b0
 dimensions:

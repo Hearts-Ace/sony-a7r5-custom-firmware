@@ -110,3 +110,4 @@ aspect_cp_select_hook:
 .set aspect_cp_selection,0x1a394a0
 .global aspect_frozen_sequence
 .set aspect_frozen_sequence,0x1a3949c
+

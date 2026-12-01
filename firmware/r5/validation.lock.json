@@ -1,14 +1,14 @@
 {
-  "version": "4.73",
+  "version": "4.74",
   "release_status": "unverified_candidate",
   "passed": false,
   "offline_only": true,
   "device_acceptance_tested": false,
   "components": {
-    "AP": "7cbe4534c6b61dbec09044411279dc358668b8ba42d1fefed219e4de47b15266",
-    "CP": "5bea2ceddbd0b675202e899b0251aae5f48b6bd53c3bb8b1608b4917aab869ba",
-    "AVCAM": "63005d933ba4d9d12d95fca97f1ba8a4627c64ab94d54be66f095bfd85396e15",
-    "MPR": "ec691ef38a03d8b147dbb46e56f262e8103eda200dba649365e724d751307618"
+    "AP": "0872d08e1eb99ce83237b1b43aecc54b2eac41ecaec6666b8dcc843bee55610c",
+    "CP": "dc95fbde9e83ae0aaa02271d0fb1ca4c6cbe2f3db45c389e6dd7b178ae789717",
+    "AVCAM": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594",
+    "MPR": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
   },
   "reports": [
     {
@@ -216,6 +216,7 @@
     "离线回放不等同机身完整调度、物理介质写入或连续拍摄实测；参考包实机反馈不替代本包验收。",
     "继续按参考 R5 清理 4.65/4.66 的快照跨代发布与回池返回值误判；前一中间 CP 作为负例证据保留。",
     "4.73 由 4.67 冻结 ZIP 派生。取景／照片 PreReview 与全量模式设置的回放使用模拟 RAM、MMIO 和受控时序。整机启动、拍摄和录像仍待验证。",
-    "4.73 闪烁修复版在 4.67 派生树上修复了 owners.c 的 CLAIMED(0x80000000) 无锁读写竞态与双写重复槽位、grid_owners.c 同类 BUSY 竞态及 grid.c od_grid_live_build 的 index*1620 bank 偏移；实机录像闪烁消除仍需机身实拍复测。"
+    "4.73 闪烁修复版在 4.67 派生树上修复了 owners.c 的 CLAIMED(0x80000000) 无锁读写竞态与双写重复槽位、grid_owners.c 同类 BUSY 竞态及 grid.c od_grid_live_build 的 index*1620 bank 偏移；实机录像闪烁消除仍需机身实拍复测。",
+    "4.74 集成 waveform-display-v2 曝光波形图（已通过 ASP2 0x00bef218->0x01a39498 绑定 4.74 自定义裁切测光并移除 ASP1 死分支）；离线回放全通过，实机 EVF/LCD 流畅度、曝光标定及原生 16:9 网格读出仍需机身验收。"
   ]
 }

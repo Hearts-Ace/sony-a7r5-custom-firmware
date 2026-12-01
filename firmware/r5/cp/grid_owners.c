@@ -22,13 +22,20 @@ static int claim(struct od_grid_field *e, uint32_t before, uint32_t after)
                                         __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
 }
 
-static struct od_grid_field *find(uint32_t field)
+static __attribute__((noinline)) struct od_grid_field *find(
+    uint32_t field, struct od_grid_field **empty_out)
 {
+    struct od_grid_field *empty = 0;
     for (unsigned i = 0; i < OD_GRID_FIELDS; ++i) {
         struct od_grid_field *e = &OD_STATE->grid.fields[i];
-        if ((LOAD(&e->field) & ~BUSY) == field)
+        uint32_t key = LOAD(&e->field);
+        if ((key & ~BUSY) == field)
             return e;
+        if (!key && !empty)
+            empty = e;
     }
+    if (empty_out)
+        *empty_out = empty;
     return 0;
 }
 
@@ -57,7 +64,8 @@ static __attribute__((noinline)) int replace(uint32_t *field, uint32_t value, st
     }
 
     for (unsigned attempt = 0; attempt < 256; ++attempt) {
-        struct od_grid_field *e = find(addr);
+        struct od_grid_field *empty = 0;
+        struct od_grid_field *e = find(addr, &empty);
         if (e) {
             if (LOAD(&e->field) != addr)
                 continue;
@@ -69,15 +77,11 @@ static __attribute__((noinline)) int replace(uint32_t *field, uint32_t value, st
             if (!claim(e, addr, addr))
                 continue;
         } else if (next->ticket) {
-            for (unsigned i = 0; i < OD_GRID_FIELDS; ++i) {
-                struct od_grid_field *candidate = &OD_STATE->grid.fields[i];
-                if (claim(candidate, 0, addr)) {
-                    e = candidate;
-                    break;
-                }
-            }
-            if (!e)
+            if (!empty)
                 return 0;
+            if (!claim(empty, 0, addr))
+                continue;
+            e = empty;
         } else {
             STORE(field, value);
             return 1;
@@ -119,7 +123,7 @@ static const struct od_context *pin(const uint32_t *field, uint32_t value,
         return 0;
     }
     for (unsigned attempt = 0; attempt < 256; ++attempt) {
-        struct od_grid_field *e = find(addr);
+        struct od_grid_field *e = find(addr, 0);
         if (!e)
             return 0;
         uint32_t key = LOAD(&e->field);
@@ -182,8 +186,8 @@ void od_grid_forget_range(uintptr_t base, uint32_t size)
 {
     for (unsigned i = 0; i < OD_GRID_FIELDS; ++i) {
         struct od_grid_field *e = &OD_STATE->grid.fields[i];
-        uint32_t field = LOAD(&e->field);
-        if (field && !(field & BUSY) && field >= base && field - base < size)
+        uint32_t field = LOAD(&e->field) & ~BUSY;
+        if (field && field >= base && field - base < size)
             (void)od_grid_field_clear((uint32_t *)(uintptr_t)field);
     }
 }

@@ -86,7 +86,8 @@ def build(stock_cp, out):
     total_sound_bytes = 4096 + len(aspect_code)
     filter_sources = sorted((PROJECT / 'cp').glob('*.c')) + sorted((PROJECT / 'cp').glob('*.S'))
     assert filter_sources, 'Missing new filter resident sources'
-    filter_objects = compile_sources(filter_sources, out / 'filter-objects')
+    filter_objects = compile_sources(filter_sources, out / 'filter-objects',
+        ('-mllvm', '-enable-merge-functions', '-mllvm', '-enable-machine-outliner=always'))
     guard_sources = [AUX / name for name in ('r5_sound_page.S', 'r5_sound_guard_hooks.S', 'r5_sound_gain_guard.S', 'aspect_resident.S')]
     guard_objects = compile_sources(guard_sources, out / 'guard-objects', ['-DR5SS_SOUND_BYTES=' + str(total_sound_bytes)])
     native_externals = dict(aspect_module_dispatch=aspect_symbols['aspect_module_dispatch'],
@@ -223,7 +224,7 @@ def build(stock_cp, out):
     target.write_bytes(candidate)
     (out / 'resident.bin').write_bytes(code)
     (out / 'optional.bin').write_bytes(optional_code)
-    save(out / 'build.json', dict(passed=True, version='4.73', stock_sha256=sha(stock_cp),
+    save(out / 'build.json', dict(passed=True, version='4.74', stock_sha256=sha(stock_cp),
         baseline_sha256=sha(baseline), sha256=sha(target), bytes=len(candidate),
         RX=hex(RX), resident_used=resident_used, resident_capacity=RX_END-RX,
         optional_crc32=hex(crc), optional_bytes=len(optional_code),

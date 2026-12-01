@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream a fully verified local 4.73 DAT from the original archive.
+"""Stream a fully verified local 4.74 DAT from the original archive.
 
 Only the final DAT and replacement members are stored. No second complete TAR,
 FDAT plaintext or previous custom-firmware archive is created or consumed.
@@ -32,7 +32,7 @@ def main():
     config = load_inputs(args.inputs, signing=True)
     report = json.loads((args.build / 'build.json').read_text())
     match_components(validation, report['components'])
-    assert report['passed'] and report['version'] == '4.73'
+    assert report['passed'] and report['version'] == '4.74'
     assert set(report['partitions']) == {'nflasha3', 'nflasha5', 'nflasha8', 'nflasha15'}
     for name, row in report['partitions'].items():
         assert identity(args.build / 'partitions' / name) == row
@@ -92,7 +92,7 @@ def main():
     package.ROOT = out / 'work'
     package.OUT = out
     package.TAR = overlay
-    package.VERSION = '4.73'
+    package.VERSION = '4.74'
     package.TAG = '472'
     package.NAME = 'BODYDATA.DAT'
     package.REFERENCE_DAT = args.reference_dat.expanduser().resolve() if args.reference_dat else None
@@ -114,7 +114,7 @@ def main():
         device_acceptance_tested=False)
     save(out / 'verification.json', receipt)
     check()
-    print(json.dumps(dict(passed=True, version='4.73', output_sha256=receipt['output_sha256'],
+    print(json.dumps(dict(passed=True, version='4.74', output_sha256=receipt['output_sha256'],
         all_plaintext_verified=True, camera_io=False), ensure_ascii=False))
 
 

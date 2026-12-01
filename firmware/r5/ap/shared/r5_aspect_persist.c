@@ -78,11 +78,31 @@ static int save_record(uint32_t choice) {
     r5_aspect_persist_status=rc?-6:1;
     return rc;
 }
+static uint32_t pending_choice;
 int r5_aspect_save(uint32_t choice) {
+    uint32_t encoded = 0x100u | (choice - 4u < 4u ? choice : 0u);
+    __atomic_store_n(&pending_choice, encoded, __ATOMIC_RELEASE);
     uint32_t expected=0;
     if(!__atomic_compare_exchange_n(&save_claim,&expected,1,0,
-             __ATOMIC_ACQUIRE,__ATOMIC_RELAXED))return -7;
-    int rc=save_record(choice);
+             __ATOMIC_ACQUIRE,__ATOMIC_RELAXED))return 0;
+    int rc=0;
+    for(;;) {
+        uint32_t next=__atomic_exchange_n(&pending_choice,0,__ATOMIC_ACQ_REL);
+        if(!next)break;
+        rc=save_record(next&7u);
+    }
     __atomic_store_n(&save_claim,0,__ATOMIC_RELEASE);
+    if(__atomic_load_n(&pending_choice,__ATOMIC_ACQUIRE)) {
+        expected=0;
+        if(__atomic_compare_exchange_n(&save_claim,&expected,1,0,
+                 __ATOMIC_ACQUIRE,__ATOMIC_RELAXED)) {
+            for(;;) {
+                uint32_t next=__atomic_exchange_n(&pending_choice,0,__ATOMIC_ACQ_REL);
+                if(!next)break;
+                rc=save_record(next&7u);
+            }
+            __atomic_store_n(&save_claim,0,__ATOMIC_RELEASE);
+        }
+    }
     return rc;
 }
