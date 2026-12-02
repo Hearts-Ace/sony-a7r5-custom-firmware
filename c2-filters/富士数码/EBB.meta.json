@@ -4,16 +4,16 @@
   "short_name": "EBB",
   "name": "ETERNA BLEACH BYPASS",
   "format": "A7Look /1",
-  "sha256": "10d2fb1a17373f116d1c1787394d555766639271471b842994c7b4979c6fe100",
-  "updated": "2026-12-01",
+  "sha256": "b2bae3fca3867f198cab7daaf3a6b7d856984895853c691bf9362e6a1a460940",
+  "updated": "2026-12-02",
   "order": 2,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.8113865576016869,
-    "p95": 1.727237617238977,
-    "maximum": 5.933185220060514,
+    "mean": 0.8360589802031139,
+    "p95": 1.7919470099733183,
+    "maximum": 5.521299822669023,
     "samples": 62715,
     "split": "test",
     "protocol": "mac-pure-algorithm-62715",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "f8991c33051172f187be4fc0b4db9696f554072774beb02ed6d395e7023ba2d3"
+  "source_bin_sha256": "1273350ddb1c21752f52938720b42577cb5873b9aa87a0736bff1a70ab472e06"
 }

@@ -1,23 +1,23 @@
 {
- "schema": "r5-filter-bundle/1",
- "id": "standard-12",
- "name": "常用十二款",
- "description": "富士十款（AS、CC、EBB、ET、NC、NH、PV、RA、VN、NS）、理光正片与负片，按此顺序对应相机槽位。",
- "filters": [
-  "AS",
-  "CC",
-  "EBB",
-  "ET",
-  "NC",
-  "NH",
-  "PV",
-  "RA",
-  "VN",
-  "RP",
-  "RN",
-  "NS"
- ],
- "sha256": "ff1d1426eeda8da99019c6a72874a701e066ae96ca9ead1a3b1c3b9b8ff9851d",
- "updated": "2026-12-01",
- "camera_tested": false
+  "schema": "r5-filter-bundle/1",
+  "id": "standard-12",
+  "name": "常用十二款",
+  "description": "富士十款（AS、CC、EBB、ET、NC、NH、PV、RA、VN、NS）、理光正片与负片，按此顺序对应相机槽位。",
+  "filters": [
+    "AS",
+    "CC",
+    "EBB",
+    "ET",
+    "NC",
+    "NH",
+    "PV",
+    "RA",
+    "VN",
+    "RP",
+    "RN",
+    "NS"
+  ],
+  "sha256": "fedd185e7215f0beeccbf409f474eb16cd57c1db67a5287a9e49e3d9f56ad7e0",
+  "updated": "2026-12-02",
+  "camera_tested": false
 }

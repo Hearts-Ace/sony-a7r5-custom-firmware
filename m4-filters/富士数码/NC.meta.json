@@ -4,16 +4,16 @@
   "short_name": "NC",
   "name": "CLASSIC Neg.",
   "format": "camera-look v2",
-  "sha256": "9b35a1c88b38ac85fa2e6a2639dbff9a6e5d28baf816906b6fdfdc8d0a4fed02",
-  "updated": "2026-12-01",
+  "sha256": "1c9827e1427b12f2805ed7908c15093d0320e09cbddf7d7ffcbe1cff02277690",
+  "updated": "2026-12-02",
   "order": 4,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2241064405959323,
-    "p95": 2.712216319328266,
-    "maximum": 9.262670231388448,
+    "mean": 1.1278153442642997,
+    "p95": 2.4503458265828915,
+    "maximum": 5.927603470121306,
     "samples": 62715,
     "split": "test",
     "protocol": "mac-pure-algorithm-62715",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "6dcce006583bb2930a961b978cd991f4f587e49a443621906999309fba0d31e5"
+  "source_bin_sha256": "f12fa77e2fe62de381ff5fc643b28d91ec23ac5e7f985832cd733d8113fc1c36"
 }
