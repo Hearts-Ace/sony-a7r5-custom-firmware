@@ -29,6 +29,21 @@
 #define WFM2_ASPECT_1_85         7u /* Custom 1.85:1 (37/20) */
 #define WFM2_ASPECT_COUNT        8u
 
+/* Screen UI orientation IDs carried in wfm2_wire_frame.orient and AP->CP WFMO packet */
+#define WFM2_ORIENT_LANDSCAPE      0u /* Horizontal UI: screen L->R = sensor x0 -> x1-1 */
+#define WFM2_ORIENT_PORTRAIT_CW90  1u /* Vertical UI ((dir==1)!=(map==4)): screen L->R = sensor y1-1 -> y0 */
+#define WFM2_ORIENT_PORTRAIT_CCW90 2u /* Vertical UI ((dir==2)!=(map==4)): screen L->R = sensor y0 -> y1-1 */
+#define WFM2_ORIENT_COUNT          3u
+
+/* AP -> CP 12-byte one-way orientation sync packet on CP_QUEUE (0x90030001, src 0x80020002) */
+#define WFM2_IPC_AP_SRC            0x80020002u
+#define WFM2_IPC_CP_QUEUE          0x90030001u
+#define WFM2_IPC_ORIENT_TAG        0xe8u
+#define WFM2_IPC_ORIENT_VER        1u
+#define WFM2_IPC_ORIENT_MAGIC      0x4f4d4657u /* "WFMO" little-endian */
+#define WFM2_IPC_ORIENT_XOR        0x5au
+#define WFM2_IPC_ORIENT_LEN        12u
+
 /* Packed in 0x210c200d tail starting at +0x10a (only 2-byte alignment guaranteed). */
 struct __attribute__((packed)) wfm2_wire_frame {
     uint32_t magic;                                 /* 0x000: WFM2_MAGIC ("WFM3") */
@@ -42,7 +57,7 @@ struct __attribute__((packed)) wfm2_wire_frame {
     uint8_t  peak_ire;                              /* 0x00c: frame peak IRE (0..100) */
     uint8_t  floor_ire;                             /* 0x00d: frame floor IRE (0..100) */
     uint8_t  aspect_id;                             /* 0x00e: WFM2_ASPECT_* (0..7) */
-    uint8_t  reserved;                              /* 0x00f: 0 */
+    uint8_t  orient;                                /* 0x00f: WFM2_ORIENT_* (0..2) */
     uint8_t  clip_mask[WFM2_MASK_BYTES];            /* 0x010..0x015: bit c = col c clip alert */
     uint8_t  crush_mask[WFM2_MASK_BYTES];           /* 0x016..0x01b: bit c = col c crush alert */
     uint8_t  col_stream[WFM2_COLS][WFM2_COL_BYTES]; /* 0x01c..0x2eb: 48 x 15B LSB-first Stars-and-Bars */
@@ -50,6 +65,7 @@ struct __attribute__((packed)) wfm2_wire_frame {
 
 _Static_assert(sizeof(struct wfm2_wire_frame) == 748u, "WFM3 wire frame must be 748 bytes");
 _Static_assert(__builtin_offsetof(struct wfm2_wire_frame, aspect_id) == 0x0eu, "aspect_id offset must be 0x0e");
+_Static_assert(__builtin_offsetof(struct wfm2_wire_frame, orient) == 0x0fu, "orient offset must be 0x0f");
 _Static_assert(sizeof(struct wfm2_wire_frame) <= WFM2_NOTIFY_AUX_CAP, "WFM3 wire frame exceeds 768B notify tail");
 _Static_assert(WFM2_MAX_ROWS + (WFM2_BINS - 1u) <= WFM2_COL_BYTES * 8u,
                "Stars-and-Bars column stream capacity insufficient");

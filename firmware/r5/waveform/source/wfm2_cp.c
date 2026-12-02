@@ -30,8 +30,9 @@ struct wfm2_cp_state {
     uint32_t slot_seq[2];                /* Per-slot seqlock: odd = writing, even = stable */
     uint32_t last_seen_seq;              /* Consumer-side last observed pub_seq */
     uint32_t stale_ticks;                /* Consumer-side consecutive unchanged ticks */
-    uint8_t  last_aspect;                /* Producer-side cached ASP1 aspect id */
-    uint8_t  pad[3];
+    uint8_t  last_aspect;                /* Producer-side cached ASP2 aspect id */
+    uint8_t  screen_orient;              /* AP-synced UI screen orientation (WFM2_ORIENT_*) */
+    uint8_t  pad[2];
     struct wfm2_wire_frame slots[2] __attribute__((aligned(4)));
 };
 
@@ -172,6 +173,33 @@ static void zero_u16(uint8_t *dst, uint32_t count_u16) {
     for (uint32_t i = 0u; i < count_u16; ++i) {
         p[i] = 0u;
     }
+}
+
+uint32_t wfm2_cp_on_orient_msg(const uint8_t *p, uint32_t source) {
+    if (source != WFM2_IPC_AP_SRC || p == 0) {
+        return 0u;
+    }
+    typedef uint32_t (*fn_msg_size_t)(const void *);
+    uint32_t n = ((fn_msg_size_t)(uintptr_t)0x00baad0du)(p);
+    if (n != WFM2_IPC_ORIENT_LEN || p[0] != WFM2_IPC_ORIENT_TAG) {
+        return 0u;
+    }
+    uint32_t magic = (uint32_t)p[4] | ((uint32_t)p[5] << 8)
+                   | ((uint32_t)p[6] << 16) | ((uint32_t)p[7] << 24);
+    if (magic != WFM2_IPC_ORIENT_MAGIC) {
+        return 0u;
+    }
+    uint8_t ver = p[1];
+    uint8_t orient = p[2];
+    uint8_t chk = p[3];
+    uint32_t token = (uint32_t)p[8] | ((uint32_t)p[9] << 8)
+                   | ((uint32_t)p[10] << 16) | ((uint32_t)p[11] << 24);
+    if (ver == WFM2_IPC_ORIENT_VER && orient < WFM2_ORIENT_COUNT
+        && chk == (uint8_t)(orient ^ WFM2_IPC_ORIENT_XOR)
+        && token == (WFM2_IPC_ORIENT_MAGIC ^ (uint32_t)orient)) {
+        __atomic_store_n(&g_wfm2_cp_state.screen_orient, orient, __ATOMIC_RELEASE);
+    }
+    return 1u;
 }
 
 void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
@@ -327,7 +355,13 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
 
     struct wfm2_wire_frame *wf = &s->slots[next_idx];
     uint32_t eff_w = x1 - x0;
-    uint32_t active_rows = y1 - y0;
+    uint32_t eff_h = y1 - y0;
+    uint32_t orient = __atomic_load_n(&s->screen_orient, __ATOMIC_ACQUIRE);
+    if (orient >= WFM2_ORIENT_COUNT) {
+        orient = WFM2_ORIENT_LANDSCAPE;
+    }
+    uint32_t is_portrait = (orient != WFM2_ORIENT_LANDSCAPE) ? 1u : 0u;
+    uint32_t active_rows = is_portrait ? eff_w : eff_h;
     if (active_rows > WFM2_MAX_ROWS) {
         active_rows = WFM2_MAX_ROWS;
     }
@@ -340,46 +374,83 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
     }
 
     for (uint32_t c = 0u; c < WFM2_COLS; ++c) {
-        /* Divisionless exact Q5 horizontal linear sampling onto 48 columns (16:9 48 cols -> 1:1 exact). */
-        uint32_t pos_q5 = (eff_w > 1u)
-            ? (uint32_t)(((uint64_t)(c * (eff_w - 1u) * 32u + 23u) * 0x0572620bu) >> 32)
-            : 0u;
-        uint32_t idx0 = pos_q5 >> 5;
-        uint32_t w1 = pos_q5 & 31u;
-        uint32_t w0 = 32u - w1;
-        uint32_t sx_a = x0 + idx0;
-        uint32_t sx_b = (w1 != 0u && idx0 + 1u < eff_w) ? (sx_a + 1u) : sx_a;
-
         uint8_t cnt[WFM2_BINS];
         for (uint32_t b = 0u; b < WFM2_BINS; ++b) {
             cnt[b] = 0u;
         }
-
-        const uint16_t *cell_a = smap + y0 * x_size + sx_a;
-        const uint16_t *cell_b = smap + y0 * x_size + sx_b;
         uint32_t c_clip = 0u;
         uint32_t c_crush = 0u;
-        for (uint32_t r = 0u; r < active_rows; ++r) {
-            uint32_t ra = *cell_a;
-            uint32_t rb = *cell_b;
-            cell_a += x_size;
-            cell_b += x_size;
-            uint32_t raw = (w0 * ra + w1 * rb + 16u) >> 5;
-            uint32_t raw_dom = (w0 >= w1) ? ra : rb;
-            uint32_t ire = smap_to_ire(raw, scale);
-            if (ire > peak_ire) {
-                peak_ire = (uint8_t)ire;
+
+        if (is_portrait == 0u) {
+            /* Landscape: screen L->R = sensor x0 -> x1-1, aggregate vertically along sensor y. */
+            uint32_t pos_q5 = (eff_w > 1u)
+                ? (uint32_t)(((uint64_t)(c * (eff_w - 1u) * 32u + 23u) * 0x0572620bu) >> 32)
+                : 0u;
+            uint32_t idx0 = pos_q5 >> 5;
+            uint32_t w1 = pos_q5 & 31u;
+            uint32_t w0 = 32u - w1;
+            uint32_t sx_a = x0 + idx0;
+            uint32_t sx_b = (w1 != 0u && idx0 + 1u < eff_w) ? (sx_a + 1u) : sx_a;
+            const uint16_t *cell_a = smap + y0 * x_size + sx_a;
+            const uint16_t *cell_b = smap + y0 * x_size + sx_b;
+            for (uint32_t r = 0u; r < active_rows; ++r) {
+                uint32_t ra = *cell_a;
+                uint32_t rb = *cell_b;
+                cell_a += x_size;
+                cell_b += x_size;
+                uint32_t raw = (w0 * ra + w1 * rb + 16u) >> 5;
+                uint32_t raw_dom = (w0 >= w1) ? ra : rb;
+                uint32_t ire = smap_to_ire(raw, scale);
+                if (ire > peak_ire) {
+                    peak_ire = (uint8_t)ire;
+                }
+                if (ire < floor_ire) {
+                    floor_ire = (uint8_t)ire;
+                }
+                if (ire >= 100u || raw_dom >= OPD_CLIP_RAW) {
+                    c_clip = 1u;
+                }
+                if (ire <= 2u) {
+                    c_crush = 1u;
+                }
+                cnt[ire_to_bin89(ire)]++;
             }
-            if (ire < floor_ire) {
-                floor_ire = (uint8_t)ire;
+        } else {
+            /* Portrait: screen L->R = sensor y (CW90: y1-1->y0, CCW90: y0->y1-1), aggregate along sensor x. */
+            uint32_t sc = (orient == WFM2_ORIENT_PORTRAIT_CW90) ? (WFM2_COLS - 1u - c) : c;
+            uint32_t pos_q5 = (eff_h > 1u)
+                ? (uint32_t)(((uint64_t)(sc * (eff_h - 1u) * 32u + 23u) * 0x0572620bu) >> 32)
+                : 0u;
+            uint32_t idx0 = pos_q5 >> 5;
+            uint32_t w1 = pos_q5 & 31u;
+            uint32_t w0 = 32u - w1;
+            uint32_t sy_a = y0 + idx0;
+            uint32_t sy_b = (w1 != 0u && idx0 + 1u < eff_h) ? (sy_a + 1u) : sy_a;
+            const uint16_t *row_a = smap + sy_a * x_size + x0;
+            const uint16_t *row_b = smap + sy_b * x_size + x0;
+            for (uint32_t r = 0u; r < active_rows; ++r) {
+                uint32_t rx = (eff_w <= WFM2_MAX_ROWS)
+                    ? r
+                    : (uint32_t)(((uint64_t)(r * (eff_w - 1u) + 14u) * 0x08d3dcb1u) >> 32);
+                uint32_t ra = row_a[rx];
+                uint32_t rb = row_b[rx];
+                uint32_t raw = (w0 * ra + w1 * rb + 16u) >> 5;
+                uint32_t raw_dom = (w0 >= w1) ? ra : rb;
+                uint32_t ire = smap_to_ire(raw, scale);
+                if (ire > peak_ire) {
+                    peak_ire = (uint8_t)ire;
+                }
+                if (ire < floor_ire) {
+                    floor_ire = (uint8_t)ire;
+                }
+                if (ire >= 100u || raw_dom >= OPD_CLIP_RAW) {
+                    c_clip = 1u;
+                }
+                if (ire <= 2u) {
+                    c_crush = 1u;
+                }
+                cnt[ire_to_bin89(ire)]++;
             }
-            if (ire >= 100u || raw_dom >= OPD_CLIP_RAW) {
-                c_clip = 1u;
-            }
-            if (ire <= 2u) {
-                c_crush = 1u;
-            }
-            cnt[ire_to_bin89(ire)]++;
         }
 
         if (c_clip != 0u) {
@@ -419,7 +490,7 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
     wf->peak_ire = peak_ire;
     wf->floor_ire = floor_ire;
     wf->aspect_id = aspect_id;
-    wf->reserved = 0u;
+    wf->orient = (uint8_t)orient;
 
     __atomic_store_n(&s->slot_seq[next_idx], sseq + 2u, __ATOMIC_RELEASE);
     __atomic_store_n(&s->active_idx, next_idx, __ATOMIC_RELEASE);

@@ -5,8 +5,8 @@
   "offline_only": true,
   "device_acceptance_tested": false,
   "components": {
-    "AP": "0872d08e1eb99ce83237b1b43aecc54b2eac41ecaec6666b8dcc843bee55610c",
-    "CP": "dc95fbde9e83ae0aaa02271d0fb1ca4c6cbe2f3db45c389e6dd7b178ae789717",
+    "AP": "96d06a09a80a220879d3147bb1272edf22957bee9667d0d62489c837f75a47f8",
+    "CP": "d21740b53e1b113b624127bd5dc1149d8cf02bc9a5289e04acb9710167c519a2",
     "AVCAM": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594",
     "MPR": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
   },
@@ -217,6 +217,7 @@
     "继续按参考 R5 清理 4.65/4.66 的快照跨代发布与回池返回值误判；前一中间 CP 作为负例证据保留。",
     "4.73 由 4.67 冻结 ZIP 派生。取景／照片 PreReview 与全量模式设置的回放使用模拟 RAM、MMIO 和受控时序。整机启动、拍摄和录像仍待验证。",
     "4.73 闪烁修复版在 4.67 派生树上修复了 owners.c 的 CLAIMED(0x80000000) 无锁读写竞态与双写重复槽位、grid_owners.c 同类 BUSY 竞态及 grid.c od_grid_live_build 的 index*1620 bank 偏移；实机录像闪烁消除仍需机身实拍复测。",
-    "4.74 集成 waveform-display-v2 曝光波形图（已通过 ASP2 0x00bef218->0x01a39498 绑定 4.74 自定义裁切测光并移除 ASP1 死分支）；离线回放全通过，实机 EVF/LCD 流畅度、曝光标定及原生 16:9 网格读出仍需机身验收。"
+    "4.74 集成 waveform-display-v2 曝光波形图（已通过 ASP2 0x00bef218->0x01a39498 绑定 4.74 自定义裁切测光并移除 ASP1 死分支）；离线回放全通过，实机 EVF/LCD 流畅度、曝光标定及原生 16:9 网格读出仍需机身验收。",
+    "4.76 基于 4.74 修复竖拍 UI 下曝光波形图左右投影方向（AP 通过 0xe8 WFMO 单向 IPC 将屏幕方向同步至 CP 0x00496022，支持横屏、竖拍 CW90/CCW90、自拍屏 mapping=4 翻转与全画幅/裁切画幅）；离线 Unicorn 端到端验证（波形图 9 项 + AP 690 项 + Filter/Fn/UI 全量回归 + CP 0 UDIV/SDIV）全部通过，实机验收仍待机身测试。"
   ]
 }

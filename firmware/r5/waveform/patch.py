@@ -56,10 +56,16 @@ NATIVE_AP = {
     'ap_plt_ccolor_init': 0x016da300,
     'ap_plt_set_rect_color': 0x016da040,
     'ap_plt_text_set_cstr': 0x016d9370,
+    'ap_plt_osal_alloc': 0x016dc740,
+    'ap_plt_osal_send': 0x016dafc0,
+    'ap_plt_osal_free': 0x016dca60,
+    'ap_plt_osal_set_src': 0x016d99c0,
     'ap_native_setup_cont': 0x01846600,
     'ap_native_update_cont': 0x018466d8,
     'wfm2_native_081b_val': 0x07f23770,
     'wfm2_native_lang_val': 0x07f22318,
+    'wfm2_native_direction_val': 0x08014ed8,
+    'wfm2_native_mapping_val': 0x07f16f80,
 }
 
 AP_REQUIRED_SYMBOLS = (
@@ -93,6 +99,7 @@ NATIVE_CP = {
     'wfm2_native_boot_map': 0x005f13cc,
     'cp_native_vsync_arm_cont': 0x00b8705f,
     'cp_native_notify_cont': 0x001b31b3,
+    'cp_native_orient_rx_cont': 0x00496027,
 }
 
 CP_HOOKS = (
@@ -100,6 +107,7 @@ CP_HOOKS = (
     (0x00b8705a, 'wfm2_cp_vsync_arm_hook', False, '45ea0104'),
     (0x006a47ec, 'wfm2_cp_vdf_div_hook', True, '99f8cd01'),
     (0x001b319e, 'wfm2_cp_notify_hook', False, '0bf10a01'),
+    (0x00496022, 'wfm2_cp_orient_rx_hook', False, '25f07040'),
 )
 
 

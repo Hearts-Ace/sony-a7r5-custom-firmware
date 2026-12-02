@@ -52,10 +52,16 @@ extern void ap_plt_set_rect_pos(void *sprite, uint16_t idx, const struct ux_vec2
 extern void ap_plt_set_rect_size(void *sprite, uint16_t idx, float w, float h);
 extern void ap_plt_ccolor_init(struct stella_ccolor *out, uint8_t r, uint8_t g, uint8_t b, uint8_t a);
 extern void ap_plt_set_rect_color(void *sprite, uint16_t idx, const struct stella_ccolor *color);
+extern int ap_plt_osal_alloc(uint32_t qid, void **out, uint32_t size, uint32_t flags);
+extern int ap_plt_osal_send(uint32_t qid, void *msg);
+extern int ap_plt_osal_free(uint32_t qid, void *msg);
+extern void ap_plt_osal_set_src(void *msg, uint32_t src);
 
 /* Native BSS symbols bound via linker script (PC-relative hidden visibility) */
 extern const volatile uint32_t wfm2_native_081b_val __attribute__((visibility("hidden")));
 extern const volatile uint32_t wfm2_native_lang_val __attribute__((visibility("hidden")));
+extern const volatile uint32_t wfm2_native_direction_val __attribute__((visibility("hidden")));
+extern const volatile uint32_t wfm2_native_mapping_val __attribute__((visibility("hidden")));
 
 /* Stock trampolines defined in wfm2_ap_hooks.S */
 extern void wfm2_native_setup_trampoline(uint8_t *this_data) __attribute__((visibility("hidden")));
@@ -194,9 +200,10 @@ struct wfm2_ap_widget_cache {
     uint16_t drawn_seq;
     uint8_t drawn_flags;
     uint8_t draw_state; /* 0 = dirty, 1 = empty graticule drawn, 2 = waveform drawn */
-    uint8_t aspect_id;  /* Last rendered aspect_id (0..7) */
-    uint8_t centered;   /* 1 when geom_idx <= 1 and orig_x < 240, else 0 */
-    uint8_t pad[2];
+    uint8_t aspect_id;    /* Last rendered aspect_id (0..7) */
+    uint8_t centered;     /* 1 when geom_idx <= 1 and orig_x < 240, else 0 */
+    uint8_t drawn_orient; /* Last rendered WFM2_ORIENT_* (0..2) */
+    uint8_t pad;
 };
 
 struct wfm2_ap_shared {
@@ -205,6 +212,9 @@ struct wfm2_ap_shared {
     struct wfm2_wire_frame slots[3];
     uint32_t next_evict;
     uint32_t palette_ready;
+    uint8_t last_sent_orient_plus1; /* 0 = unsent, 1..3 = sent orient + 1 */
+    uint8_t orient_mismatch_cnt;
+    uint8_t orient_pad[2];
     struct stella_ccolor palette[WFM2_COLOR_COUNT];
     struct wfm2_ap_widget_cache widgets[WFM2_WIDGET_SLOTS];
 };
@@ -250,7 +260,51 @@ static inline uint32_t wfm2_wire_valid(const struct wfm2_wire_frame *wf) {
         && wf->col_end <= WFM2_COLS
         && wf->active_rows >= 1u
         && wf->active_rows <= WFM2_MAX_ROWS
-        && wf->aspect_id < WFM2_ASPECT_COUNT;
+        && wf->aspect_id < WFM2_ASPECT_COUNT
+        && wf->orient < WFM2_ORIENT_COUNT;
+}
+
+static inline uint8_t wfm2_current_screen_orient(void) {
+    uint32_t dir = __atomic_load_n(&wfm2_native_direction_val, __ATOMIC_RELAXED);
+    if (dir == 0u || dir > 2u) {
+        return (uint8_t)WFM2_ORIENT_LANDSCAPE;
+    }
+    uint32_t map = __atomic_load_n(&wfm2_native_mapping_val, __ATOMIC_RELAXED);
+    return ((dir == 1u) != (map == 4u))
+        ? (uint8_t)WFM2_ORIENT_PORTRAIT_CW90
+        : (uint8_t)WFM2_ORIENT_PORTRAIT_CCW90;
+}
+
+static void wfm2_send_orient_to_cp(uint8_t orient) {
+    uint8_t *msg = NULL;
+    if (ap_plt_osal_alloc(WFM2_IPC_CP_QUEUE, (void **)&msg, WFM2_IPC_ORIENT_LEN, 0u) != 0 || msg == NULL) {
+        return;
+    }
+    ap_plt_osal_set_src(msg, WFM2_IPC_AP_SRC);
+    msg[0] = (uint8_t)WFM2_IPC_ORIENT_TAG;
+    msg[1] = (uint8_t)WFM2_IPC_ORIENT_VER;
+    msg[2] = orient;
+    msg[3] = (uint8_t)(orient ^ WFM2_IPC_ORIENT_XOR);
+    uint32_t magic = WFM2_IPC_ORIENT_MAGIC;
+    uint32_t token = WFM2_IPC_ORIENT_MAGIC ^ (uint32_t)orient;
+    __builtin_memcpy(msg + 4u, &magic, 4u);
+    __builtin_memcpy(msg + 8u, &token, 4u);
+    if (ap_plt_osal_send(WFM2_IPC_CP_QUEUE, msg) != 0) {
+        (void)ap_plt_osal_free(WFM2_IPC_CP_QUEUE, msg);
+    }
+}
+
+static void wfm2_sync_orient_if_needed(uint8_t orient, uint32_t force) {
+    uint8_t tag = (uint8_t)(orient + 1u);
+    uint8_t prev = g_wfm2_ap_state.last_sent_orient_plus1;
+    if (force == 0u && prev == 0u && orient == WFM2_ORIENT_LANDSCAPE) {
+        g_wfm2_ap_state.last_sent_orient_plus1 = tag;
+        return;
+    }
+    if (force != 0u || prev != tag) {
+        wfm2_send_orient_to_cp(orient);
+        g_wfm2_ap_state.last_sent_orient_plus1 = tag;
+    }
 }
 
 static inline uint32_t wfm2_mask_bit(const uint8_t mask[WFM2_MASK_BYTES], uint32_t c) {
@@ -346,7 +400,8 @@ static enum wfm2_snapshot_status fetch_snapshot(struct wfm2_wire_frame *out,
                                                 uint32_t has_drawn,
                                                 uint16_t drawn_seq,
                                                 uint8_t drawn_flags,
-                                                uint8_t drawn_aspect) {
+                                                uint8_t drawn_aspect,
+                                                uint8_t drawn_orient) {
     uint32_t last_active = 0u;
     for (uint32_t attempt = 0u; attempt < 2u; ++attempt) {
         uint32_t active = __atomic_load_n(&g_wfm2_ap_state.active, __ATOMIC_SEQ_CST);
@@ -368,7 +423,8 @@ static enum wfm2_snapshot_status fetch_snapshot(struct wfm2_wire_frame *out,
         if (has_drawn
             && src->seq == drawn_seq
             && src->flags == drawn_flags
-            && src->aspect_id == drawn_aspect) {
+            && src->aspect_id == drawn_aspect
+            && src->orient == drawn_orient) {
             __atomic_store_n(&g_wfm2_ap_state.reader, 3u, __ATOMIC_SEQ_CST);
             return WFM2_SNAP_UNCHANGED;
         }
@@ -820,6 +876,7 @@ static uint32_t wfm2_restore_stock_if_needed(uint8_t *this_data) {
 
 static void wfm2_ap_setup_liveview(uint8_t *this_data) {
     wfm2_ensure_palette();
+    wfm2_sync_orient_if_needed(wfm2_current_screen_orient(), 0u);
 
     uint8_t *vh = this_data - 0x670u;
     uint8_t *vh_icon = this_data - 0x360u;
@@ -979,13 +1036,16 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
     wfm2_liveview_dims(geom_idx, raw_w, raw_h, &size_w, &size_h);
 
     wfm2_ensure_palette();
+    uint8_t cur_orient = wfm2_current_screen_orient();
+    wfm2_sync_orient_if_needed(cur_orient, 0u);
 
     struct wfm2_wire_frame wf;
     enum wfm2_snapshot_status snap = fetch_snapshot(&wf,
                                                     entry->draw_state == 2u,
                                                     entry->drawn_seq,
                                                     entry->drawn_flags,
-                                                    entry->aspect_id);
+                                                    entry->aspect_id,
+                                                    entry->drawn_orient);
     if (snap == WFM2_SNAP_UNCHANGED || snap == WFM2_SNAP_CONTENDED) {
         return;
     }
@@ -1002,6 +1062,15 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
         entry->prev_rect_end = static_end;
         entry->draw_state = 1u;
         return;
+    }
+
+    if (wf.orient != cur_orient) {
+        if (++g_wfm2_ap_state.orient_mismatch_cnt >= 4u) {
+            g_wfm2_ap_state.orient_mismatch_cnt = 0u;
+            wfm2_sync_orient_if_needed(cur_orient, 1u);
+        }
+    } else {
+        g_wfm2_ap_state.orient_mismatch_cnt = 0u;
     }
 
     if (geom_idx <= 1u && wf.aspect_id != entry->aspect_id) {
@@ -1163,6 +1232,7 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
     entry->drawn_seq = wf.seq;
     entry->drawn_flags = wf.flags;
     entry->aspect_id = wf.aspect_id;
+    entry->drawn_orient = wf.orient;
     entry->draw_state = 2u;
 }
 

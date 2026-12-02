@@ -1,5 +1,5 @@
 {
-  "cp_sha256": "dc95fbde9e83ae0aaa02271d0fb1ca4c6cbe2f3db45c389e6dd7b178ae789717",
+  "cp_sha256": "d21740b53e1b113b624127bd5dc1149d8cf02bc9a5289e04acb9710167c519a2",
   "baseline_cp_sha256": "8e9e26bf2e4b93fa5142e961dcf21cb0f43f8871283814be2dcfb0a694cb5a32",
   "live_grid_handshake_cases": 16,
   "photo_grid_cases": 6,
@@ -17,16 +17,27 @@
   ],
   "device_acceptance_tested": false,
   "waveform_v2": {
-    "code_bytes": 2204,
+    "code_bytes": 2640,
     "code_budget_bytes": 4096,
     "zero_div_instructions": true,
     "aspect_bridge": "ASP2 (0x00bef218 -> 0x01a39498)",
-    "ff_apsc_aspect_cases": 16,
+    "orient_sync_hook": "0x00496022 (0xe8 WFMO 12B AP->CP; 0xe7/0xe6/native passthrough verified)",
+    "portrait_orientations": [
+      "landscape(0)",
+      "portrait_cw90(1)",
+      "portrait_ccw90(2)",
+      "selfie_mapping4_flip"
+    ],
     "scenario_replays_passed": [
-      "shooting_lifecycle",
-      "playback_and_focus_mag",
-      "mode_switch_and_hot_toggle",
-      "ff_and_apsc_8_aspect_matrix"
+      "cp_0x496022_passthrough",
+      "landscape_boot_zero_ipc",
+      "portrait_cw90",
+      "portrait_ccw90",
+      "selfie_mapping4_flip",
+      "portrait_aspect_crops_1_1_2_39_16_9",
+      "return_to_landscape",
+      "self_heal_4frame_retry",
+      "hot_toggle_off_on"
     ]
   }
 }

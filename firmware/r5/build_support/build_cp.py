@@ -224,7 +224,7 @@ def build(stock_cp, out):
     target.write_bytes(candidate)
     (out / 'resident.bin').write_bytes(code)
     (out / 'optional.bin').write_bytes(optional_code)
-    save(out / 'build.json', dict(passed=True, version='4.74', stock_sha256=sha(stock_cp),
+    save(out / 'build.json', dict(passed=True, version='4.76', stock_sha256=sha(stock_cp),
         baseline_sha256=sha(baseline), sha256=sha(target), bytes=len(candidate),
         RX=hex(RX), resident_used=resident_used, resident_capacity=RX_END-RX,
         optional_crc32=hex(crc), optional_bytes=len(optional_code),

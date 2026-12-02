@@ -1,7 +1,7 @@
 {
   "source_only": true,
   "old_runtime_filter_code_imported": false,
-  "source_baseline": "Frozen 4.74 runtime, including R5 audit-fixes-20261123 aspect storage, APS-C S & stability fixes, and waveform-display-v2 (ASP2 cropped metering); the build consumes only the bundled source, locked official R5 4.00 binaries and external signing material",
+  "source_baseline": "Frozen 4.76 runtime, including R5 audit-fixes-20261123 aspect storage, APS-C S & stability fixes, and waveform-display-v2 (ASP2 cropped metering + portrait UI left-to-right orientation sync); the build consumes only the bundled source, locked official R5 4.00 binaries and external signing material",
   "files": [
     {
       "path": "inputs.lock.json",

@@ -48,3 +48,25 @@ wfm2_cp_notify_hook:
     mov     r1, fp
     bl      wfm2_cp_pack_notify
     b.w     cp_native_notify_cont
+
+/* 5. CP queue 0x90030001 early AP->CP orientation intercept at 0x00496022 (B.W, replaces: bic r0, r5, #0xf0000000 = 25f07040) */
+.section .text.wfm2_cp_orient_rx_hook, "ax", %progbits
+.balign 4
+.global wfm2_cp_orient_rx_hook
+.thumb_func
+wfm2_cp_orient_rx_hook:
+    ldrb    r0, [r6]
+    cmp     r0, #0xe8
+    bne     1f
+    push    {r1-r3, r12, lr}
+    mov     r0, r6
+    mov     r1, r5
+    bl      wfm2_cp_on_orient_msg
+    cmp     r0, #0
+    pop     {r1-r3, r12, lr}
+    beq     1f
+    ldr     pc, =0x0049606f
+1:
+    bic     r0, r5, #0xf0000000
+    b.w     cp_native_orient_rx_cont
+    .ltorg

@@ -1,18 +1,18 @@
 {
-  "version": "4.74",
+  "version": "4.76",
   "release_status": "unverified_candidate",
   "base_firmware": "Original R5 4.00",
   "build_entry": "firmware/r5/build.py",
   "source_files": 209,
-  "source_lock_sha256": "fa94c4ba34bd14b8d38de908e8dc38947c8f003f30a2937ae1ca9c8aa06957f9",
-  "validation_receipt_sha256": "762b11a9b23ad12fd61d7ba7505a73c74158f1977bb2299c330b68922022491f",
+  "source_lock_sha256": "be61c0986cb9acff0ffa6b97267a4a59f51263330c535fb1c1ac796c1a6a5713",
+  "validation_receipt_sha256": "7afee5748d2c1a9d30e7b1da92a49369f2f7c465d9e2072357eca656b724a1ec",
   "previous_custom_firmware_input": false,
   "aspect_reference": {
     "name": "custom-aspect-ratios.zip",
     "revision": "audit-fixes-20261123",
     "sha256": "cc79fcb6d320172978770135449da7f93a13c9e488d2b0847eea9b6facb9d698"
   },
-  "output_sha256": "ecbe1f16a3f3a1a2c672f559a962a7be6185b9a37e5e9c9d741df6379c0074ed",
+  "output_sha256": "8fc44a39eb1b6e31cd2cc77b7ab3e00b71a0c562e620e571eede775a4daae8d4",
   "output_bytes": 754525608,
   "saved_signature_valid": true,
   "tampered_signature_rejected": true,
@@ -21,18 +21,18 @@
     "independent_library": "PyCryptodome AES; encryption uses cryptography",
     "plaintext_bytes": 751577088,
     "decrypted_blocks": 736841,
-    "plaintext_sha256": "4db8e320ddc047e87beb57a26a4ec0f1b1ce70e7ee9b0091dfb81d20a0b354bc",
+    "plaintext_sha256": "9f516fa84bc4ea5e32e3955aa6b554ced861a4b65834a00e0400fcb703bd5a73",
     "every_plaintext_byte_matches": true,
     "all_block_checksums_lengths_flags_and_padding_valid": true
   },
   "components": {
     "AP": {
       "bytes": 97583104,
-      "sha256": "0872d08e1eb99ce83237b1b43aecc54b2eac41ecaec6666b8dcc843bee55610c"
+      "sha256": "96d06a09a80a220879d3147bb1272edf22957bee9667d0d62489c837f75a47f8"
     },
     "CP": {
       "bytes": 17617008,
-      "sha256": "dc95fbde9e83ae0aaa02271d0fb1ca4c6cbe2f3db45c389e6dd7b178ae789717"
+      "sha256": "d21740b53e1b113b624127bd5dc1149d8cf02bc9a5289e04acb9710167c519a2"
     },
     "AVCAM": {
       "bytes": 12959384,
@@ -46,11 +46,11 @@
   "partitions": {
     "nflasha8": {
       "bytes": 24531968,
-      "sha256": "fd11aa240fdfafedd9c0289dbe03d1a2c6a529b6bcc4566f35312aac8e5ba161"
+      "sha256": "e895c9834b58a568e4f11db1778fd8d7516c835622f387919d7a0e0ca24f823f"
     },
     "nflasha15": {
       "bytes": 410652672,
-      "sha256": "67f955d1cf7c58da3a19ccb2ffa55de8e37b3230fbcffa4762fccf3733b972b5"
+      "sha256": "4fa5075cf656c87e77069c13661defbf3de3c64a6f3e1105cc8c49892dac8b1c"
     },
     "nflasha3": {
       "bytes": 31803392,
@@ -62,8 +62,8 @@
     }
   },
   "limits": [
-    "Offline signature, CRC, plaintext decryption, AP 690-case regression, CP receive-lock/aspect/filter replays, and waveform-display-v2 (ASP2 cropped metering across FF & APS-C) Unicorn replays passed.",
-    "Camera boot, EVF/LCD 30fps waveform smoothness, native 16:9 readout calibration, S&Q / video recording flicker elimination and aspect storage require real-camera verification."
+    "Offline signature, CRC, plaintext decryption, AP 690-case regression, Filter/Fn/UI (256 ABI cases) replays, CP 0x00496022 non-0xe8 passthrough, and waveform-display-v2 portrait/landscape/selfie/crop Unicorn replays (9/9) passed.",
+    "Camera boot, EVF/LCD portrait/landscape waveform orientation, selfie LCD flip, S&Q / video recording and aspect storage require real-camera verification."
   ],
   "device_acceptance_tested": false
 }

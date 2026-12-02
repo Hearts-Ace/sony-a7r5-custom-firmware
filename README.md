@@ -1,14 +1,14 @@
-# Sony A7R V / R5 自定义固件 4.74 候选
+# Sony A7R V / R5 自定义固件 4.76 候选
 
 **[打开在线滤镜与声音资源库（Pages）](https://hearts-ace.github.io/sony-a7r5-custom-firmware/)**
 
 [R5 滤镜](https://hearts-ace.github.io/sony-a7r5-custom-firmware/#filters) · [C2 滤镜](https://hearts-ace.github.io/sony-a7r5-custom-firmware/#c2) · [M4 滤镜](https://hearts-ace.github.io/sony-a7r5-custom-firmware/#m4) · [快门声音](https://hearts-ace.github.io/sony-a7r5-custom-firmware/#audio)
 
-4.74 为当前唯一固件构建，基于官方 R5 4.00，保留自定义滤镜、FL2/FL3、声音、Fn、比例与裁切，并集成实时曝光波形图 V2（`waveform-display-v2`，通过 `ASP2` 桥接按当前自定义裁切画面测光，支持原厂菜单实时热开关）及 APS-C S / 滤镜与音频稳定性修复。S&Q 与照片取景的自定义 3D LUT 换表使用原厂计数和确认机制，并修复非池 owner/网格表无锁读写竞态及实时 3D LUT bank 偏移导致的录像单帧闪烁问题。纵横比与双格式存储沿用参考 R5 方案。滤镜切换按需读取 eMMC 中的一款，原厂颜色任务接管后再切换参数，旧任务归还引用后回收。
+4.76 为当前唯一固件构建，基于官方 R5 4.00，保留自定义滤镜、FL2/FL3、声音、Fn、比例与裁切，并集成实时曝光波形图 V2（`waveform-display-v2`，通过 `ASP2` 桥接按当前自定义裁切画面测光，支持原厂菜单实时热开关，并在 4.76 中修复竖拍 UI 下按当前屏幕方向从左到右计算波形图，兼容横屏、竖拍 CW90/CCW90 与前翻自拍屏）及 APS-C S / 滤镜与音频稳定性修复。S&Q 与照片取景的自定义 3D LUT 换表使用原厂计数和确认机制，并修复非池 owner/网格表无锁读写竞态及实时 3D LUT bank 偏移导致的录像单帧闪烁问题。纵横比与双格式存储沿用参考 R5 方案。滤镜切换按需读取 eMMC 中的一款，原厂颜色任务接管后再切换参数，旧任务归还引用后回收。
 
 - [Modified-cable quick start (English) and RP2040 firmware](docs/MODIFIED_CABLE_QUICKSTART.en.md)
 - [完整源码与唯一构建入口](firmware/r5/README.md)
-- [4.74 验证摘要](publication/4.74/validation.json) · [4.74 源码锁](firmware/r5/sources.lock.json)
+- [4.76 验证摘要](publication/4.76/validation.json) · [4.76 源码锁](firmware/r5/sources.lock.json)
 - [六槽回读与解放工具](tools/r5-slots/README.md)
 - 在线资源库支持 R5 选择滤镜并下载整合 BIN，C2/M4 单滤镜下载，以及快门声试听、下载与转换。
 - [当前单滤镜目录](filters/README.md)：按网页分类保存，每款只保留最新 BIN 与描述 JSON
