@@ -1,0 +1,26 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "Kodak_5219_XH",
+ "name": "Kodak_5219_XH",
+ "short_name": "Kodak_5219_XH",
+ "series": "Other",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "9f6f3112f906f4bd84f10607a6b80d1aaa9bd0eae910ce85c11e60e6c63208b0",
+ "camera_tested": false,
+ "order": 6,
+ "type": "film",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 2.8783217394047025,
+  "p95": 5.9153335682079655,
+  "maximum": 15.440305165146993,
+  "samples": 17343,
+  "split": "test",
+  "protocol": "v45-workbench-test-17343",
+  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
+  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+ }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "m4",
+  "short_name": "Fuji_C200",
+  "name": "Fuji_C200",
+  "format": "camera-look v2",
+  "sha256": "c1d97a88a10389556aa1b07a4ab63e2a2df8002f45d4893ee9a5dd74860e9c52",
+  "updated": "2026-12-03",
+  "order": 0,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 1.8612131375855496,
+    "p95": 3.956927895076625,
+    "maximum": 8.876687279521345,
+    "samples": 17343,
+    "split": "test",
+    "protocol": "v45-workbench-test-17343",
+    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
+    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "cc511986d95421e7d1c45dd30f069e29e0e7f69ce44973dc333e55e6e0348f55"
+}

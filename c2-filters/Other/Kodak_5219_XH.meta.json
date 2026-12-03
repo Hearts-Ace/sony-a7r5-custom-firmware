@@ -1,0 +1,27 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "c2",
+  "short_name": "Kodak_5219_XH",
+  "name": "Kodak_5219_XH",
+  "format": "A7Look /1",
+  "sha256": "02aa15fcaee1880f70b0413adc95f5e000ba2c312bb8830b22dc828230aac267",
+  "updated": "2026-12-03",
+  "order": 6,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 2.8783217394047025,
+    "p95": 5.9153335682079655,
+    "maximum": 15.440305165146993,
+    "samples": 17343,
+    "split": "test",
+    "protocol": "v45-workbench-test-17343",
+    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
+    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "9f6f3112f906f4bd84f10607a6b80d1aaa9bd0eae910ce85c11e60e6c63208b0"
+}

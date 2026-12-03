@@ -1,0 +1,27 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "c2",
+  "short_name": "Kodak_5207",
+  "name": "Kodak_5207",
+  "format": "A7Look /1",
+  "sha256": "fe07c27340d3a4fb59605c99c5eaa7ee7c9679510317f1ffe43cf19e0e15b602",
+  "updated": "2026-12-03",
+  "order": 4,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 2.9004598580791687,
+    "p95": 6.240258056981056,
+    "maximum": 17.914130600263324,
+    "samples": 17343,
+    "split": "test",
+    "protocol": "v45-workbench-test-17343",
+    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
+    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "c3c6d74f2d37b9435eb80192052b30774913d26dc1114b6b661eeccce92ddc2e"
+}

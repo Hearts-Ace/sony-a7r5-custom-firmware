@@ -1,0 +1,27 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "c2",
+  "short_name": "GR3X_NEG",
+  "name": "GR3X_NEG",
+  "format": "A7Look /1",
+  "sha256": "af88303c7c9691f93e08e200c6da01e17da2c0f250784808d0c017daf6a867e2",
+  "updated": "2026-12-03",
+  "order": 1,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 1.7200677272474583,
+    "p95": 3.908202518632231,
+    "maximum": 9.929708423882163,
+    "samples": 17343,
+    "split": "test",
+    "protocol": "v45-workbench-test-17343",
+    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
+    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "bbc737b8223c3d57bb9b64372dadad8d25f0f9673311e74cd415bb138728379f"
+}

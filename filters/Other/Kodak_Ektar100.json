@@ -1,0 +1,26 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "Kodak_Ektar100",
+ "name": "Kodak_Ektar100",
+ "short_name": "Kodak_Ektar100",
+ "series": "Other",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "0d9e16db64cd4afe27eed9140c38d694dbc2883bfebd9bf638fd7e18456b3668",
+ "camera_tested": false,
+ "order": 8,
+ "type": "film",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 2.092397686767159,
+  "p95": 4.648243261160725,
+  "maximum": 13.90716137867353,
+  "samples": 17343,
+  "split": "test",
+  "protocol": "v45-workbench-test-17343",
+  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
+  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+ }
+}
