@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "K25-PR",
   "name": "Kodachrome 25 PR",
-  "format": "A7Look /1",
-  "sha256": "221364155512d3f9b4bc79e99ae575f519065d0e01af92c340d717473f788e98",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "fefdf72f5f0d6b92f50f100eb28192cf14eff9c33083bd2cbfe40d92125b4b2a",
+  "updated": "2026-12-04",
   "order": 73,
   "camera_tested": false,
   "training_error": {

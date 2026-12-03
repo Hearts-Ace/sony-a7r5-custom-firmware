@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NTOY",
   "name": "Nikon Toy",
-  "format": "A7Look /1",
-  "sha256": "27fd2143f39277168249604897f2b3b3c27ad6412b771263fe116cb545c9228a",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "4fdc03d4c7f152a9bafa01b889d3373b250f905e1f7def990cf51dbd4762b0fa",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

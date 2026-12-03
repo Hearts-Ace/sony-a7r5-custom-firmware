@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NDEN",
   "name": "Nikon Denim",
-  "format": "A7Look /1",
-  "sha256": "abe84affd61f36a8a2fc381589fbf6dae931ec69fdd4213deb9469e9f13eba25",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "f54e18083005bef6c86960afb5658022a3b87b0ae0cb5aa68701b26a9798de1d",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

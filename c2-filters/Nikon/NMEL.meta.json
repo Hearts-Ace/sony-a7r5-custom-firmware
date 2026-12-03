@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NMEL",
   "name": "Nikon Melanchonic",
-  "format": "A7Look /1",
-  "sha256": "2b824e8380074d4a094d2dfae61d0b0d4efd5810206127a233dda774a4288690",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "b0e0925f7007bb7691741ccb618990454ca7d164a7b722e229f075d39a27f9b3",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

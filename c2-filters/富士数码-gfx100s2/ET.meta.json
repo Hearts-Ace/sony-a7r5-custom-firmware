@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "ET",
   "name": "ETERNA",
-  "format": "A7Look /1",
-  "sha256": "bd821db773e9c53314228c8d262f32531ed575bceb9ead08f123e5ac423b74a9",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "496a89d35006e761f9aea7215bbb42e1f389b6558aac4786586311bfcafb6a62",
+  "updated": "2026-12-04",
   "order": 3,
   "camera_tested": false,
   "training_error": {

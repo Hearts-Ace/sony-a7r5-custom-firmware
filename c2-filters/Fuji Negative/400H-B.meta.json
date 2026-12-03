@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "400H-B",
   "name": "Elite Fuji Pro400H B",
-  "format": "A7Look /1",
-  "sha256": "41235ce500e5985ea8d97a69f5f13ea20903af61692a23db10edb2a87095a892",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "fe49a7d963e19fb31bc62569ddb5be587c0709a89a2720194e5b85a049e2793a",
+  "updated": "2026-12-04",
   "order": 47,
   "camera_tested": false,
   "training_error": {

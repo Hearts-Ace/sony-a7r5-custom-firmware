@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CEM",
   "name": "Canon Emerald",
-  "format": "A7Look /1",
-  "sha256": "210a2e99ecc82180b27559f2a56997448308f6f2e741749d25a24f26fa9b6622",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "f3497fa02722a1b11be76ddd1bcaab66a07316e30ec0388a3919c67118d28adc",
+  "updated": "2026-12-04",
   "order": 16,
   "camera_tested": false,
   "training_error": {

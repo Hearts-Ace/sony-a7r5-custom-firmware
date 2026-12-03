@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CFD",
   "name": "Canon Fine Detail",
-  "format": "A7Look /1",
-  "sha256": "a421f812262713140b615e64e78f93d056fc822e3f90ea1c13f2cfe2710716f7",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "029d0e1d475678ca10e9b6237277e96819b0d7c5fb12776dfd89f479a95c920e",
+  "updated": "2026-12-04",
   "order": 18,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NLAND",
   "name": "Nikon Landscape",
-  "format": "A7Look /1",
-  "sha256": "9b6463096c22dcacfd5ed4627ccd8c45168c8190c7838a049a77ba6faf2b15df",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "b6921edb46e7bba82003ab205fef04467c07d168d824b401b24298a5870dd974",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

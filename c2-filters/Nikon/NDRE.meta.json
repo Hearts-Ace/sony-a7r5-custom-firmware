@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NDRE",
   "name": "Nikon Dream",
-  "format": "A7Look /1",
-  "sha256": "52a055db932fab9bc441edf7fb02b66178bd5fe384de2489232eda794fddd615",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "77026baf2c17ad0f10999abe89571144a12f75a6570960ad251a782176e787ba",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

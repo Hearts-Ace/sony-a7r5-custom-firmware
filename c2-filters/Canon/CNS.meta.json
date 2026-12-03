@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CNS",
   "name": "Canon Nostalgia",
-  "format": "A7Look /1",
-  "sha256": "ec6e7751e66f9e67b5b98940c90f4f50ed85a8dc1ac31827817780bed5a9ec40",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "9d79f31900e1431df7d72fbfa8f1c965f417c9deb80f91aea09a1f2da98c4200",
+  "updated": "2026-12-04",
   "order": 22,
   "camera_tested": false,
   "training_error": {

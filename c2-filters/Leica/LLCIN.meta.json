@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLCIN",
   "name": "LL Cine",
-  "format": "A7Look /1",
-  "sha256": "5c7517751a3969fcfab12fbf58021f8b7e7cd05eca843ffe6d6889d8e572441a",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "35bddc07491e155d90ae7334468916ada495c37da41e63c157806fea7ae8c2a9",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

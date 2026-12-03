@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NS-XE5",
   "name": "PRO Neg. Std (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "86d1c22cd00735b5111133aa639422a12c9f9218be0b2122bb1207256dfac2ff",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "3c373e8806103505f7407e5b95f037a7b029db71539d4694013f054fc668e379",
+  "updated": "2026-12-04",
   "order": 9,
   "camera_tested": false,
   "training_error": {

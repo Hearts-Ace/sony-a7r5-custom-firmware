@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NCHA",
   "name": "Nikon Charcoal",
-  "format": "A7Look /1",
-  "sha256": "3ec928a76e36aa33ad61149f7b25bc5db16015c5fd9fbc86a76b3a02afe7a66d",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "31a3dc434ad5dcc77bca97b5682986a402c771dd407b792ba630bf9c6c2a9479",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

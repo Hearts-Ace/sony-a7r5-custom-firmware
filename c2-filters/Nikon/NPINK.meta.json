@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NPINK",
   "name": "Nikon Pink",
-  "format": "A7Look /1",
-  "sha256": "7d3778dbb696b0b12e7674c64dcb8865a4d05944c425f437bf67c16e33acaa94",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "97c0340faccf0e9e41dabc64289893e7e33bdcb36f00390d974c8873734c1194",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

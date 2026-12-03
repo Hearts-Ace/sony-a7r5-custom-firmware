@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NPOP",
   "name": "Nikon Pop",
-  "format": "A7Look /1",
-  "sha256": "65d0b3c6379c675ff0fe4e0ab327e0a9c273eb59112009f62b709262bf7a491b",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "0c248ea7751c800edb570d8a58f6cd826a243f973934dd6eb12fb518379f5269",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

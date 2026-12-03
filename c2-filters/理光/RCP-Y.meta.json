@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RCP-Y",
   "name": "Ricoh Cross processing Yellow",
-  "format": "A7Look /1",
-  "sha256": "2c75d3a4b2ea91e8c98ed64152882512bd821a909d0d998c0bed1315e394eaab",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "98100bb6e39463771caa0f223b44ed0708f15d30d68248a1814b4e4092076307",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

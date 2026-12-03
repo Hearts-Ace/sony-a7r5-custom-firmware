@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NH",
   "name": "PRO Neg. Hi",
-  "format": "A7Look /1",
-  "sha256": "6af0504be24e7237efef68769c12841f7cf5fb122f4ec4a18c25bba6b770d988",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "eac6cfc5eedd86a6997a9aef200c8b877a1e2ad220307e0fef14582d466030ab",
+  "updated": "2026-12-04",
   "order": 5,
   "camera_tested": false,
   "training_error": {

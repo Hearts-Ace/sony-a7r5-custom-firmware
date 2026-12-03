@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NMORN",
   "name": "Nikon Morning",
-  "format": "A7Look /1",
-  "sha256": "1255de49248a22afac75bf40352d24195b4de0600b176728843e553851c8e94f",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "5761eb22f1fc46157bf5eb4d7c8df79bce1d1d6d423cc70a57cf320c9eda309f",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NSOMB",
   "name": "Nikon Somber",
-  "format": "A7Look /1",
-  "sha256": "aee2b2e074b9f20e3c7b70e5af46c9b19ad79659dbcc3ec1aa5cdcf1de5629ac",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "819b1c0cbbbe0dd041a583d426bb7f3617e33792d9574da69ba2dbd346717ffd",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

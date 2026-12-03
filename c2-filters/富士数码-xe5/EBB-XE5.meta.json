@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "EBB-XE5",
   "name": "ETERNA BLEACH BYPASS (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "a25869ced6c76a7b73929839ccd289c8399d5cd30c07fbe6e724dea79bdcb88c",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "aec1dbd5b9e08de0a17a898347769fd0ff44b0442b63838c279a92c9b7a5a449",
+  "updated": "2026-12-04",
   "order": 2,
   "camera_tested": false,
   "training_error": {

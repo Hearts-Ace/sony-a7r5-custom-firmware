@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "GR3X_NEG",
   "name": "GR3X_NEG",
-  "format": "A7Look /1",
-  "sha256": "af88303c7c9691f93e08e200c6da01e17da2c0f250784808d0c017daf6a867e2",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7c50d6a95e54a51a833538cdf3d2c450eb9aa020e048878ce4c84d145dfea4a2",
+  "updated": "2026-12-04",
   "order": 1,
   "camera_tested": false,
   "training_error": {

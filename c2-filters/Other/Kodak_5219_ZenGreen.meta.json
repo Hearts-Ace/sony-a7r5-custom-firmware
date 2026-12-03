@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "Kodak_5219_ZenGreen",
   "name": "Kodak_5219_ZenGreen",
-  "format": "A7Look /1",
-  "sha256": "0b49789562560b9b2d21ddc3fff511e93f83d0b5e56bc171270f8b5cc5f48a89",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "c6e79fc5ce9588e1079b36f84cd540ffb7d3c0e4aaa03f1c1eacb2a4f84861e3",
+  "updated": "2026-12-04",
   "order": 7,
   "camera_tested": false,
   "training_error": {

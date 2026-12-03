@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLCLS",
   "name": "LL Classic",
-  "format": "A7Look /1",
-  "sha256": "f8c7d5d09ec218462f21fc54981033590bd548d1fac84d51c65d76e760b2b66e",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "8887e9bfff567e0c6739a9aa3a68349b884d237cfc4afaf4fa37148b92f8fcf4",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

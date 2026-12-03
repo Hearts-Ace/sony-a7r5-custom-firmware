@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CC",
   "name": "CLASSIC CHROME",
-  "format": "A7Look /1",
-  "sha256": "019cf156e45daaacb3cf8875da365bf37ae9d0b909191ca4286fc8c6c47c1819",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "5fad9976ddb1d7bfe4afce5a54865907f44f4edbe85120cfc06b05ab327368dc",
+  "updated": "2026-12-04",
   "order": 1,
   "camera_tested": false,
   "training_error": {

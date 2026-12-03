@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "GR3X_POSI",
   "name": "GR3X_POSI",
-  "format": "A7Look /1",
-  "sha256": "19b98c721603b0f1a3b1ec295e1c6af31c22bb01b7a685bed65626a6a4b47373",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "e42defc4a81f769732f72e1230154a08a4552f975d0c3fcd9a6e4006aac78ae1",
+  "updated": "2026-12-04",
   "order": 2,
   "camera_tested": false,
   "training_error": {

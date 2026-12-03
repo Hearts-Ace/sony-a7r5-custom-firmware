@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RVP50-NB-L",
   "name": "Elite Fuji Velvia50 NB (linear)",
-  "format": "A7Look /1",
-  "sha256": "7f21f8caf99ae764c87642d56fc13c02a0480efe623b24271e70a227bcf778a8",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "5b9de15d099b0315ddbab781906fa0ee854238a43c7fd10d6b0dcc5a67eacff6",
+  "updated": "2026-12-04",
   "order": 70,
   "camera_tested": false,
   "training_error": {

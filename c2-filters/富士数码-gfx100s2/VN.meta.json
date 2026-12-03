@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "VN",
   "name": "Velvia",
-  "format": "A7Look /1",
-  "sha256": "4ee88ef0676046f7ded041ef0ca40adf78266f2e61eecb512bb079853546b6d5",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7328eacec6651dc3cad8d2ea8399219ff8d70f3581d0597e9563d786785bb142",
+  "updated": "2026-12-04",
   "order": 8,
   "camera_tested": false,
   "training_error": {

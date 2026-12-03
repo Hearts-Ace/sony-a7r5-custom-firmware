@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RCP-M",
   "name": "Ricoh Cross processing Magenta",
-  "format": "A7Look /1",
-  "sha256": "e292d5de0c9a06d30524022d2b1300df3aa88956890416b6ab706f737d59b6d0",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "8a44b7645743dbca54523be66f9dba5c3bca6a23826689028493ea6188f4cdfd",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

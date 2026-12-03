@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "SUP400-B",
   "name": "Elite Fuji Superia400 B",
-  "format": "A7Look /1",
-  "sha256": "eb890d7c1fe6eaeb3082fd36e604b7266f42685eec4f2d8fb0c9adc2233116f8",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "d2c10dc2ac3b14fb5d417ec452c328b9c85b6b915475bb26e7b3b19dec82dd15",
+  "updated": "2026-12-04",
   "order": 51,
   "camera_tested": false,
   "training_error": {

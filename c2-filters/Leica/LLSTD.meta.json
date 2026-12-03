@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLSTD",
   "name": "LL Standard",
-  "format": "A7Look /1",
-  "sha256": "c8db6e38b9a4ae225590d1919cb9d18464984bd8cf4d04de17d98d0ef07e89c1",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "745b578533622cb23d915751e1a18a7b53714fa3242902bb1e9171137afa4db9",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

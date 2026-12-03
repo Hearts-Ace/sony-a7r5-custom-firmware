@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "Kodak_SOFT_Cool",
   "name": "Kodak_SOFT_Cool",
-  "format": "A7Look /1",
-  "sha256": "8ded917318a1f5b432dfbcd71bbff10f1c4ec0ad4101f9a65f245704e144afe3",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "6c860d96f8c698cc1c5e56c483654c63ea1337cf67bec6f53a83bc471a26ba13",
+  "updated": "2026-12-04",
   "order": 11,
   "camera_tested": false,
   "training_error": {

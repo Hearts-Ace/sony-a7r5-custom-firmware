@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CP",
   "name": "Canon Portrait",
-  "format": "A7Look /1",
-  "sha256": "83371210bb0bcb5e183de2cb6317fc6e29d928b93d8060fbcb6a67f43f96c384",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "1aebe7a5327a9eec560917038b9077047d46d8715b57d615874709ed83fff363",
+  "updated": "2026-12-04",
   "order": 25,
   "camera_tested": false,
   "training_error": {

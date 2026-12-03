@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RP",
   "name": "理光正片",
-  "format": "A7Look /1",
-  "sha256": "db4789c7f870e71c2384790f42cdba5d9532b511f21ed89d455bb27ea7c5120a",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "4161250d5404b3c58df8e824e2b6f2c6a203fcdb7e73c1fe2910a11237ddd886",
+  "updated": "2026-12-04",
   "order": 11,
   "camera_tested": false,
   "training_error": {

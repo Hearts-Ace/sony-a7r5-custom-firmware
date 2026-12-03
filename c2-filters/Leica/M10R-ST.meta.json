@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "M10R-ST",
   "name": "Leica M10r Standard",
-  "format": "A7Look /1",
-  "sha256": "d121a2b122e28f747e9e7e2b2e7e212b951642ad72fef62249d355e1b97d6b7f",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "05785166ac5e6bf6f614a6187fdc1021453d308a27578eb0b99affb272bab07d",
+  "updated": "2026-12-04",
   "order": 93,
   "camera_tested": false,
   "training_error": {

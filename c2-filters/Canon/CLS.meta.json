@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CLS",
   "name": "Canon Landscape",
-  "format": "A7Look /1",
-  "sha256": "5a0e28e4fa1e45352900588ee8fa4d0a90cc8e717679f3e714d88ad79875e98c",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7ef1813a18988b2a459b9fb834b5e0fac1730e23ba82e39898484a9a80af516f",
+  "updated": "2026-12-04",
   "order": 19,
   "camera_tested": false,
   "training_error": {

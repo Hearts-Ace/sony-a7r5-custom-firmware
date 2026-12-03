@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RSTD",
   "name": "Ricoh Standard",
-  "format": "A7Look /1",
-  "sha256": "50db4412a6963f6f7c9b1b1915fe940e6d4f660e05b1e8ad2566003a967f5044",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "af24ec06a5880c837f35dfa03e876e4be650cd1d918281e3d6d669b97f50b75d",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

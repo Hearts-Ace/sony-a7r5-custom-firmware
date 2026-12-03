@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CNT",
   "name": "Canon Neutral",
-  "format": "A7Look /1",
-  "sha256": "33db2c6c03e93a054a6d9b50ee7759f9814ee6f9df9ae0b28986c891921c8d4c",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7518d21b9664a749c8533149c47de865fc5e021e3cd9d34b6ce64d38c6fa5a08",
+  "updated": "2026-12-04",
   "order": 21,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLCON",
   "name": "LL Contemporary",
-  "format": "A7Look /1",
-  "sha256": "d3e91e13b69d9e73cdf752df65c445e5545764f5ff303a8903d5ea10ce1bf1a5",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "dfa1b53a034cd89b625422fc1ff430720826b84dc593a1153184bd006c6e61f8",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

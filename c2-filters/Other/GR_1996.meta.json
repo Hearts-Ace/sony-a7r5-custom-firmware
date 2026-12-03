@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "GR_1996",
   "name": "GR_1996",
-  "format": "A7Look /1",
-  "sha256": "64257e8aa84dca78149d6c2bbd362b3e994a7c2c170fc6537ad6e89cc899ba0a",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "0b06f5819eeb9696f461a2972a34562b533c8ffaccaf9db6ec542b4de57ec891",
+  "updated": "2026-12-04",
   "order": 3,
   "camera_tested": false,
   "training_error": {

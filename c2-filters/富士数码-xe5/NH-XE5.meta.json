@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NH-XE5",
   "name": "PRO Neg. Hi (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "6d7e1590d3e3b6759a4daacb8194260c4d822fd3da7451f66b4679c19743cd7b",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "6d53d1c9a6e25a81442f4068de0f171cc832085aa576fe5240ec5e149fa3933d",
+  "updated": "2026-12-04",
   "order": 5,
   "camera_tested": false,
   "training_error": {

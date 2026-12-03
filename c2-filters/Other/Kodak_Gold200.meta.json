@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "Kodak_Gold200",
   "name": "Kodak_Gold200",
-  "format": "A7Look /1",
-  "sha256": "856c493b9872dcef60d803493d4ca9195b8908ce48520f0292de28096c8aaf76",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "e2d9dad9421871143d43bff71c7ca50f146fa1ff55a118cec2c7adb538b32059",
+  "updated": "2026-12-04",
   "order": 9,
   "camera_tested": false,
   "training_error": {

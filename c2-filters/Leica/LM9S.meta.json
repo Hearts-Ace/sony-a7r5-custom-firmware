@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LM9S",
   "name": "Leica M9 Standard",
-  "format": "A7Look /1",
-  "sha256": "a061205c035fb8996aff41b2c1ad318dac7fe2659d74deae90e4dbc477755c52",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "1d223f7ad685ddd4a9de7e321df4dd9fa1246bc1a46e160b4332b84b8d71f93e",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

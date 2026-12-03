@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLCHR",
   "name": "LL Chrome",
-  "format": "A7Look /1",
-  "sha256": "9d52c2a4304f33a553738a69267db0324eb42b67c3fa74a78deb2c7efcfc4d15",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "c17bb8cefb880ab02178cdd4086fff86e16756a48f21685d37acf7ee1bbea341",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

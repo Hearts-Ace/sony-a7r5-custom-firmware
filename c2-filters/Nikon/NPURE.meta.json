@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NPURE",
   "name": "Nikon Pure",
-  "format": "A7Look /1",
-  "sha256": "0a076f5c6e19757c806b273bd9d3e3b748127edd8dbb851448874d01ea717466",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "3d6b673aef7b3be77f996a0955284a67334d762bfeb4a2ac8cfe0367ce9e171e",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

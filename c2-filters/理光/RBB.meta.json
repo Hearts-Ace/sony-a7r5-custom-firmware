@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RBB",
   "name": "Ricoh Bleach Bypass",
-  "format": "A7Look /1",
-  "sha256": "d2224cec9a15887f9cfd08ea8b2752ea1e52534e888edcd7448bd0a41a5da462",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "6417b9f8949034b775a00d046e4579389fa87bb55723e78233337ab8933e17f8",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

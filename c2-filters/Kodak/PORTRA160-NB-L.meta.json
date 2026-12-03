@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "PORTRA160-NB-L",
   "name": "Elite Kodak Portra160 NB (linear)",
-  "format": "A7Look /1",
-  "sha256": "f8dd4dfafd950eeda1367af6be837433a03dc75d645c816b9e9fafaf30f0013b",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "6d4477c15d0f9157d1ce5049921787fbcd4aa9fce262a78bab58762f3b7799af",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

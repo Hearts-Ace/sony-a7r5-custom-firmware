@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "AS",
   "name": "ASTIA",
-  "format": "A7Look /1",
-  "sha256": "e40f36a74d4afc410aa7b6ef2b69217f0f30ec8dfc8ce1b3d9b45ad37742057c",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "3452cf9f4f1dd64699ab3038b7ea6ab3192ef8952fe89e4ced5e1d1f23d6fd50",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

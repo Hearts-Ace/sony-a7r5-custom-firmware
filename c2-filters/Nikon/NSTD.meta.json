@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NSTD",
   "name": "Nikon Standard",
-  "format": "A7Look /1",
-  "sha256": "20bcb17bb8ffdd6ef7a1e090f0c4b7a348ee6494d711aff674c6203eb747d8bb",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "559d6f11bd9c60672fd153e57e1f729903ee3f81c32bebd5f67ba38df351d74c",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

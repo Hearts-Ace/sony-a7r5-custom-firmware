@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "Kodak_Ektar100",
   "name": "Kodak_Ektar100",
-  "format": "A7Look /1",
-  "sha256": "a3fbe6c27039cb93e84460cdb1e67d943314f9c485a89a598933f09b88e4f2df",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "5242232c2c86186c3a7bdad61d9d8fb48bef43605cbfb6207956f466e01b5f57",
+  "updated": "2026-12-04",
   "order": 8,
   "camera_tested": false,
   "training_error": {

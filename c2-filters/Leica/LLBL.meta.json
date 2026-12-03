@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLBL",
   "name": "LL Bleach",
-  "format": "A7Look /1",
-  "sha256": "4d913f841f28c21c75ff93a21a632467438cc2f8f9737b8dcc8cfd49a616180f",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "59fd7710f0640b1509adc3062e21ed09b7c327a37a4d85f5dfd05d76a1f96852",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

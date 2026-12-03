@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RN",
   "name": "理光负片",
-  "format": "A7Look /1",
-  "sha256": "bd14ea738b4d2da1263370f97d41567599c221af5998daacfc387ee34a2b3108",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "df79b41663f794ef938e09604df746bdaaaf8818f9d92e864b12e8e711d662fa",
+  "updated": "2026-12-04",
   "order": 12,
   "camera_tested": false,
   "training_error": {

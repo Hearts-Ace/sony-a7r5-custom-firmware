@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CCLR",
   "name": "Canon Clear",
-  "format": "A7Look /1",
-  "sha256": "eb0886e4660efa162cf248cd4ce64ebafeda32cfdd74aa45545dda4914067569",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7ebbf3590916079b0c84890253dafaaf2be8d0e8d708cd6fbbea48d9de4b1d77",
+  "updated": "2026-12-04",
   "order": 15,
   "camera_tested": false,
   "training_error": {

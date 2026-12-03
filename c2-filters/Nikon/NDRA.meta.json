@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NDRA",
   "name": "Nikon Dramatic",
-  "format": "A7Look /1",
-  "sha256": "eed544dbaf263937a05c69bb673f1cc9a827bb02090278b2d5a1e7085a4c66fc",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "9810c7f709f64d7876fb9c7f7034fc13d5862fb8b0aa26a2980b32ef4a733d48",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

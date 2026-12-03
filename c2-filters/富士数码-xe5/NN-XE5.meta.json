@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NN-XE5",
   "name": "NOSTALGIC Neg. (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "6177eb9bcec185ecd231d55528844825cfe8e0410b8a432eeea3860a5f8a374d",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "cc983300eaff76570f7c57c7ffad1439ca97f89ffb89462fff72da1ec36c93d4",
+  "updated": "2026-12-04",
   "order": 10,
   "camera_tested": false,
   "training_error": {

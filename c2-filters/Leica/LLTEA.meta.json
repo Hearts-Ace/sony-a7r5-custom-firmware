@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLTEA",
   "name": "LL Teal",
-  "format": "A7Look /1",
-  "sha256": "9a54033259083656d53508fa627612ea2d6fe9771f9e5c3de135ba8473184ee0",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "b22206b7af8568933ce269fd28f7e030449c094d1c0c0bf66ba1b13631b96aed",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

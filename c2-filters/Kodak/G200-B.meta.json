@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "G200-B",
   "name": "Elite Kodak Gold200 B",
-  "format": "A7Look /1",
-  "sha256": "b0cc0526c4b50c9d1f3c2b7192df5b8dbaccdc96ffd43be756e577f2a187aa5a",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "46c02b35c66e61fc17013e4cddc30824a9caa23edac0031804aa59efd6525beb",
+  "updated": "2026-12-04",
   "order": 88,
   "camera_tested": false,
   "training_error": {

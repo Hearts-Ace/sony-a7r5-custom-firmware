@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CC-XE5",
   "name": "CLASSIC CHROME (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "806a9af29fb5293bb8e55b2baafe6c9b31bb2161dfc4eb94ee9026634ead6baf",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "5e0f4b57e50af7d1ae2e5d70a1c77f0c39240d271a234abee6f6adf25a06701f",
+  "updated": "2026-12-04",
   "order": 1,
   "camera_tested": false,
   "training_error": {

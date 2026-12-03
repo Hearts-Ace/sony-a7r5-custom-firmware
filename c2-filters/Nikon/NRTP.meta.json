@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NRTP",
   "name": "Nikon Rich Tone Portrait",
-  "format": "A7Look /1",
-  "sha256": "db5bd5197ff56743767c00e26bb150536999fc998ee07a32b92fd53dc79175d5",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "74b303e8dc127f1bc7e7ab3f02dbc496126a46a53fb8145bb247185250fb899e",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

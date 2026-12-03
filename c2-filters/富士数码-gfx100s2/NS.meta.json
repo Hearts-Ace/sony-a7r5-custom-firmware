@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NS",
   "name": "PRO Neg. Std",
-  "format": "A7Look /1",
-  "sha256": "9817aadb7a2470f52df3e246f0eaa01be4e5baaf5c74fd2387eee2b84d3b8aff",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "40276558449d2c75b132d4c4309b2a43ec8878617986b2bab2eba9a6f680a87f",
+  "updated": "2026-12-04",
   "order": 9,
   "camera_tested": false,
   "training_error": {

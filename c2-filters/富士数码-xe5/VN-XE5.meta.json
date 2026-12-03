@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "VN-XE5",
   "name": "Velvia (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "e9c0706a9d49972443382fc3877ee46047f83b23cb641f7f42f0a9df20abe109",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "38a120243903729af55a499867fa9b6761d08f9038450c4bde7672d7ff730688",
+  "updated": "2026-12-04",
   "order": 8,
   "camera_tested": false,
   "training_error": {

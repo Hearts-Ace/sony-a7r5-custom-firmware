@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NNEUT",
   "name": "Nikon Neutral",
-  "format": "A7Look /1",
-  "sha256": "5aa0d762aa918dc7a7fe55c8b2772d6572b11bbe54ee8de4ba8ecc1b89e77af3",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "ce3144af7ae2160112535f6cc630e8f4e68cf797f545b172095a59346372b2b4",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

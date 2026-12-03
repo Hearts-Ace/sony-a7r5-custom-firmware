@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLVIV",
   "name": "LL Vivid",
-  "format": "A7Look /1",
-  "sha256": "2647642dfb29ef4409da44b1ceb1955f1adf1ff0a23195d02eb29298f60f9282",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "25e95c6f4191619808dc9895e0f06c1be7f2789fd651cca1f4150d630d5d9818",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

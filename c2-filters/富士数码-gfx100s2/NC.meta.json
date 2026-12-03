@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NC",
   "name": "CLASSIC Neg.",
-  "format": "A7Look /1",
-  "sha256": "26c7e5899836b0cc3f0900c94bc47b81ca4eb35782ea148732122dc40730f20f",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "c0484e815dffdef6d23fadb7f745ab7f1a21640bf7c587474845a8e081be1bed",
+  "updated": "2026-12-04",
   "order": 4,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NBLE",
   "name": "Nikon Bleached",
-  "format": "A7Look /1",
-  "sha256": "0040457d81c762798434700822814369de936b8f3564391c82355be9b8746d7d",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "a7d20f67dc901f1224eb64967d3a24be81770b6ad3f51ccfd069c9061879de79",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

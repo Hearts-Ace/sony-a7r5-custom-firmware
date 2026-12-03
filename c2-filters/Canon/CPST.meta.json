@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CPST",
   "name": "Canon Portrait Studio",
-  "format": "A7Look /1",
-  "sha256": "31fa475ad09ba393a02aa81bec6686529ecc940f5fb0cd973513c918fd0e9f7e",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "614674159ea464792a687deca61dfc0d25e28fd1c7569fee4be9cc6e1079d5c6",
+  "updated": "2026-12-04",
   "order": 24,
   "camera_tested": false,
   "training_error": {

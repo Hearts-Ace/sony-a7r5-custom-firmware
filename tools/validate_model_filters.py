@@ -58,12 +58,16 @@ def validate_library(model, extension, fmt, template):
         assert sha(blob) == meta['sha256'] and not meta['camera_tested']
         assert meta['metric_source_model'] == 'r5' and meta['training_error'] == source['training_error']
         if model == 'c2':
-            assert doc['schema'] == 'a7c2-creative-look/1'
+            assert doc['schema'] == 'a7c2-creative-look/2'
             assert doc['target'] == {'model': 'ILCE-7CM2', 'firmware': '2.01'}
             assert doc['base'] == 'ST' and doc['table_format'] == 'native-5x9x9-s7-planar'
-            assert not {'edit_native', 'menu_icon', 'native_photo'}.intersection(doc)
+            assert 'edit_native' in doc and 'menu_icon' in doc
             packed = bytes(v & 255 for plane in grid for layer in plane for row in layer for v in row)
             assert len(packed) == 1215 and base64.b64decode(doc['table_base64'], validate=True) == packed
+            fitted = doc['edit_native']['fitted']
+            assert fitted['gamma_7806_y'] == [v * 2 for v in entry['gamma_native_129'][:128]]
+            cc = entry['cc1_delta'][0]
+            assert fitted['cc1_direct_raw'] == [cc[i] for i in (3, 0, 1, 2)] + [2 * cc[i] for i in (7, 4, 5, 6)]
             assert meta['source_bin_sha256'] == source['sha256']
         else:
             assert len(blob) <= 131072 and doc['id'] not in ids
@@ -86,5 +90,5 @@ def validate_library(model, extension, fmt, template):
 
 if __name__ == '__main__':
     template = load(ROOT/'tools/m4-adapter/m4-template.json')
-    validate_library('c2', '.a7look', 'A7Look /1', template)
+    validate_library('c2', '.a7look', 'A7Look /2', template)
     validate_library('m4', '.json', 'camera-look v2', template)

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "E100-B",
   "name": "Elite Kodak EktachromeE100 B",
-  "format": "A7Look /1",
-  "sha256": "f687994edb97facdbff11adbd11cd1612a1c4fa7ab77a5dd37e4128e3bd701f2",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "8a266e8460316f603a20a522f279ce7cadd88081aca1b531513903985fe76c96",
+  "updated": "2026-12-04",
   "order": 80,
   "camera_tested": false,
   "training_error": {

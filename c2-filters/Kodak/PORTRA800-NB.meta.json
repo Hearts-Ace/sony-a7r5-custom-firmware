@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "PORTRA800-NB",
   "name": "Elite Kodak Portra800 NB",
-  "format": "A7Look /1",
-  "sha256": "15be19082e3b166ad0160f23d44f3a5402ec5a8b9f2e9351196b2e12d8b7b701",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "12e738281cd6ed073b4678e4e06c145e1ec13c61de0e8ca18621644d25928583",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

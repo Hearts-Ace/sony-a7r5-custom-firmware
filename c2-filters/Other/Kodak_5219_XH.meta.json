@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "Kodak_5219_XH",
   "name": "Kodak_5219_XH",
-  "format": "A7Look /1",
-  "sha256": "02aa15fcaee1880f70b0413adc95f5e000ba2c312bb8830b22dc828230aac267",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "809e62579abd98d8ab3243f146ad9196b82cf08632c39752f5eae38d21d6c10e",
+  "updated": "2026-12-04",
   "order": 6,
   "camera_tested": false,
   "training_error": {

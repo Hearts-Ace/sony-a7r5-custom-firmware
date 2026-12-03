@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "Kodak_5207",
   "name": "Kodak_5207",
-  "format": "A7Look /1",
-  "sha256": "fe07c27340d3a4fb59605c99c5eaa7ee7c9679510317f1ffe43cf19e0e15b602",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7e61fe4752942790f7dd44138797a86bdb8c1f4b029894db491d8e8f53fe92f9",
+  "updated": "2026-12-04",
   "order": 4,
   "camera_tested": false,
   "training_error": {

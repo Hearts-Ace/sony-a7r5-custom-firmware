@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NC-XE5",
   "name": "CLASSIC Neg. (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "12f246816d14da43b8db829e04621ac200dcf63a21233e1a57876ddea2cb36cf",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "940491b78a6cd3f7744c39f889ac8415f3a53665ba656686d158f44777982243",
+  "updated": "2026-12-04",
   "order": 4,
   "camera_tested": false,
   "training_error": {

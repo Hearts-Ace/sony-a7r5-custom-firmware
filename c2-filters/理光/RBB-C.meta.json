@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RBB-C",
   "name": "Ricoh Bleach Bypass Cold",
-  "format": "A7Look /1",
-  "sha256": "2e01f207d2ff30f7a9ad1977033646381b3034f3d6815818a758dd72a8378d68",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7bc5771b933e86fbb3b5884a918ca383f05998b3f9a2081644b3c912f08e70bc",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

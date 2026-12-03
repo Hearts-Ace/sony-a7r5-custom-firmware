@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "AS-XE5",
   "name": "ASTIA (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "504e99dfd54fc33b837164d9c7e87fcd91741c23b1ba0a754a6f47bd9ea30d39",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "f1b851f5e454ba09b8453789a3605e370e5bbae1e53ab2a82bdff9d22859f0cf",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

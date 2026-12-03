@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLNAT",
   "name": "LL Natural",
-  "format": "A7Look /1",
-  "sha256": "332e18b927b197f679ca2f5eb2d4f05396c2da5db228e5ddc06f2d698ac9c6af",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "c7be5562fd65d4267bd943ed59ef3bcb012bf1e331cd1a2c0cf0b468f4175e15",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "PORTRA800-NB-L",
   "name": "Elite Kodak Portra800 NB (linear)",
-  "format": "A7Look /1",
-  "sha256": "a31bd81f021d65b6e19609ce080027a0aa37597c9adf9df7fa7d1ce59adc3b06",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "135da1b73ed3fa98162709df9a4d009715ec32ffe673c8ca0e01076ebb5d7750",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

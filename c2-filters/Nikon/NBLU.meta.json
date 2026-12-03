@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NBLU",
   "name": "Nikon Blue",
-  "format": "A7Look /1",
-  "sha256": "365bb47edeb58cec1eb85917dd495bf9d1806e3c68be917964185d5855dd2395",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "f64ca964f4ebf0a01abbbbd3b8059acbeb8e6aff3f34f4ddff0d25ba28d83f55",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

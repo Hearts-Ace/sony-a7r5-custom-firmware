@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "EKT100-B-L",
   "name": "Elite Kodak Ektar100 B (linear)",
-  "format": "A7Look /1",
-  "sha256": "3a5d9f606c448f4c0d3d4da02ec5fd2cf6e92105e570d1271ad5ec87dcaf0d1e",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "eec70dc647f28f8d44cb1b052867789738731c68dd97027443e2c7487043340e",
+  "updated": "2026-12-04",
   "order": 85,
   "camera_tested": false,
   "training_error": {

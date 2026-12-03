@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NSIL",
   "name": "Nikon Silence",
-  "format": "A7Look /1",
-  "sha256": "c0292405bae4e67d0800ed4a92aaaf63f4023206cf87004b2067ddfb10e7008d",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "ffa37e716076a97919e124697a13af7b062169be340325238ff7d9863a6a5c7e",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

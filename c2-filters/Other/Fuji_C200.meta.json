@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "Fuji_C200",
   "name": "Fuji_C200",
-  "format": "A7Look /1",
-  "sha256": "90fe642c823930cbd279b9cef189d94bc6d60a6f9e9add11bc3f7100c44932f0",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "988befd98a2d67fce25d147d2a883ce189b24f84fec737d8e84730fdb536a2ac",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

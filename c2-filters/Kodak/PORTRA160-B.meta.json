@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "PORTRA160-B",
   "name": "Elite Kodak Portra160 B",
-  "format": "A7Look /1",
-  "sha256": "0e58d2101a900f6e19c517bf04ea7b5b1f8808f9e29352fc95f4b9eaeefb1542",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "eebf16d9fec5ba8287d33430647b700f98308b7faa96474e063019425eb55526",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RBB-W",
   "name": "Ricoh Bleach Bypass Warm",
-  "format": "A7Look /1",
-  "sha256": "72f2f39c303f713555e5b96057aa8723444eae20ec443a885424766a8eb2173d",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7f138c0b417d6973aec78a7d0809f70f12019b00366b28a68c8b4a393a9c2939",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

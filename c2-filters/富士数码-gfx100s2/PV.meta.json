@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "PV",
   "name": "PROVIA",
-  "format": "A7Look /1",
-  "sha256": "01f9fa7e3367540a63d862357d1b20aae42572c59d4dfca8ae9de52c6b933e98",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "bf703df669ac1461ac1395c75f8474d828b092a0b166f0be57ece3a19201988d",
+  "updated": "2026-12-04",
   "order": 6,
   "camera_tested": false,
   "training_error": {

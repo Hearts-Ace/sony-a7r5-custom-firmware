@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLBR",
   "name": "LL Brass",
-  "format": "A7Look /1",
-  "sha256": "e1f3229645475c42cffd3032441421adaf7eaa0a6c2f8d3dc8ea2c801a973c9c",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "d0f1ea77fe9cb8c0a511c22afcda525cdafe7bafc21d9f3bbe4d0c310b2509ab",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

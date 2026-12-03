@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLET",
   "name": "LL Eternal",
-  "format": "A7Look /1",
-  "sha256": "dabf3e4532bac4319778927ad7c115f5a4c59da2bc5108d1f4377feb7ce9c069",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "257252200733cc1973b719ebf80539611bfbdc3c4d55bc75b32e674d06ebd264",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

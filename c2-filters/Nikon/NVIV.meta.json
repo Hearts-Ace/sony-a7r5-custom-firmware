@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NVIV",
   "name": "Nikon Vivid",
-  "format": "A7Look /1",
-  "sha256": "2a1d7480676fd449447b8475db085ee8638e26f50b6296e3e7386862ac80ef4b",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "8e33da2f694da2a08a9099a5d8288246cf2c715273a5ed0b90d9692a421f5c3d",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RRETRO",
   "name": "Ricoh Retro",
-  "format": "A7Look /1",
-  "sha256": "922022cc6def15a33e90e2057ce8aeabaac3cd26d2ab1d6614fd76baed901e0e",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "b0666be1024a5928c2438b74313893b678b496e4401e59eb291bb1614153b650",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

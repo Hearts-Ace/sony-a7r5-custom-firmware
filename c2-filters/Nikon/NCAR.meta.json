@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NCAR",
   "name": "Nikon Carbon",
-  "format": "A7Look /1",
-  "sha256": "2375d6f2d42676cdad94739f4380c630229310ae6fbe10b8e9376d847dd8d036",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "c04a69e02c73f8b4167d308022e93e4dab86b311aa824bc30614cbcca78a8f80",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

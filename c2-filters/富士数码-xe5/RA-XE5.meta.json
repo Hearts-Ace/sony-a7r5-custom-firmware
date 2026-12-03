@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RA-XE5",
   "name": "REALA ACE (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "446dbb0b66cd0028ddc86a1fecb967ee46fa1696f95537d6b8a0f976113e258c",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "acc82e66382da9619cad26de92afdb800bcb3dc8e9e8a80f4468b6baea3818fe",
+  "updated": "2026-12-04",
   "order": 7,
   "camera_tested": false,
   "training_error": {

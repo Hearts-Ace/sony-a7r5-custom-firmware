@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CPSN",
   "name": "Canon Portrait Snapshot",
-  "format": "A7Look /1",
-  "sha256": "2cab0543f0bb533766befa752828a78c6531b294eb512b12884ead364845b1b6",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "6dff7ed9e4fe0d82a80e7eaa2967b8b24b8e103a47cb47da1e068bf0d7b37168",
+  "updated": "2026-12-04",
   "order": 23,
   "camera_tested": false,
   "training_error": {

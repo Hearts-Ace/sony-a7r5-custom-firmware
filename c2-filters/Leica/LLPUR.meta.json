@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLPUR",
   "name": "LL Pure",
-  "format": "A7Look /1",
-  "sha256": "ab211c86fb7356a85a36a57c61707eacde9ae79f66a5c6d7ff9f64907240fa87",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "34da2975538bd5f2966a78ab8ace953b822e949161a0074b7aeef11cbf8f1779",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

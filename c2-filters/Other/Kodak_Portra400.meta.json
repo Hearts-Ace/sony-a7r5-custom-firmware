@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "Kodak_Portra400",
   "name": "Kodak_Portra400",
-  "format": "A7Look /1",
-  "sha256": "ed7f9ccda4f02cd5ca9dda761b4c3bc320875ca4764d77fb16089391af301dbc",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "09eb50a7b3ff7102797f3f868abc09978761eaef58c724078190ac9c0d75de59",
+  "updated": "2026-12-04",
   "order": 10,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NN",
   "name": "NOSTALGIC Neg.",
-  "format": "A7Look /1",
-  "sha256": "db20dcb593e63bf88f437280bc6246dd737a784fda27d613ad37fb2a3c96c9d2",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "a3a80ddb1581e559578cf6628433bf7f3a07b3e9e69629d23ecd652b695084ab",
+  "updated": "2026-12-04",
   "order": 10,
   "camera_tested": false,
   "training_error": {

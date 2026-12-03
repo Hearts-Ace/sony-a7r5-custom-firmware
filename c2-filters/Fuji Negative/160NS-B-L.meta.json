@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "160NS-B-L",
   "name": "Elite Fuji Pro160NS B (linear)",
-  "format": "A7Look /1",
-  "sha256": "ad114e5836b7a9bd7dee6e08ef864a3ccde631ad29db2e5dabb338be006a85c9",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "71a57b0c01884768235c9fb182e5bc85d28c449767e415a831710f8f680a9398",
+  "updated": "2026-12-04",
   "order": 44,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NGRAPH",
   "name": "Nikon Graphite",
-  "format": "A7Look /1",
-  "sha256": "c6ea9d76487f7c4f63891972651970d395768abc71de24f09b013ccfaa4a4c9e",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "ed1463a263e5ac553ccafbf7108b4ebc4c1eef768b9483b078f73aa02e3c001f",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

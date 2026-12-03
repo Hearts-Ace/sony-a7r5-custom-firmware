@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "G200-NB-L",
   "name": "Elite Kodak Gold200 NB (linear)",
-  "format": "A7Look /1",
-  "sha256": "08ec97abb986d4b3768f666db448089402d49e64d918443297cbfc575bcbb912",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "deca8ac5e3c05c4f06e075fd1b7191523c9f13f7947142b3e4d979c41caaf3e4",
+  "updated": "2026-12-04",
   "order": 91,
   "camera_tested": false,
   "training_error": {

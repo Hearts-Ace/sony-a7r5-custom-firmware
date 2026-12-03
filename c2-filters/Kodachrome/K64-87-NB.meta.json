@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "K64-87-NB",
   "name": "Kodachrome 64 1987 NB",
-  "format": "A7Look /1",
-  "sha256": "0e4fa4718e370a201fc387bc8fa3768ea030aea80a6f6245b772cbca5b52f364",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "f3536b634756ad40d635e6c70f42b9932bef0675557448afd1b4476934d209ca",
+  "updated": "2026-12-04",
   "order": 75,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "K64-09-NB",
   "name": "Kodachrome 64 2009 NB",
-  "format": "A7Look /1",
-  "sha256": "350ad1d427a5b3f28726177486b91a783756b558a0181707ea2f2fa5b0ad3f06",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "513a0caa2ef5149dee15ac7ff6c8f7eb03796731d3f4e1821dd6400c2be97749",
+  "updated": "2026-12-04",
   "order": 78,
   "camera_tested": false,
   "training_error": {

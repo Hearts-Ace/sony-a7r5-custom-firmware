@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "K64-09-PR",
   "name": "Kodachrome 64 2009 PR",
-  "format": "A7Look /1",
-  "sha256": "daca9c005fd45057c385975a7bbadd3ea63890e2af05951f6181cc2f9cfd40ca",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "0d0f4e7f35ab2a9592c9bec8942344439625d5665872ede13772466bb39b5792",
+  "updated": "2026-12-04",
   "order": 79,
   "camera_tested": false,
   "training_error": {

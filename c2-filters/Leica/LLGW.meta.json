@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLGW",
   "name": "LL GW",
-  "format": "A7Look /1",
-  "sha256": "2cc70e24c860ab969595012aa509eec01f5e01dacd3b6f612465c2c600cae786",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "675ff80bdda276b2d77fffdcc4d9756f136a1a223c6e329436378510c3ea0be0",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

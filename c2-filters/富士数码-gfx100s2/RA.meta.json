@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RA",
   "name": "REALA ACE",
-  "format": "A7Look /1",
-  "sha256": "79579f54ac2edef10e4769f4460c05497b054dc607256cf57524c8dfe6200da3",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "dca984a69f6c64e58fb9e5b50d2e190c11b2e9f493e0a9ced07bc56b80553a03",
+  "updated": "2026-12-04",
   "order": 7,
   "camera_tested": false,
   "training_error": {

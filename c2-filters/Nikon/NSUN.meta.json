@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NSUN",
   "name": "Nikon Sunday",
-  "format": "A7Look /1",
-  "sha256": "90df19e366a51c794d70e60c1c50706325f18846430f0fc8e8d417c8e5b170da",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "b34f7d478aae1b88e511a2377492894f9ad02d59cacd1fdf87f65a8c5d508cdc",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

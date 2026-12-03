@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NRED",
   "name": "Nikon Red",
-  "format": "A7Look /1",
-  "sha256": "a520643907d247e8e78aece45ed05923e3a0bdd4b8e0e5e7d0d22929730ec6e2",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "a551f9a58e3e083b2c20dbacd34103bcc7b02ae314480f541729dee019cc5405",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

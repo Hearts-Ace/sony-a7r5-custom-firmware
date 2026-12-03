@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "K64-87-PR",
   "name": "Kodachrome 64 1987 PR",
-  "format": "A7Look /1",
-  "sha256": "e51fb0c5b2badc4458809b6bc97d738a002a57087865fcad23b550a33ab490f5",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "c2ddd4996b9e1dd89e66155358c550a8eeae2c410150d2347e4e73005472b095",
+  "updated": "2026-12-04",
   "order": 76,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RXP400-B-L",
   "name": "Elite Fuji Provia400X B (linear)",
-  "format": "A7Look /1",
-  "sha256": "3897e3bd4793d97709ae83ec87f6d1d5b145ce5f9d0c2d8330ee476da2488615",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "c569426dca9207a1d81c9915ddfae47d55b84d48d960413cec08ef595294e53d",
+  "updated": "2026-12-04",
   "order": 60,
   "camera_tested": false,
   "training_error": {

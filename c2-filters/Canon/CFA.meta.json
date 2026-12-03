@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CFA",
   "name": "Canon Faithful",
-  "format": "A7Look /1",
-  "sha256": "c54256f5da24f4a81ff75cd3b58d9e9b8ecbce1a5c0132b20cf89ce6432f0335",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "c6e46881d54dc67b9e07973e524cc58740d3fb0bb28420ccfc6b6a7763048313",
+  "updated": "2026-12-04",
   "order": 17,
   "camera_tested": false,
   "training_error": {

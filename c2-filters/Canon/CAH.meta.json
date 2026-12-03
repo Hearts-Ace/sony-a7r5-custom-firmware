@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "CAH",
   "name": "Canon Autumn Hues",
-  "format": "A7Look /1",
-  "sha256": "6265d737b4b0b4ecbbbd9fac39aa87d837af42bffa6296e20b337b8a60fba964",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "5f19cba748297996a1ace2fab3a85e6983cf7c6dfcaa52254c3a8f2c300a0933",
+  "updated": "2026-12-04",
   "order": 14,
   "camera_tested": false,
   "training_error": {

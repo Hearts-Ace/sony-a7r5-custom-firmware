@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLBLU",
   "name": "LL Blue",
-  "format": "A7Look /1",
-  "sha256": "bed27cdb537127a95593b3517e6a9e229c7d375201591495ca93f581f7cb8f65",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "8d9ca22ba6d9715fe67133b879f439c3baee5786fd08b9b25886a34a89b2df4b",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

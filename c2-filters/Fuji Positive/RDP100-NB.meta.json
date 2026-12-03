@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RDP100-NB",
   "name": "Elite Fuji Provia100F NB",
-  "format": "A7Look /1",
-  "sha256": "e734e1ed487d150f449cdbf77b2b67cefa93e54b70f4d99c769b4b891db3b52b",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "7776bf14af418c7e8c1ba7649fe911f176e4520be11aeac6afa6cb53bf2424ff",
+  "updated": "2026-12-04",
   "order": 57,
   "camera_tested": false,
   "training_error": {

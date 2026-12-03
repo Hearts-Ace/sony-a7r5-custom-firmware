@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "RVIV",
   "name": "Ricoh Vivid",
-  "format": "A7Look /1",
-  "sha256": "dee2c58e8f5eb9d916723d9ccaac5e0a2c2246a59fe1e1a76bad084daeaa54c2",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "459cb0ece83d0f560a059d19acdbd16a21edccbfca5cc3b673f5eb4c27e8f3af",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "ET-XE5",
   "name": "ETERNA (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "a552ffcc7b2e932cacb38fd4df6fe30988e4b955c92fe7a75ee18474280ec277",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "64aec531322df86dcaaaf3bb39fe74414316d956783a08abf6be871bf01224b2",
+  "updated": "2026-12-04",
   "order": 3,
   "camera_tested": false,
   "training_error": {

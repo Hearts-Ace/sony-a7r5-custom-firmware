@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NFC",
   "name": "Nikon Flexible Color",
-  "format": "A7Look /1",
-  "sha256": "c93eb9b5ce87a9326ea4829d776d77b502eb608b11378c5d96630033d96982d5",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "3786c25dd53a6e76665761430bc17d28c93de80ed2c53273cc2823e290d2cdaa",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

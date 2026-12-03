@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "LLMC",
   "name": "LL MC",
-  "format": "A7Look /1",
-  "sha256": "5f560ccf8c8fd5539d0f6758232bbcdb2fc3902002282fbd8ab2c55f9fe3807f",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "b76517fb951cee663fd25ccaada66f6276901e90b2d20773745dab0be711f677",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

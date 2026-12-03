@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NPORT",
   "name": "Nikon Portrait",
-  "format": "A7Look /1",
-  "sha256": "ddb6d127784a6ac25113d2a5aef85546b081b84336608bb20ba6024c117968c3",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "19a256d076bd5cfea49e474eaa0495a0a3a9848c7012c9d61a034bfbde9ee5f4",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

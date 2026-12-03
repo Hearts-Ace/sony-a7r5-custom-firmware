@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "NFLAT",
   "name": "Nikon Flat",
-  "format": "A7Look /1",
-  "sha256": "6e511c6b8717824dc77bb0638d4a96c17a1d52fe8444a21a7d4c83696e3d2886",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "2de6a55a13aa764b867e096691fe4eb8f6c7d12a8684fde4fb4b7780ad4964ab",
+  "updated": "2026-12-04",
   "order": 0,
   "camera_tested": false,
   "training_error": {

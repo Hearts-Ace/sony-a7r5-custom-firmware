@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "400H-NB-L",
   "name": "Elite Fuji Pro400H NB (linear)",
-  "format": "A7Look /1",
-  "sha256": "c32a3cb7be69da46f2efc9f0811f9d62939b15b3254f4a4e444eac0297d74cb4",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "3f8483066f1665c98f7cb29198c4e17fd5eb5293d543d79246ee0c75f53968d9",
+  "updated": "2026-12-04",
   "order": 50,
   "camera_tested": false,
   "training_error": {

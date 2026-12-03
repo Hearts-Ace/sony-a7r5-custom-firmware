@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "P400",
   "name": "Portra400NB",
-  "format": "A7Look /1",
-  "sha256": "dad508e0ea724bedcf73fa4e0af8a6f94eda51301b3ffd121d7d7b2140313528",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "65c3e8531aa8be8399095ec660df1d9cf82109a75b51625fac0d12c7856dd000",
+  "updated": "2026-12-04",
   "order": 13,
   "camera_tested": false,
   "training_error": {

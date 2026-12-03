@@ -3,9 +3,9 @@
   "model": "c2",
   "short_name": "PV-XE5",
   "name": "PROVIA (X-E5)",
-  "format": "A7Look /1",
-  "sha256": "af7b48fdb1693ecb48ab3d1bfe7ee6993737780c84c60167a0d56cc6a4e41d41",
-  "updated": "2026-12-03",
+  "format": "A7Look /2",
+  "sha256": "b728c490019ed9da225d592e7f1ef7f54b3207c69f2391944a33ad01e931ff25",
+  "updated": "2026-12-04",
   "order": 6,
   "camera_tested": false,
   "training_error": {
