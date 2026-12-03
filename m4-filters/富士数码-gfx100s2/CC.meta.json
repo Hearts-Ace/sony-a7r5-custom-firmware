@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "m4",
+  "short_name": "CC",
+  "name": "CLASSIC CHROME",
+  "format": "camera-look v2",
+  "sha256": "022c2e157df3f47b736775db02756c6cba31ccee56538453b193fb507afa4b67",
+  "updated": "2026-12-03",
+  "order": 1,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 0.8416535275082585,
+    "p95": 1.916844933693118,
+    "maximum": 5.48607820539262,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "e44f08f359ae9d55ffd1d5714db78672d62f3b591c05d8b0fed9c2610c714055"
+}

@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "NC-XE5",
+ "name": "CLASSIC Neg. (X-E5)",
+ "short_name": "NC-XE5",
+ "series": "Fujifilm X-E5 Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "1c1e28ada6e2583d39cbb3d3b647df3ca61de3cf43644c26b6caa6d98129db61",
+ "camera_tested": false,
+ "order": 4,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 1.142230725880394,
+  "p95": 2.4663409656936617,
+  "maximum": 6.097964501040878,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

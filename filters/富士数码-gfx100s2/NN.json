@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "NN",
+ "name": "NOSTALGIC Neg.",
+ "short_name": "NN",
+ "series": "Fujifilm GFX100S II Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "1ae4990db74172a8e84453dcdb68aa26b0cacf7c9615c51a35a90d74a086400d",
+ "camera_tested": false,
+ "order": 10,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 1.0272436446595385,
+  "p95": 2.150109105877666,
+  "maximum": 5.899370224436127,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

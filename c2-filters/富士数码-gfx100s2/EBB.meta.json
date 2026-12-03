@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "c2",
+  "short_name": "EBB",
+  "name": "ETERNA BLEACH BYPASS",
+  "format": "A7Look /1",
+  "sha256": "565ec99e0127bb21be4080b50fe3ccba752d1f64158790e02b6388a054459734",
+  "updated": "2026-12-03",
+  "order": 2,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 0.8170843179614207,
+    "p95": 1.7273110917575938,
+    "maximum": 5.57598018020868,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "68b56c73241995e523f83155f73cdd186c2040a111f41c54604420d71c9f6d26"
+}

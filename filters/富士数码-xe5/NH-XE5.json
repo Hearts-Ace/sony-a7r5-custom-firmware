@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "NH-XE5",
+ "name": "PRO Neg. Hi (X-E5)",
+ "short_name": "NH-XE5",
+ "series": "Fujifilm X-E5 Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "ddf486ba0b27d417d453a4fd9b21b7f32ead907c537a860ce20bed6adad52280",
+ "camera_tested": false,
+ "order": 5,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 1.0525469120733097,
+  "p95": 2.230600988335678,
+  "maximum": 5.2662823757795465,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

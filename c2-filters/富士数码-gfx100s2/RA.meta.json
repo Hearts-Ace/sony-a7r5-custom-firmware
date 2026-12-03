@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "c2",
+  "short_name": "RA",
+  "name": "REALA ACE",
+  "format": "A7Look /1",
+  "sha256": "79579f54ac2edef10e4769f4460c05497b054dc607256cf57524c8dfe6200da3",
+  "updated": "2026-12-03",
+  "order": 7,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 0.9668970786411643,
+    "p95": 1.9872324483944275,
+    "maximum": 6.249541546782451,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "3a2934f2d97fd6e60e5131b65f74147aac99a1754e8a2c2c7e653e21dea82c66"
+}

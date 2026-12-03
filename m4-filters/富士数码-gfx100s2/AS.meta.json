@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "m4",
+  "short_name": "AS",
+  "name": "ASTIA",
+  "format": "camera-look v2",
+  "sha256": "27eee493e3a506b126d6fbfae370e6ec10ee091857baf36ac76d72418953adc2",
+  "updated": "2026-12-03",
+  "order": 0,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 1.0600302998751265,
+    "p95": 2.4300868908648843,
+    "maximum": 5.531918547463947,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "5c6723f3ff922ae86123d5531e3a32ca9056906bb0cc703a3eb14e1d8d25ce52"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "m4",
+  "short_name": "PV",
+  "name": "PROVIA",
+  "format": "camera-look v2",
+  "sha256": "cd9d504e1d383b5569c0fe2dd8e1c6d173d4d5ee1c5b9bea5a0ca42bd3b7e0e7",
+  "updated": "2026-12-03",
+  "order": 6,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 1.0108566230524203,
+    "p95": 2.2832707768921514,
+    "maximum": 5.999240702636947,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "fc1aaa35afaaa3cbda2e454adec264b606182f5ae24b9580385a48cdb5b3f8bd"
+}

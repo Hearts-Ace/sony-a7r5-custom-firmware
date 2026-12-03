@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "m4",
+  "short_name": "EBB-XE5",
+  "name": "ETERNA BLEACH BYPASS (X-E5)",
+  "format": "camera-look v2",
+  "sha256": "725dcc5cce33502454a5abfc7833e40c48dafd8e54ca5391464c9eecda946ad2",
+  "updated": "2026-12-03",
+  "order": 2,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 0.872577968415309,
+    "p95": 1.8849037209094401,
+    "maximum": 6.33414030924294,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "9425b4a9f965508c8ff044ee8fd1759e463090dc1021092432e606ef6dbc7e0f"
+}

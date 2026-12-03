@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "ET-XE5",
+ "name": "ETERNA (X-E5)",
+ "short_name": "ET-XE5",
+ "series": "Fujifilm X-E5 Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "9d5e21e7a27642bb12e046061afd669951040d17208acc9028502ee031762cba",
+ "camera_tested": false,
+ "order": 3,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 0.9003522860936031,
+  "p95": 2.0856830433321294,
+  "maximum": 6.76082520899211,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "c2",
+  "short_name": "NN-XE5",
+  "name": "NOSTALGIC Neg. (X-E5)",
+  "format": "A7Look /1",
+  "sha256": "6177eb9bcec185ecd231d55528844825cfe8e0410b8a432eeea3860a5f8a374d",
+  "updated": "2026-12-03",
+  "order": 10,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 0.9976990576584355,
+    "p95": 2.1698626711750952,
+    "maximum": 5.918046738406472,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "8200434ce55f606cd5dcf83ccbbc035ee167d14f16a7b008ffa067fc2a775e1a"
+}

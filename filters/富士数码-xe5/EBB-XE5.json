@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "EBB-XE5",
+ "name": "ETERNA BLEACH BYPASS (X-E5)",
+ "short_name": "EBB-XE5",
+ "series": "Fujifilm X-E5 Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "9425b4a9f965508c8ff044ee8fd1759e463090dc1021092432e606ef6dbc7e0f",
+ "camera_tested": false,
+ "order": 2,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 0.872577968415309,
+  "p95": 1.8849037209094401,
+  "maximum": 6.33414030924294,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

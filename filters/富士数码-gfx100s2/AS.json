@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "AS",
+ "name": "ASTIA",
+ "short_name": "AS",
+ "series": "Fujifilm GFX100S II Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "5c6723f3ff922ae86123d5531e3a32ca9056906bb0cc703a3eb14e1d8d25ce52",
+ "camera_tested": false,
+ "order": 0,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 1.0600302998751265,
+  "p95": 2.4300868908648843,
+  "maximum": 5.531918547463947,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

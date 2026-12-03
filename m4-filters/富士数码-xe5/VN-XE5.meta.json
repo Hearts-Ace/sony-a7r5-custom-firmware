@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "m4",
+  "short_name": "VN-XE5",
+  "name": "Velvia (X-E5)",
+  "format": "camera-look v2",
+  "sha256": "63d5606f098facebfe9fc88a78dc209b8affd292ba5eae5f4541c1a6655f3a0b",
+  "updated": "2026-12-03",
+  "order": 8,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 1.2205600328668407,
+    "p95": 2.761972681358194,
+    "maximum": 6.869475792648911,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "25dee950ddb1130a37a05aa2fd56e8c791abea41261ab3b17a0450bea7213f10"
+}

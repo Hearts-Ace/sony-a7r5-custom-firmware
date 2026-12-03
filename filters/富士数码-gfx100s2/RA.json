@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "RA",
+ "name": "REALA ACE",
+ "short_name": "RA",
+ "series": "Fujifilm GFX100S II Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "3a2934f2d97fd6e60e5131b65f74147aac99a1754e8a2c2c7e653e21dea82c66",
+ "camera_tested": false,
+ "order": 7,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 0.9668970786411643,
+  "p95": 1.9872324483944275,
+  "maximum": 6.249541546782451,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

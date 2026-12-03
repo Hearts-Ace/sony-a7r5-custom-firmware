@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "c2",
+  "short_name": "NS",
+  "name": "PRO Neg. Std",
+  "format": "A7Look /1",
+  "sha256": "9817aadb7a2470f52df3e246f0eaa01be4e5baaf5c74fd2387eee2b84d3b8aff",
+  "updated": "2026-12-03",
+  "order": 9,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 0.8612768647535517,
+    "p95": 1.9650694540295033,
+    "maximum": 4.954747939697807,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "cdbb43f6965a58327bbe446d987dfd76b20dbe97c99fead6fab5f7718257a952"
+}

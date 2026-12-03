@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "c2",
+  "short_name": "ET",
+  "name": "ETERNA",
+  "format": "A7Look /1",
+  "sha256": "bd821db773e9c53314228c8d262f32531ed575bceb9ead08f123e5ac423b74a9",
+  "updated": "2026-12-03",
+  "order": 3,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 0.9298332767586522,
+    "p95": 2.188361647741309,
+    "maximum": 5.698076165242472,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "1b5929d6c2f94668ebcae0ae8cce046ec1183c555b9054d4e915f986cd09ec73"
+}

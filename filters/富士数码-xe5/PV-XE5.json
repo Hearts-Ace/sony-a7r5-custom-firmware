@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "PV-XE5",
+ "name": "PROVIA (X-E5)",
+ "short_name": "PV-XE5",
+ "series": "Fujifilm X-E5 Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "31eef5c5814450601c56f8203197d55d70b1536329083df0acaf77f17e0a0ccc",
+ "camera_tested": false,
+ "order": 6,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 1.128645798372467,
+  "p95": 2.3847653877161914,
+  "maximum": 6.507612576969058,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

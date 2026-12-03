@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "CC-XE5",
+ "name": "CLASSIC CHROME (X-E5)",
+ "short_name": "CC-XE5",
+ "series": "Fujifilm X-E5 Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "764fb8616df374dba02b3f9387dd76d85d9d00f2ba517808d927559c6a9b7cc2",
+ "camera_tested": false,
+ "order": 1,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 0.865348634235101,
+  "p95": 1.9366318306832044,
+  "maximum": 6.312614408335278,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}

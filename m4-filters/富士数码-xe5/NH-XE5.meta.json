@@ -1,0 +1,26 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "m4",
+  "short_name": "NH-XE5",
+  "name": "PRO Neg. Hi (X-E5)",
+  "format": "camera-look v2",
+  "sha256": "de7ab5a53ba54af003bf2b68d9f8390328ff3f2497eb24dfad06ba1819d2ae8c",
+  "updated": "2026-12-03",
+  "order": 5,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 1.0525469120733097,
+    "p95": 2.230600988335678,
+    "maximum": 5.2662823757795465,
+    "samples": 63453,
+    "split": "test",
+    "protocol": "pure-algorithm-63453",
+    "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "ddf486ba0b27d417d453a4fd9b21b7f32ead907c537a860ce20bed6adad52280"
+}

@@ -1,0 +1,25 @@
+{
+ "schema": "r5-filter-description/1",
+ "id": "AS-XE5",
+ "name": "ASTIA (X-E5)",
+ "short_name": "AS-XE5",
+ "series": "Fujifilm X-E5 Film Simulation",
+ "description": "",
+ "updated": "2026-12-03",
+ "sha256": "0fb4d4ef1a9ac30291d97e58bb698d94e8f3721bbb6997d25d7eb6a690db4ef0",
+ "camera_tested": false,
+ "order": 0,
+ "type": "digital",
+ "training_error": {
+  "status": "available",
+  "metric": "ΔE00",
+  "mean": 1.1378013287485822,
+  "p95": 2.370023982702787,
+  "maximum": 7.713445424756548,
+  "samples": 63453,
+  "split": "test",
+  "protocol": "pure-algorithm-63453",
+  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+ }
+}
