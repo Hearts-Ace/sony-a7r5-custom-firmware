@@ -4,23 +4,23 @@
   "short_name": "NC",
   "name": "CLASSIC Neg.",
   "format": "camera-look v2",
-  "sha256": "4f142a1975e01b3057f6cf34bf3532128b90b15ff5f74dd211de63a40d1cc54b",
-  "updated": "2026-12-03",
+  "sha256": "31ae2894d471fb4a8f76d8c6d8a527635c1d47be2bfd0388c55609967bd26b60",
+  "updated": "2026-12-08",
   "order": 4,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.1169833426813658,
-    "p95": 2.45437234100662,
-    "maximum": 6.276208891332729,
+    "mean": 1.1310465606773814,
+    "p95": 2.478072279462157,
+    "maximum": 6.177719653772744,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
     "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "8816741bf990ca56450e1e70a3a76333e7a169a4cffdff55a73bb83359be235c"
+  "source_bin_sha256": "ed126a98dfcddb0c0dc44d1256c45155f9d2e8567bcd4fa9c8f435f3cafd98a3"
 }

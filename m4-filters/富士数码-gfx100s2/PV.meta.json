@@ -4,23 +4,23 @@
   "short_name": "PV",
   "name": "PROVIA",
   "format": "camera-look v2",
-  "sha256": "cd9d504e1d383b5569c0fe2dd8e1c6d173d4d5ee1c5b9bea5a0ca42bd3b7e0e7",
-  "updated": "2026-12-03",
+  "sha256": "fb126eb377d7c3aa049b1d4617f8b03f6055f9cdaf6aced1e77f130031a2a640",
+  "updated": "2026-12-08",
   "order": 6,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0108566230524203,
-    "p95": 2.2832707768921514,
-    "maximum": 5.999240702636947,
+    "mean": 1.0568686024317355,
+    "p95": 2.371030211594365,
+    "maximum": 5.866060704544635,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
     "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "fc1aaa35afaaa3cbda2e454adec264b606182f5ae24b9580385a48cdb5b3f8bd"
+  "source_bin_sha256": "c0b7b276a3b1efe8cc4c6bcf15e7e295fe4c52359161bfd296abbba5667c85e9"
 }

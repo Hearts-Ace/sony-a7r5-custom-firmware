@@ -5,21 +5,21 @@
  "short_name": "NC-XE5",
  "series": "Fujifilm X-E5 Film Simulation",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "1c1e28ada6e2583d39cbb3d3b647df3ca61de3cf43644c26b6caa6d98129db61",
+ "updated": "2026-12-08",
+ "sha256": "a8c3e1e15a5dc3bfa7ea3c780168e2c010dfc0759e34b4751debae04ddc03afa",
  "camera_tested": false,
  "order": 4,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.142230725880394,
-  "p95": 2.4663409656936617,
-  "maximum": 6.097964501040878,
+  "mean": 1.1461863590107257,
+  "p95": 2.4579898622479144,
+  "maximum": 5.787277190904413,
   "samples": 63453,
   "split": "test",
   "protocol": "pure-algorithm-63453",
   "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

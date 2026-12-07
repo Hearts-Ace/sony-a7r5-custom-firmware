@@ -4,23 +4,23 @@
   "short_name": "VN",
   "name": "Velvia",
   "format": "camera-look v2",
-  "sha256": "9e976fa9998df14c4a4be6f98535990c020effcf5579275a778347557111ec9e",
-  "updated": "2026-12-03",
+  "sha256": "d0340ddc5236515bb54a7f821c8e08799548d36897ca27021785281c9cfd61d9",
+  "updated": "2026-12-08",
   "order": 8,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2678138207579228,
-    "p95": 2.9219393148676827,
-    "maximum": 6.50128366864318,
+    "mean": 1.3039280927432195,
+    "p95": 3.0057729201208483,
+    "maximum": 6.332181599279255,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
     "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "124ba9e5f268bd2a155466234a1a3ae3cbca67563f97ec9c1a18434f46efdad4"
+  "source_bin_sha256": "b6a49c123402052b2fce4412487fc1ce8318394a9c4bd2dc63afe0811edc7b4f"
 }

@@ -4,23 +4,23 @@
   "short_name": "ET",
   "name": "ETERNA",
   "format": "A7Look /2",
-  "sha256": "496a89d35006e761f9aea7215bbb42e1f389b6558aac4786586311bfcafb6a62",
-  "updated": "2026-12-04",
+  "sha256": "05aacbf4589b8a4644f958f7956fee446b215a8f2f4bd369525d4d3dfcd86cbf",
+  "updated": "2026-12-08",
   "order": 3,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9298332767586522,
-    "p95": 2.188361647741309,
-    "maximum": 5.698076165242472,
+    "mean": 0.9688798891551338,
+    "p95": 2.233483668147737,
+    "maximum": 5.6517337701799875,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
     "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "1b5929d6c2f94668ebcae0ae8cce046ec1183c555b9054d4e915f986cd09ec73"
+  "source_bin_sha256": "0fe8ff64dab563943f2559e0612a947c32051ed5ccc07ef74030af32b1e732eb"
 }

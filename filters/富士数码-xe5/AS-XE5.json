@@ -5,21 +5,21 @@
  "short_name": "AS-XE5",
  "series": "Fujifilm X-E5 Film Simulation",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "0fb4d4ef1a9ac30291d97e58bb698d94e8f3721bbb6997d25d7eb6a690db4ef0",
+ "updated": "2026-12-08",
+ "sha256": "9286a5ca42f447142e9a74db37091ed3f4ea79e5eb233b706c2cc61792678730",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.1378013287485822,
-  "p95": 2.370023982702787,
-  "maximum": 7.713445424756548,
+  "mean": 1.17093812633913,
+  "p95": 2.411770885942679,
+  "maximum": 7.745919979211298,
   "samples": 63453,
   "split": "test",
   "protocol": "pure-algorithm-63453",
   "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

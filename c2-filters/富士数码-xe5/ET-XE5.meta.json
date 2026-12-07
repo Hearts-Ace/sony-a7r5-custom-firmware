@@ -4,23 +4,23 @@
   "short_name": "ET-XE5",
   "name": "ETERNA (X-E5)",
   "format": "A7Look /2",
-  "sha256": "64aec531322df86dcaaaf3bb39fe74414316d956783a08abf6be871bf01224b2",
-  "updated": "2026-12-04",
+  "sha256": "ad7bb8d35bf75c557f1fe1e7cec1051b44afdfe0709c292b6b536d361d928236",
+  "updated": "2026-12-08",
   "order": 3,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9003522860936031,
-    "p95": 2.0856830433321294,
-    "maximum": 6.76082520899211,
+    "mean": 0.9033345881505754,
+    "p95": 2.021847027771021,
+    "maximum": 6.203453563741685,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
     "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "9d5e21e7a27642bb12e046061afd669951040d17208acc9028502ee031762cba"
+  "source_bin_sha256": "7bb697ee08ab5dfa7d230dae8dc0342e3c05d0676ed880afb4d321bcee20e1fe"
 }

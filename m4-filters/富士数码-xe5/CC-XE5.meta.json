@@ -4,23 +4,23 @@
   "short_name": "CC-XE5",
   "name": "CLASSIC CHROME (X-E5)",
   "format": "camera-look v2",
-  "sha256": "44d45416a7c0e9dbaf42e05ac36ed64a38745686b5b3b44d161d07d3d326fdce",
-  "updated": "2026-12-03",
+  "sha256": "2a5b7ed943ee7b1c44c203aac4913e1e0cb7b8ee43873bda11a326b925c08ac6",
+  "updated": "2026-12-08",
   "order": 1,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.865348634235101,
-    "p95": 1.9366318306832044,
-    "maximum": 6.312614408335278,
+    "mean": 0.8885690542085963,
+    "p95": 1.961771903815623,
+    "maximum": 5.649481322531415,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
     "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "764fb8616df374dba02b3f9387dd76d85d9d00f2ba517808d927559c6a9b7cc2"
+  "source_bin_sha256": "447ae059dd107e04d9fc1b80ade824e25beb072cfd79043b4f89881ec33b3527"
 }

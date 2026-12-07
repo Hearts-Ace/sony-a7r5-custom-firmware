@@ -4,23 +4,23 @@
   "short_name": "AS",
   "name": "ASTIA",
   "format": "A7Look /2",
-  "sha256": "3452cf9f4f1dd64699ab3038b7ea6ab3192ef8952fe89e4ced5e1d1f23d6fd50",
-  "updated": "2026-12-04",
+  "sha256": "de4f80cd27156bcbda08ac9fa1d002f1d8c1f24c75bc02dd6746f651677d31fb",
+  "updated": "2026-12-08",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0600302998751265,
-    "p95": 2.4300868908648843,
-    "maximum": 5.531918547463947,
+    "mean": 1.0906469435552564,
+    "p95": 2.4942487570591347,
+    "maximum": 5.554838435446661,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
     "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "5c6723f3ff922ae86123d5531e3a32ca9056906bb0cc703a3eb14e1d8d25ce52"
+  "source_bin_sha256": "1fe393baac2ab420c8f733cc76720ffc88dc030fb72b0ee2c5b4d8f1447d6827"
 }

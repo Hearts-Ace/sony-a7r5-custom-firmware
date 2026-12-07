@@ -4,23 +4,23 @@
   "short_name": "NS-XE5",
   "name": "PRO Neg. Std (X-E5)",
   "format": "A7Look /2",
-  "sha256": "3c373e8806103505f7407e5b95f037a7b029db71539d4694013f054fc668e379",
-  "updated": "2026-12-04",
+  "sha256": "14d8752d704698d7375656b0f158eba66a81798767e1a281a5278e55b3118175",
+  "updated": "2026-12-08",
   "order": 9,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.004881134360884,
-    "p95": 2.1242956778455198,
-    "maximum": 6.217189608553526,
+    "mean": 1.0390772532111454,
+    "p95": 2.1416682058298733,
+    "maximum": 6.086488684518343,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
     "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-    "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "99a7137c6c665828f24d787c419c7636b9c050e6894cd002996fd29a6647c622"
+  "source_bin_sha256": "62adcade91ba9cfc3161438e1ab6c20d1bf336cfd91b4c4f01bebfd3763257f8"
 }

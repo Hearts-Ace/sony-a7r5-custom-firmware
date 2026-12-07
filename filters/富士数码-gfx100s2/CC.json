@@ -5,21 +5,21 @@
  "short_name": "CC",
  "series": "Fujifilm GFX100S II Film Simulation",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "e44f08f359ae9d55ffd1d5714db78672d62f3b591c05d8b0fed9c2610c714055",
+ "updated": "2026-12-08",
+ "sha256": "3f3650b48ac61e61db95343cb65f06fcee758c1d6cf85ade4fd5d5eb40532709",
  "camera_tested": false,
  "order": 1,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.8416535275082585,
-  "p95": 1.916844933693118,
-  "maximum": 5.48607820539262,
+  "mean": 0.8899410766681739,
+  "p95": 2.0207680565518515,
+  "maximum": 5.389710689363339,
   "samples": 63453,
   "split": "test",
   "protocol": "pure-algorithm-63453",
   "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-  "operator_sha256": "cd6ca40fe7bc1159b23029ed9b296971cc7c4551dd659513b2acef0349ec1dab"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }
