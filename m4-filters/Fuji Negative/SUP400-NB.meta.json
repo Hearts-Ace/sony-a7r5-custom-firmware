@@ -4,24 +4,24 @@
   "short_name": "SUP400-NB",
   "name": "Elite Fuji Superia400 NB",
   "format": "camera-look v2",
-  "sha256": "b6a81bab2b1615dd45effe1f422195e86d9245bde8a65524d5bb2ccf51c54e9d",
-  "updated": "2026-12-03",
+  "sha256": "78116e534eb1621f64105d7a4e60a97e0ca602e7b4f813714380b39af3dbc87f",
+  "updated": "2026-12-08",
   "order": 53,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.137288630177517,
-    "p95": 2.742467558118438,
-    "maximum": 6.156787160479139,
+    "mean": 1.0758449606073244,
+    "p95": 2.564758560908604,
+    "maximum": 6.782773370487928,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "5a8ce892fc50c7ff2358692e5e2413519dcd3885ddda646175d2e449019c86bc"
+  "source_bin_sha256": "e36397f9bb2a02e7d10b24cfb3a0951f0589a0bfe72fa69bb72d2335d6e24784"
 }

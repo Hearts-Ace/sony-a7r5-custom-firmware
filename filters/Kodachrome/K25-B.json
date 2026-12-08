@@ -5,22 +5,22 @@
  "short_name": "K25-B",
  "series": "Kodachrome",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "b09f2f175a58dbb180f46ff7a065207115606436f23cfe130631c2383f56fe21",
+ "updated": "2026-12-08",
+ "sha256": "292b4e9fa90c29f7ae58ca1a483c801594b5b41ca33f8e70c849003fae4bfc40",
  "camera_tested": false,
  "order": 71,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.4629166110016467,
-  "p95": 3.2211862018142585,
-  "maximum": 12.702999324219867,
+  "mean": 1.251682946848835,
+  "p95": 2.9712745299856373,
+  "maximum": 7.570381876554191,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

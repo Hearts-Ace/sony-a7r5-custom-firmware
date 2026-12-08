@@ -4,24 +4,24 @@
   "short_name": "400H-B",
   "name": "Elite Fuji Pro400H B",
   "format": "camera-look v2",
-  "sha256": "b68e892f50eddc8a79dad0f527ceed1b9b92bba6d2c130d38b110d62d9e323e3",
-  "updated": "2026-12-03",
+  "sha256": "864d3d16faebc0c203805a066e8fd0d6b0a2a66cfde9bb57c00648789eef2e58",
+  "updated": "2026-12-08",
   "order": 47,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2311920341435685,
-    "p95": 2.9104831586671183,
-    "maximum": 9.054275564583707,
+    "mean": 1.1472709880338652,
+    "p95": 2.7806431261045628,
+    "maximum": 7.18990978397176,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "ebdca1c733b1111e7ed112b4fa0f33f9a8c6628cceffd626f50ca8f88dcf65f9"
+  "source_bin_sha256": "3a32378a20f0d7d59e2b34ae0240cf8f84d16c2bca0d74bc5ac862761111c802"
 }

@@ -4,24 +4,24 @@
   "short_name": "CFA",
   "name": "Canon Faithful",
   "format": "A7Look /2",
-  "sha256": "c6e46881d54dc67b9e07973e524cc58740d3fb0bb28420ccfc6b6a7763048313",
-  "updated": "2026-12-04",
+  "sha256": "095d4df8c8efaaf21d03421c20f987eed41f89cc720e7c55aba40eea6993b03e",
+  "updated": "2026-12-08",
   "order": 17,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3256396237005252,
-    "p95": 3.0802976744941457,
-    "maximum": 8.254581173221627,
+    "mean": 1.173078436354027,
+    "p95": 2.70805549142762,
+    "maximum": 8.313606220319109,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "ad648e3f8e9274779cc327b1a711afa6839707d9c6271f397bf89f83d784b116"
+  "source_bin_sha256": "651998fd6cfe1dd5f534e73f06aaa4e87f4537dbdb86974d83a08e791c6ce53e"
 }

@@ -5,22 +5,22 @@
  "short_name": "RDP100-NB-L",
  "series": "Fuji Positive",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "b29ec93780b4854f2af6293af84c29464f921c53649ce2d411b44ffa2439d28f",
+ "updated": "2026-12-08",
+ "sha256": "e56fcbd33e3c90595881178d8196aa1ddcea5e2d6f6c086b3c237b03e9f3bf3f",
  "camera_tested": false,
  "order": 58,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.6641743488584624,
-  "p95": 3.5525816138994766,
-  "maximum": 8.526683618894406,
+  "mean": 1.3974009319123544,
+  "p95": 3.0927762259289775,
+  "maximum": 8.144657077242123,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

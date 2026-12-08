@@ -4,24 +4,24 @@
   "short_name": "RVP50-NB-L",
   "name": "Elite Fuji Velvia50 NB (linear)",
   "format": "A7Look /2",
-  "sha256": "5b9de15d099b0315ddbab781906fa0ee854238a43c7fd10d6b0dcc5a67eacff6",
-  "updated": "2026-12-04",
+  "sha256": "bbf65eef8cabaa0931a9d60b99a229b6b8bc19b7e84390d39ab7aab5bb61ec79",
+  "updated": "2026-12-08",
   "order": 70,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.7220282069318946,
-    "p95": 3.56650399280223,
-    "maximum": 9.333579162348087,
+    "mean": 1.5227852360266703,
+    "p95": 3.3721436382016745,
+    "maximum": 12.280856757119937,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "6701039190906c514410105397e86ab408cff6c5e6dda75c90f631db4b8613ae"
+  "source_bin_sha256": "71db8166f654e82337c56984f1754ac1a56c4115d03229889a50c769de920d34"
 }

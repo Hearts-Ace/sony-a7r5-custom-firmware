@@ -5,22 +5,22 @@
  "short_name": "K64-09-B",
  "series": "Kodachrome",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "eb66a003982559e66c0cf27e5bd20ab8e37586e4370f13ee300f5c8f83df3cd1",
+ "updated": "2026-12-08",
+ "sha256": "4f1d9bab6d2098d392bd300e624c9813bc197d2453660f9a11bcc488546a6865",
  "camera_tested": false,
  "order": 77,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.3992150118457165,
-  "p95": 3.2301860127523603,
-  "maximum": 6.197181776376894,
+  "mean": 1.3108338202927177,
+  "p95": 3.0315585689149533,
+  "maximum": 6.346660599879315,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

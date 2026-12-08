@@ -5,22 +5,22 @@
  "short_name": "RVP100-NB-L",
  "series": "Fuji Positive",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "f6400b3a10565e5bdbabe5251055d2f464cb6aca04e2ceb95d2a08a4ecd0de11",
+ "updated": "2026-12-08",
+ "sha256": "cfa21b7885c64bd77292d5d169cd0717a44712f65a9203469abe8d0c26b59739",
  "camera_tested": false,
  "order": 66,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.8297479706314077,
-  "p95": 3.8718795462295788,
-  "maximum": 8.611536048733077,
+  "mean": 1.4647421885985734,
+  "p95": 3.399510128239281,
+  "maximum": 7.151059965879279,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

@@ -4,24 +4,24 @@
   "short_name": "CNT",
   "name": "Canon Neutral",
   "format": "A7Look /2",
-  "sha256": "7518d21b9664a749c8533149c47de865fc5e021e3cd9d34b6ce64d38c6fa5a08",
-  "updated": "2026-12-04",
+  "sha256": "ead0cd95ad61a342d877b860f0ce46bd8d05fc67fb2882599e555570cab55e43",
+  "updated": "2026-12-08",
   "order": 21,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.4020220573876025,
-    "p95": 3.3231476393459287,
-    "maximum": 8.807051173230773,
+    "mean": 1.2760386939431052,
+    "p95": 2.952419467435357,
+    "maximum": 7.573177119105021,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "1bbc30ada9479f1f502a351bf3c57649e06dc785fe0c3e7c5ecd909abb9ab1f5"
+  "source_bin_sha256": "393d61c728827774789c06cbeaa9fa2792263951252b9f3f504cacea66c942d5"
 }

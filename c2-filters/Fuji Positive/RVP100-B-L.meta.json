@@ -4,24 +4,24 @@
   "short_name": "RVP100-B-L",
   "name": "Elite Fuji Velvia100 B (linear)",
   "format": "A7Look /2",
-  "sha256": "9d83280dc35c80b30a5e9568ef331be9739bae156ee15bf5f2efd598cdc5ff04",
-  "updated": "2026-12-04",
+  "sha256": "a0955713dbb9cc010dfc0a85a570268519b32dc27d762bfb5e9c2cfe40f98595",
+  "updated": "2026-12-08",
   "order": 64,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.7702735914147163,
-    "p95": 3.715968972500188,
-    "maximum": 9.130919428036878,
+    "mean": 1.4706534061944174,
+    "p95": 3.5243692276096352,
+    "maximum": 7.521246150855343,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "8df5fac510dbeb70b03850141439f97b7fa9ba18dfc6b6b64a9ff91cde0121d7"
+  "source_bin_sha256": "f8db452ece8d2407db74037f65739537ce3fb984c7981c1a5998a86534fe4b45"
 }

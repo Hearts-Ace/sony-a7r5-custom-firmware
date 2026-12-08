@@ -4,24 +4,24 @@
   "short_name": "CP",
   "name": "Canon Portrait",
   "format": "A7Look /2",
-  "sha256": "1aebe7a5327a9eec560917038b9077047d46d8715b57d615874709ed83fff363",
-  "updated": "2026-12-04",
+  "sha256": "20f8c8e5a9e3550a868e69e9fc7b3a4f07741f7e84caebc2d5f7381b049078bd",
+  "updated": "2026-12-08",
   "order": 25,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3395608777072927,
-    "p95": 3.097009564766726,
-    "maximum": 7.603975398932723,
+    "mean": 1.3450341979193656,
+    "p95": 3.1357547671404253,
+    "maximum": 8.560739774366551,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "004e6b63409a867392e776dc12e697557f915a5bf8bde9fe9ee645116d3387df"
+  "source_bin_sha256": "d7fa64050b7ff4b2bf666896ffa9e5058dda79542f8baf058c9cc1d917145fa9"
 }

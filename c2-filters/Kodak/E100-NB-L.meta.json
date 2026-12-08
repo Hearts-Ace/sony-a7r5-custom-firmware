@@ -4,24 +4,24 @@
   "short_name": "E100-NB-L",
   "name": "Elite Kodak EktachromeE100 NB (linear)",
   "format": "A7Look /2",
-  "sha256": "63f85c8bcadee459e401d9c6efc4d7349e9527483107e75cd9ca0c7de7abb4f5",
-  "updated": "2026-12-04",
+  "sha256": "579681ce410c064cdc313e78a1f659dde386815585cde714ce984c83d54e3994",
+  "updated": "2026-12-08",
   "order": 83,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.5432414544105066,
-    "p95": 3.2887542599288513,
-    "maximum": 7.904972026469409,
+    "mean": 1.5263193538064748,
+    "p95": 3.3268143543054913,
+    "maximum": 7.9423482554962295,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "b44964d5c6600982be021d8226a02128c67b3a2c1645a3ebac2e735ee0780044"
+  "source_bin_sha256": "a45d14d758f56e40bf50ee2350c0ab742ca263478075995cc5f0def6ac93ad27"
 }

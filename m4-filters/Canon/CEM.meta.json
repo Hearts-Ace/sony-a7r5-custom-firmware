@@ -4,24 +4,24 @@
   "short_name": "CEM",
   "name": "Canon Emerald",
   "format": "camera-look v2",
-  "sha256": "11f49df78c293e76aaefa414ad74fe0b7d3a3bb70213d67e3b0ad10423e96233",
-  "updated": "2026-12-03",
+  "sha256": "ad64b5469094fd9bb037ba1b21f62d62804db6eabe886de89b98e8710d66eec8",
+  "updated": "2026-12-08",
   "order": 16,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.4965200528115643,
-    "p95": 3.5156817668451406,
-    "maximum": 9.043621667644608,
+    "mean": 1.3714727677169907,
+    "p95": 3.327416008812301,
+    "maximum": 7.590034896423013,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "b02810a22f1be3aec5fea589caac4650c7e7045f69d30c640aa1fe5703f893a2"
+  "source_bin_sha256": "788e9e65e706879b2ee8aa1fb5f1279bce3f639d94ed0a0e93f4e600ff192b05"
 }

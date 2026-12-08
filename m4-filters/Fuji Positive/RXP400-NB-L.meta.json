@@ -4,24 +4,24 @@
   "short_name": "RXP400-NB-L",
   "name": "Elite Fuji Provia400X NB (linear)",
   "format": "camera-look v2",
-  "sha256": "920fdf16513c53fc485590527100f03e69bccdfa62e87912720674074c09a992",
-  "updated": "2026-12-03",
+  "sha256": "d40b98b905986b040971560e0512b1792c5957417cbd13db62e612003aa4eec4",
+  "updated": "2026-12-08",
   "order": 62,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.6471114287459192,
-    "p95": 3.463831407206996,
-    "maximum": 9.817501630402203,
+    "mean": 1.4200246507181287,
+    "p95": 3.2510660333828607,
+    "maximum": 7.124683860673232,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "21696e8c635d5818ba8fd54579f429d9ded891523b905070ba619ac7f155d170"
+  "source_bin_sha256": "4b25935c08b84b1fb2a07f011866cce7e37cefd8b2a6e0aeccf825f8d44c80a0"
 }

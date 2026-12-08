@@ -4,24 +4,24 @@
   "short_name": "K25-PR",
   "name": "Kodachrome 25 PR",
   "format": "A7Look /2",
-  "sha256": "fefdf72f5f0d6b92f50f100eb28192cf14eff9c33083bd2cbfe40d92125b4b2a",
-  "updated": "2026-12-04",
+  "sha256": "b238dacdfdfd7fd9194061d23fb03545ca154e9438dcdcd05e450ae2a7377927",
+  "updated": "2026-12-08",
   "order": 73,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.7727524542218216,
-    "p95": 3.987349654146332,
-    "maximum": 8.872240970636796,
+    "mean": 1.7369828148161754,
+    "p95": 4.185151465858563,
+    "maximum": 9.336964704379872,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "c8cde48865cb2688c5816bfda13580b242a2c99dd657ae5b5f94a91e469eaedf"
+  "source_bin_sha256": "b409f475d7d07adee194a17656731c5bbff09057db3175563ce5a69f06ac3bc4"
 }

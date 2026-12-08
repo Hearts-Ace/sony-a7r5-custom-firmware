@@ -5,22 +5,22 @@
  "short_name": "160NS-B-L",
  "series": "Fuji Negative",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "adb630027ab987cdfbac19c2a0e229fe31289ddb4cb45b17bcaf6735cb1d8e97",
+ "updated": "2026-12-08",
+ "sha256": "70d17feeafe8fb99c9857faaf6ad1ff582c48dd7c0beacc3693c906279af96ae",
  "camera_tested": false,
  "order": 44,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.4134211835859756,
-  "p95": 3.1821074328482637,
-  "maximum": 7.0914364539626025,
+  "mean": 1.5198461485992178,
+  "p95": 3.564555309139968,
+  "maximum": 7.793177660728743,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

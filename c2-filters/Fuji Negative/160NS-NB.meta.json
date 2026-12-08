@@ -4,24 +4,24 @@
   "short_name": "160NS-NB",
   "name": "Elite Fuji Pro160NS NB",
   "format": "A7Look /2",
-  "sha256": "b2fec0248b08c34e535a39cb0d1c0f2200a008d35a2837381529874944a6171d",
-  "updated": "2026-12-04",
+  "sha256": "1314d63da41d3f6d84f64cee72175fd63067d7bbcdc43508fa73ea60c5ccaf91",
+  "updated": "2026-12-08",
   "order": 45,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.1930423202754599,
-    "p95": 2.864814125969523,
-    "maximum": 7.1875405422993675,
+    "mean": 1.2002885956099267,
+    "p95": 2.8716709616051084,
+    "maximum": 7.542124641151245,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "4a85f85fa6551bf3463bbee57c2b5ee732b6f189a42e9454684b063fe9d4b40c"
+  "source_bin_sha256": "065752d4afd080affd93d11c68b832414072d65199882f839920b99e206c5cec"
 }

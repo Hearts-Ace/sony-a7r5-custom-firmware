@@ -4,24 +4,24 @@
   "short_name": "RDP100-NB",
   "name": "Elite Fuji Provia100F NB",
   "format": "A7Look /2",
-  "sha256": "7776bf14af418c7e8c1ba7649fe911f176e4520be11aeac6afa6cb53bf2424ff",
-  "updated": "2026-12-04",
+  "sha256": "65ce0c12112b0512bfd2f8af2398c9d5589b29e95a3f131066383db7688caa3a",
+  "updated": "2026-12-08",
   "order": 57,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.5869894711310646,
-    "p95": 3.566859337090585,
-    "maximum": 8.752500281953429,
+    "mean": 1.5375185820372994,
+    "p95": 3.4393131387805167,
+    "maximum": 8.440150068770622,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "118c0af8b8b8eca1618eb8c5710c8b9c2af7f619e3ff8bd4c5326f84fc513066"
+  "source_bin_sha256": "15cbb9e719fb55a4293f3f150614abba95bf294ba48ebf88d85232ac961c2837"
 }

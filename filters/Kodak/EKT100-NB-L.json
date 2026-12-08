@@ -5,22 +5,22 @@
  "short_name": "EKT100-NB-L",
  "series": "Kodak",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "2803071de2dab00d5164fe4066c4191bd91d7da6b60c90f221f8bd6091b407ca",
+ "updated": "2026-12-08",
+ "sha256": "413805153131c9b34fa9a73e7a0b873e13a2f407f347b9efe0def5d01835b9ab",
  "camera_tested": false,
  "order": 87,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.6420649079061256,
-  "p95": 3.546482599442682,
-  "maximum": 7.888848538416009,
+  "mean": 1.514814608902718,
+  "p95": 3.3206578834820917,
+  "maximum": 7.234524936019012,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

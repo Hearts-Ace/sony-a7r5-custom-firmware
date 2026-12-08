@@ -5,22 +5,22 @@
  "short_name": "CCLR",
  "series": "Canon",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "f7160fb9e6747e35920a50392bc358c02b828f2aecb4772daf1c312c1bf4051a",
+ "updated": "2026-12-08",
+ "sha256": "734766c43ba7a223314f069079dfe50ce4ba118c80b237139205c4f7214a64ee",
  "camera_tested": false,
  "order": 15,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.2197168007668742,
-  "p95": 3.0422796969852532,
-  "maximum": 7.763755131106705,
+  "mean": 1.132480870153991,
+  "p95": 2.865286222918697,
+  "maximum": 8.024299305574987,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }
