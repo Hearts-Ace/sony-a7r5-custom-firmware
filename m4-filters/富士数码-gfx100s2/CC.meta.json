@@ -4,16 +4,16 @@
   "short_name": "CC",
   "name": "CLASSIC CHROME",
   "format": "camera-look v2",
-  "sha256": "5664d2cae9492c9128e8caa87f7858f0833a69b6ba997cade7640a70544b4c09",
-  "updated": "2026-12-10",
+  "sha256": "e9d3d31435e248b1954e58b94e9d5d7f53735e2f401486f52e55659e966b381f",
+  "updated": "2026-12-09",
   "order": 1,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.6890705526420672,
-    "p95": 1.545272738103065,
-    "maximum": 4.521593809184179,
+    "mean": 0.9079560322998559,
+    "p95": 2.0980024163223083,
+    "maximum": 5.582837689928524,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "ed9daca91ce80e25269538f48bf3f3bc4a682cefbf4b0d80d08d7c9ec35d39d1"
+  "source_bin_sha256": "d57b1cc1180957539c64bd689f87ca89fa096e8080290d63395bb9d9dfa4a94a"
 }
