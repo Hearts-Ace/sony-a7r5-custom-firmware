@@ -4,16 +4,16 @@
   "short_name": "AS-XE5",
   "name": "ASTIA (X-E5)",
   "format": "A7Look /2",
-  "sha256": "4200ffba46cfe211fab558d7d31402ffce4c2fda379646ac97da2939c276f2d6",
-  "updated": "2026-12-08",
+  "sha256": "e048573f3debf82cb92fb9fcf1bff33f273ecd6029ea22562488e05cf1f67259",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.17093812633913,
-    "p95": 2.411770885942679,
-    "maximum": 7.745919979211298,
+    "mean": 1.1508385928863678,
+    "p95": 2.490499960499156,
+    "maximum": 7.781236238116009,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "9286a5ca42f447142e9a74db37091ed3f4ea79e5eb233b706c2cc61792678730"
+  "source_bin_sha256": "39890345276e93ee4749db2bd013e8e1fbf0a9cb4aa7a85c1b9231c96799742a"
 }

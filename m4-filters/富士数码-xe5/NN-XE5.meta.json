@@ -4,16 +4,16 @@
   "short_name": "NN-XE5",
   "name": "NOSTALGIC Neg. (X-E5)",
   "format": "camera-look v2",
-  "sha256": "ed970d92adda0e9ef69362a56bfde40831226e63a9b1676458dc2e7c291a59fb",
-  "updated": "2026-12-08",
+  "sha256": "66efc636735512858b0c759dfa39dc82cf6cf196028530bf9396929873c26ff9",
+  "updated": "2026-12-09",
   "order": 10,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0881818458099044,
-    "p95": 2.3743158657037022,
-    "maximum": 6.310639781903934,
+    "mean": 1.1995098759912501,
+    "p95": 2.71747869136074,
+    "maximum": 8.234971262910937,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "892857bbcad470a8e2302456aab78f031900e11f21655511bde7087029cb16c3"
+  "source_bin_sha256": "9ab704d724ef53bb4ac51b4ef202531d0fed1a65de22247eed2cc38e54ffded6"
 }

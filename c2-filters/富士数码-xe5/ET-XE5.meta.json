@@ -4,16 +4,16 @@
   "short_name": "ET-XE5",
   "name": "ETERNA (X-E5)",
   "format": "A7Look /2",
-  "sha256": "ad7bb8d35bf75c557f1fe1e7cec1051b44afdfe0709c292b6b536d361d928236",
-  "updated": "2026-12-08",
+  "sha256": "4ff9583d41828753f628451d312e0f81e2a034d539590ca2e80ce28188714b0d",
+  "updated": "2026-12-09",
   "order": 3,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9033345881505754,
-    "p95": 2.021847027771021,
-    "maximum": 6.203453563741685,
+    "mean": 0.9108905243741764,
+    "p95": 2.0658270875979645,
+    "maximum": 6.263780806043799,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "7bb697ee08ab5dfa7d230dae8dc0342e3c05d0676ed880afb4d321bcee20e1fe"
+  "source_bin_sha256": "0ce6e86e9c96b15c7da3f87aff2a9de9c6692dcd65562c7590d1050e25c398c2"
 }

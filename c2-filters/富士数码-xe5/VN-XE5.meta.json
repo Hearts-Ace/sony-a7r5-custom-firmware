@@ -4,16 +4,16 @@
   "short_name": "VN-XE5",
   "name": "Velvia (X-E5)",
   "format": "A7Look /2",
-  "sha256": "13c324b34ec39bbda819fd9121202eaa91262dbb82d5a991939af976af18d3de",
-  "updated": "2026-12-08",
+  "sha256": "b14bf98e70585bfdae083e60cd772c85f562b4bebfee00b3c09afbb06cf22e44",
+  "updated": "2026-12-09",
   "order": 8,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.26007107427931,
-    "p95": 2.8431827799294376,
-    "maximum": 6.670664384795987,
+    "mean": 1.3008609267582196,
+    "p95": 3.029685003789193,
+    "maximum": 7.207960359124515,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "2efa9f0d10a7888013f0eb26c03a4002b9390058f7d95e28ffe59a3cb2a5b37c"
+  "source_bin_sha256": "6d605a5c92e23a566d98c13714232e27d9bd7046bc0b4221c3eefd066eefc3de"
 }

@@ -4,16 +4,16 @@
   "short_name": "CC-XE5",
   "name": "CLASSIC CHROME (X-E5)",
   "format": "camera-look v2",
-  "sha256": "2a5b7ed943ee7b1c44c203aac4913e1e0cb7b8ee43873bda11a326b925c08ac6",
-  "updated": "2026-12-08",
+  "sha256": "a97c57ec7e3913f65d12c1ddfed91c57ef4c13dfe16ba1cb2f4145297476cb2c",
+  "updated": "2026-12-09",
   "order": 1,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.8885690542085963,
-    "p95": 1.961771903815623,
-    "maximum": 5.649481322531415,
+    "mean": 0.8899543278679495,
+    "p95": 2.018253427642187,
+    "maximum": 5.311859256186706,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "447ae059dd107e04d9fc1b80ade824e25beb072cfd79043b4f89881ec33b3527"
+  "source_bin_sha256": "570ed4bc152c7577274d9efe8feb61c09ee53e27d8dd587aa2d2f2e08cf127ec"
 }

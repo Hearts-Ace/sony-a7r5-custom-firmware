@@ -4,16 +4,16 @@
   "short_name": "RA-XE5",
   "name": "REALA ACE (X-E5)",
   "format": "A7Look /2",
-  "sha256": "271db9d071d36fcd0967effcb5192ba607391c1b7ed5bc1af074d62bc10be1d9",
-  "updated": "2026-12-08",
+  "sha256": "6f0158243f288632bb8ba3e3a493728ab1b3c9b688bfa8159a50f1b874c3ea10",
+  "updated": "2026-12-09",
   "order": 7,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0137245679193347,
-    "p95": 2.1148790188453286,
-    "maximum": 6.031456677116212,
+    "mean": 1.021346418764413,
+    "p95": 2.1122020458193194,
+    "maximum": 6.467185446824244,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "d1defff68c00c062cc8f48aa470bcc54147d5ab7b0d5a49fd241b02adee7c0d6"
+  "source_bin_sha256": "31fcb33df60dda198db94468d34403bf6e879235a8b3a4d398c2088b15d107a6"
 }

@@ -4,16 +4,16 @@
   "short_name": "AS",
   "name": "ASTIA",
   "format": "A7Look /2",
-  "sha256": "de4f80cd27156bcbda08ac9fa1d002f1d8c1f24c75bc02dd6746f651677d31fb",
-  "updated": "2026-12-08",
+  "sha256": "37e64b77aa9586afad71f7a0253b49d4d15fd81ee700fc2269ad686f253f1dbc",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0906469435552564,
-    "p95": 2.4942487570591347,
-    "maximum": 5.554838435446661,
+    "mean": 1.1019442510284283,
+    "p95": 2.4998875961691907,
+    "maximum": 6.343621151377415,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "1fe393baac2ab420c8f733cc76720ffc88dc030fb72b0ee2c5b4d8f1447d6827"
+  "source_bin_sha256": "e549e8b48a12488d0a982860e58a269dbb7856a5b4325b64826de305334c67a9"
 }

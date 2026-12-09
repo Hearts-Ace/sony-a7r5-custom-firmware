@@ -4,16 +4,16 @@
   "short_name": "NS",
   "name": "PRO Neg. Std",
   "format": "A7Look /2",
-  "sha256": "810e7c7718250db0f2a12fcc79983d4ff1904ea2a0cdc15f248e95b9ad1b8363",
-  "updated": "2026-12-08",
+  "sha256": "501ed3e433f2a69679e74a6a4273f2be0c756959e239e9a1378c88078ba8fb8f",
+  "updated": "2026-12-09",
   "order": 9,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.8946943427413717,
-    "p95": 2.0411721718303553,
-    "maximum": 5.675970599654621,
+    "mean": 0.9387387405259077,
+    "p95": 2.117919003631464,
+    "maximum": 5.431343268537531,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "bfa8a54bb2433db60eb6986793c286c49c436260a72e3f614a5f8290cc44f6a3"
+  "source_bin_sha256": "1e86f0a3570b8e8926d9cf6fb255728c2b8f2e4d190610aec38f828bab59cc83"
 }
