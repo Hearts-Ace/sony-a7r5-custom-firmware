@@ -4,16 +4,16 @@
   "short_name": "PV",
   "name": "PROVIA",
   "format": "A7Look /2",
-  "sha256": "b15cc3344b3ce51332b77057d13803cec6287bcca31de4862c90aa8847a9a1ab",
-  "updated": "2026-12-09",
+  "sha256": "b8ad2f66bea970c0ab2fb97312af4c1289ad40fdc882491bc75dc7e6c5590b74",
+  "updated": "2026-12-10",
   "order": 6,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0984457035293385,
-    "p95": 2.460260504049749,
-    "maximum": 5.996670217467496,
+    "mean": 0.8885209203312636,
+    "p95": 1.9565066138982234,
+    "maximum": 6.264081797467456,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "2ffe273383f5ddf0db493517333ce85ff82b51a4633f69eea7cb6464d06ab8a7"
+  "source_bin_sha256": "435db2f633d204a1d8e09172176f1356c902e1cde1fa27d8acd961ec53f3a26f"
 }
