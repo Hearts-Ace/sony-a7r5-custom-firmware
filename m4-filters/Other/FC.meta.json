@@ -1,0 +1,27 @@
+{
+  "schema": "sony-single-filter-download/1",
+  "model": "m4",
+  "short_name": "FC",
+  "name": "FORTE_CHROME",
+  "format": "camera-look v2",
+  "sha256": "6e76ebbb1dc5b2a9e824b689b000e6d51a4722c125c9993832925cbf3919a071",
+  "updated": "2026-12-09",
+  "order": 13,
+  "camera_tested": false,
+  "training_error": {
+    "status": "available",
+    "metric": "ΔE00",
+    "mean": 1.0479113121538521,
+    "p95": 2.6983618111089642,
+    "maximum": 7.348175697463585,
+    "samples": 17343,
+    "split": "test",
+    "protocol": "v45-workbench-test-17343",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
+    "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  },
+  "metric_source_model": "r5",
+  "description": "",
+  "source_bin_sha256": "8f53de5765ed5a1324f08aa1169539922637461bb4853d236052ae6c230861d3"
+}
