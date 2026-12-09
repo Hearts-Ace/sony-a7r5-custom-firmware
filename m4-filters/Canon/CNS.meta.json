@@ -4,16 +4,16 @@
   "short_name": "CNS",
   "name": "Canon Nostalgia",
   "format": "camera-look v2",
-  "sha256": "4050b8016d25aa61040a5aaaccb4346d3f07340b4cf8a654ef0a8993e2b9501c",
-  "updated": "2026-12-08",
+  "sha256": "1581b8299e685be05daed6e930fda336c32aa6829a57a2f735c639d1d3e9d0ae",
+  "updated": "2026-12-09",
   "order": 22,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 2.1209144789380203,
-    "p95": 4.506858559140972,
-    "maximum": 9.019076968220547,
+    "mean": 2.064306883205141,
+    "p95": 4.456102627124903,
+    "maximum": 9.753227929001492,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "5043161306ee095d6ddc2e7525d8ba20c9feec25acd3d30686df53131ae70dd4"
+  "source_bin_sha256": "e066b7cf7276ed36df53009f425307a3f0950c0256392ba8b0fd4e9903759bce"
 }

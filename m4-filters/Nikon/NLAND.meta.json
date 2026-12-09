@@ -4,24 +4,24 @@
   "short_name": "NLAND",
   "name": "Nikon Landscape",
   "format": "camera-look v2",
-  "sha256": "6d4f1136f7dc3e223a2759ca0cee2f03255c51a6ecc13c173d370c8135a796b4",
-  "updated": "2026-12-03",
+  "sha256": "26fe0be63f400cbbe537cf13383354ee8fe0808cf580f1f947ea789d2c2d5fe1",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2691029734693247,
-    "p95": 3.131637093476773,
-    "maximum": 7.416143296320619,
+    "mean": 0.9085758125362227,
+    "p95": 2.171888438724897,
+    "maximum": 9.599558840653355,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "2147fdeb28ca8769493fb72aba31e40206a4675246214ce3140602aa366faa51"
+  "source_bin_sha256": "eacc0b30f8c50b80e5ca6920678f58935ec643af38806cb5ac3c0364563ba288"
 }

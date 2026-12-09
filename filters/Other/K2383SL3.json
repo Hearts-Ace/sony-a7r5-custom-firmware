@@ -5,22 +5,22 @@
  "short_name": "K2383SL3",
  "series": "Other",
  "description": "",
- "updated": "2026-12-06",
- "sha256": "e39e92889aca52d701cae6ecd255ecc26d4021a3cd95b2293d8c26f52a5f8dc6",
+ "updated": "2026-12-09",
+ "sha256": "86fadf54d9546894fddc5703752a67893e0e9b51c0c5ef2f3e01552c4c42b344",
  "camera_tested": false,
  "order": 12,
  "type": "film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.7732919818338198,
-  "p95": 4.475947622728374,
-  "maximum": 16.108136372094624,
+  "mean": 2.0667082641933368,
+  "p95": 5.514938293727179,
+  "maximum": 22.845216217119788,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

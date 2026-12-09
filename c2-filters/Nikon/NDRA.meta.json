@@ -4,24 +4,24 @@
   "short_name": "NDRA",
   "name": "Nikon Dramatic",
   "format": "A7Look /2",
-  "sha256": "9810c7f709f64d7876fb9c7f7034fc13d5862fb8b0aa26a2980b32ef4a733d48",
-  "updated": "2026-12-04",
+  "sha256": "08178f533e1da823a4d80ca49db846b4de33acf22fcdd4c06bdc178df8b571e2",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.1834791455236768,
-    "p95": 3.1742215964212424,
-    "maximum": 6.5955167636583125,
+    "mean": 1.211223464955253,
+    "p95": 2.9584990259127264,
+    "maximum": 6.267633473615732,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "e320d4a9701506087dfe6dba198d32404c685a6092fc6abb7ff79403cf043f57"
+  "source_bin_sha256": "eca05f380085c36076de418312086c6e8a3e3a7d7994db64b64f11262de33356"
 }

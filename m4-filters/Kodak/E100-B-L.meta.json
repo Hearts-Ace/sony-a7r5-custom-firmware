@@ -4,16 +4,16 @@
   "short_name": "E100-B-L",
   "name": "Elite Kodak EktachromeE100 B (linear)",
   "format": "camera-look v2",
-  "sha256": "9776e124dced5437c554f1d7237d30b9cad0134a1f94a4b6abd541d04eff94e9",
-  "updated": "2026-12-08",
+  "sha256": "b202967e30d8e87f0f6aa529eaa142457e4d9e5b0d473e60767ec2d8a1b7cd95",
+  "updated": "2026-12-09",
   "order": 81,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.543098434999392,
-    "p95": 3.379971374931845,
-    "maximum": 8.694403895772348,
+    "mean": 1.6524702233400859,
+    "p95": 3.446171653466029,
+    "maximum": 8.32921898702799,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "d2bc7ee37bbbfde73a02381fbc04ccb206e90e660cc9ec754c049e742a3312bd"
+  "source_bin_sha256": "20ec80d1e0d9b8d886bafa7a7dbc1e60ad52e43c7f2c97a40517cbb4eb2c76fa"
 }

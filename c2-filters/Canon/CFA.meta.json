@@ -4,16 +4,16 @@
   "short_name": "CFA",
   "name": "Canon Faithful",
   "format": "A7Look /2",
-  "sha256": "095d4df8c8efaaf21d03421c20f987eed41f89cc720e7c55aba40eea6993b03e",
-  "updated": "2026-12-08",
+  "sha256": "cfef133c5d9ad9a3cff8402ee257e74a7d1952d502360ba6c1904a17870d6490",
+  "updated": "2026-12-09",
   "order": 17,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.173078436354027,
-    "p95": 2.70805549142762,
-    "maximum": 8.313606220319109,
+    "mean": 1.1395969926660328,
+    "p95": 2.6942547326638953,
+    "maximum": 7.999179628921111,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "651998fd6cfe1dd5f534e73f06aaa4e87f4537dbdb86974d83a08e791c6ce53e"
+  "source_bin_sha256": "506d4c326243f08e2227852115b2cac8abff8f4473a913922cb958db5049e6f2"
 }

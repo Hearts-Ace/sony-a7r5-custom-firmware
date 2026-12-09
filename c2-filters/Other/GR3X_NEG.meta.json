@@ -4,24 +4,24 @@
   "short_name": "GR3X_NEG",
   "name": "GR3X_NEG",
   "format": "A7Look /2",
-  "sha256": "7c50d6a95e54a51a833538cdf3d2c450eb9aa020e048878ce4c84d145dfea4a2",
-  "updated": "2026-12-04",
+  "sha256": "f53e4739dcea4886005ab8cde3cbb1e8f1a3df9d2b96cfdddc0aada208bfcae1",
+  "updated": "2026-12-09",
   "order": 1,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.7200677272474583,
-    "p95": 3.908202518632231,
-    "maximum": 9.929708423882163,
+    "mean": 1.7107619209521667,
+    "p95": 3.5550868699194407,
+    "maximum": 9.280327000255898,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "bbc737b8223c3d57bb9b64372dadad8d25f0f9673311e74cd415bb138728379f"
+  "source_bin_sha256": "21457d3a942b3acbce8d6fbee5a25f220cd248b2078ce0189be0200b10120f32"
 }

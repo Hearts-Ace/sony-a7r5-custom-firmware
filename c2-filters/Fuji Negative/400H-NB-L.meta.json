@@ -4,16 +4,16 @@
   "short_name": "400H-NB-L",
   "name": "Elite Fuji Pro400H NB (linear)",
   "format": "A7Look /2",
-  "sha256": "ffd924e9440520b6a9dab6f6a185a7a3705080c6d6164fb22e9b3969be1256f3",
-  "updated": "2026-12-08",
+  "sha256": "991a7ba933ef325536593ad0498df2f383729eca8c6ed8f4233af4bb29be8b2d",
+  "updated": "2026-12-09",
   "order": 50,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.7197148347263223,
-    "p95": 3.7949891402052205,
-    "maximum": 9.03762916210471,
+    "mean": 1.7612255090048625,
+    "p95": 3.8254454621669796,
+    "maximum": 8.23938912610035,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "cbdd38b163cf6716cb51452cc13216ad75bed1f1f1c991bfe8bf150515de82d6"
+  "source_bin_sha256": "228beee32192d84e6b6d2fcecd8691be3630c28b2694d7f5aaaef68e9b59d207"
 }

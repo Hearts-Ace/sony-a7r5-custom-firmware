@@ -4,16 +4,16 @@
   "short_name": "CLS",
   "name": "Canon Landscape",
   "format": "A7Look /2",
-  "sha256": "d3071733753fce5161d36c020fdf237cb86f5fb3245cb326a88af461cd32e651",
-  "updated": "2026-12-08",
+  "sha256": "afb9fac1fffc2708456c9a637e19a2184a93bbb26b0a10e49268d2a1ab55b017",
+  "updated": "2026-12-09",
   "order": 19,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.243389095494679,
-    "p95": 3.0195862003930873,
-    "maximum": 11.334566479476935,
+    "mean": 1.2914885523771122,
+    "p95": 3.187835863105102,
+    "maximum": 10.557768201685475,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "f3f837b044f9bcc6602ec8fa17a27c0ef110680a983d839c24a9eb454636623f"
+  "source_bin_sha256": "92169b9f2c8792e19177d48de2f6991f1a7910b0d5d63f606f3a87d72e392071"
 }

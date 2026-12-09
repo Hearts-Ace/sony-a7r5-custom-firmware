@@ -4,16 +4,16 @@
   "short_name": "EKT100-NB-L",
   "name": "Elite Kodak Ektar100 NB (linear)",
   "format": "camera-look v2",
-  "sha256": "597752fc9901cdc22e22171373cc3b87e4654faac229c7474b196ba6a208121f",
-  "updated": "2026-12-08",
+  "sha256": "8b3a0dfeff134d32236628e1f410096b4347c14f6e0c18d35bc69c4b79d590cb",
+  "updated": "2026-12-09",
   "order": 87,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.514814608902718,
-    "p95": 3.3206578834820917,
-    "maximum": 7.234524936019012,
+    "mean": 1.5925066491747948,
+    "p95": 3.510344786756633,
+    "maximum": 7.690948378233198,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "413805153131c9b34fa9a73e7a0b873e13a2f407f347b9efe0def5d01835b9ab"
+  "source_bin_sha256": "0f9b6a24670e6bbbf244c743a6d2c17b24867a421743063e98ec34fb7b74f700"
 }

@@ -5,22 +5,22 @@
  "short_name": "PORTRA800-NB-L",
  "series": "Kodak",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "a62c519ee2b232853886361d9c34d531cba1a5a4f6b32767fe3b3a688e98718a",
+ "updated": "2026-12-09",
+ "sha256": "688830d4606f29e157f4bc99fb37e6947ae57211cbb96c1e8e29e0cefc6ada0f",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.9027254355571148,
-  "p95": 3.925017233875921,
-  "maximum": 9.309251448173518,
+  "mean": 1.5725890372428517,
+  "p95": 3.4151041771643804,
+  "maximum": 7.987014752651681,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

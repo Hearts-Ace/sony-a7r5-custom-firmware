@@ -4,16 +4,16 @@
   "short_name": "CEM",
   "name": "Canon Emerald",
   "format": "camera-look v2",
-  "sha256": "ad64b5469094fd9bb037ba1b21f62d62804db6eabe886de89b98e8710d66eec8",
-  "updated": "2026-12-08",
+  "sha256": "597ff64b42677b0c6311597e032992316eab093979010fc10ac7c34f23f63ba4",
+  "updated": "2026-12-09",
   "order": 16,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3714727677169907,
-    "p95": 3.327416008812301,
-    "maximum": 7.590034896423013,
+    "mean": 1.20945238887722,
+    "p95": 2.93099990064942,
+    "maximum": 7.627572140198173,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "788e9e65e706879b2ee8aa1fb5f1279bce3f639d94ed0a0e93f4e600ff192b05"
+  "source_bin_sha256": "84b7e2ab14edc8090f3a931667fdb81ad4119d173ca4a0afd8ded0c1b1bb6231"
 }

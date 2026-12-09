@@ -4,24 +4,24 @@
   "short_name": "NFC",
   "name": "Nikon Flexible Color",
   "format": "camera-look v2",
-  "sha256": "19219f7b65059e0e6dedafe0616653a7c06cd4095139b7a0db1588c027dd6a18",
-  "updated": "2026-12-03",
+  "sha256": "ab574b5a6cd7ac8628dc8d23c709f45222f04a8af39ed3152dd16bb8fecfafa0",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.201042168105866,
-    "p95": 2.8029163360623794,
-    "maximum": 8.586880664976526,
+    "mean": 1.0717981376378374,
+    "p95": 2.376977317621084,
+    "maximum": 6.139450534169077,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "666dc2bc6eab5cd29c39d504d3bfae53155527f3945942ae41b5368d00dde615"
+  "source_bin_sha256": "318e332afe8f2ee99eab6ca8b6ed898d59d38f3466a614176cf2231b7aed8d43"
 }

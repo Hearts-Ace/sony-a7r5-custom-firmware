@@ -4,24 +4,24 @@
   "short_name": "NBLU",
   "name": "Nikon Blue",
   "format": "camera-look v2",
-  "sha256": "3406fe3c1a2b9f0757d64bb84968c1b489146001b166aa178a068a245961cabc",
-  "updated": "2026-12-03",
+  "sha256": "3461867fbd753f724bbf8fc4807e33b5c982a19b5816a7d733c7208e04921c85",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.245621086188882,
-    "p95": 2.6919956663563105,
-    "maximum": 5.380076747917092,
+    "mean": 1.306692891773419,
+    "p95": 2.869482317125961,
+    "maximum": 6.118573697759974,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "2d210c1ba42378f02313c3eff797f20ca61296b80b9c47c5b822695799254c6f"
+  "source_bin_sha256": "0b7c084c266f2adbcc02d712f67ec4bc560704e00bd8c624bc8fb7d1a409c05f"
 }

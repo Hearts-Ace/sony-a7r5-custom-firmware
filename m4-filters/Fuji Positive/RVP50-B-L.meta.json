@@ -4,16 +4,16 @@
   "short_name": "RVP50-B-L",
   "name": "Elite Fuji Velvia50 B (linear)",
   "format": "camera-look v2",
-  "sha256": "7c8f3a1ce0f6251f7d184a67bbf5a40f6af89a3b67d5b557b69352a0cd6c0b91",
-  "updated": "2026-12-08",
+  "sha256": "07d2bd49cfd855839841131d78ba1fe6e7a7046d4db4e7b576fb175680dcbace",
+  "updated": "2026-12-09",
   "order": 68,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3966982735083453,
-    "p95": 3.161963181579128,
-    "maximum": 9.061019617658108,
+    "mean": 1.5842294176426688,
+    "p95": 3.497087250512826,
+    "maximum": 12.01446272943064,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "cc7497873ccd66ef56f6e0379a57b51a4df8748b533f7d41620339969fc4e6d9"
+  "source_bin_sha256": "77ea91d555f916462d6a48d739e6cb9217427db424a8bdef894098484a649800"
 }

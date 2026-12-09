@@ -4,24 +4,24 @@
   "short_name": "M10R-ST",
   "name": "Leica M10r Standard",
   "format": "camera-look v2",
-  "sha256": "112f21f4d39329df53e9e7cbdef4e77e19926a59a1ef23e522ed00639c7241c7",
-  "updated": "2026-12-03",
+  "sha256": "b15eecb6625d05babc0edaaeb8c5d424d7673b48689991d8c20a65cb645e4317",
+  "updated": "2026-12-09",
   "order": 93,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.996598562226469,
-    "p95": 2.275636284016418,
-    "maximum": 7.048004776466681,
+    "mean": 0.9065023957936607,
+    "p95": 2.069475168825599,
+    "maximum": 5.017073970184777,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "af64f10aeacfadff5a07a4ebbb6620802a38d6a17cb7a73ad0278f07ace6b8d9"
+  "source_bin_sha256": "20bd77ab1345f6d66f4b48c62bd2e50c3b189f49ab5afb1dc17367780a80aadd"
 }

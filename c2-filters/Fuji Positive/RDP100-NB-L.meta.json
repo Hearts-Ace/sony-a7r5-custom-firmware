@@ -4,16 +4,16 @@
   "short_name": "RDP100-NB-L",
   "name": "Elite Fuji Provia100F NB (linear)",
   "format": "A7Look /2",
-  "sha256": "0c8ae995de90b0cdf1d37c04718971763a909ce5dccb9fc821e891d0835c286c",
-  "updated": "2026-12-08",
+  "sha256": "e0d4dc9d7115377b4e9f27c6bdc1b15dc0d694bf735abc3ff97e86dbbf314bb0",
+  "updated": "2026-12-09",
   "order": 58,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3974009319123544,
-    "p95": 3.0927762259289775,
-    "maximum": 8.144657077242123,
+    "mean": 1.3447444921429779,
+    "p95": 2.9867229519837175,
+    "maximum": 9.771852626771393,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "e56fcbd33e3c90595881178d8196aa1ddcea5e2d6f6c086b3c237b03e9f3bf3f"
+  "source_bin_sha256": "1d57c5dfa17bb75616e4150933b40f772146d7c1ddfab832dc79fb0f2835290e"
 }

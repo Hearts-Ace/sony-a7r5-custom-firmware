@@ -5,22 +5,22 @@
  "short_name": "NPINK",
  "series": "Nikon",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "0c26123855797f19e13b7b4f7e36e74d056310b3d370dfb059d9ea80aeab911b",
+ "updated": "2026-12-09",
+ "sha256": "cb9ace02d430d9afc53d6cb78c8715c0fa7ed0c9e183b9ad4e9dfd741da6db11",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.0310268888506429,
-  "p95": 2.3965195144188045,
-  "maximum": 4.930267478289433,
+  "mean": 1.062614224059238,
+  "p95": 2.3677262043141623,
+  "maximum": 5.9086113615161535,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

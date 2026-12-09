@@ -4,24 +4,24 @@
   "short_name": "RBB-W",
   "name": "Ricoh Bleach Bypass Warm",
   "format": "camera-look v2",
-  "sha256": "e97ac235a62938b0fae5b2a53a7a38bcc27e9b166cc3f68d49b4b10a5c9c12dd",
-  "updated": "2026-12-03",
+  "sha256": "e68ec0d0a83bb09fc1234a5198d879d30af35c8d7380863b5e57d18ee3b2abe2",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9667203968415601,
-    "p95": 2.164128014539073,
-    "maximum": 5.146493266778691,
+    "mean": 0.9382513771566581,
+    "p95": 1.9775232664851055,
+    "maximum": 4.8767654185083895,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "81d9dacc85bbf408d74ac0f285d041f1bf6c09703998ab47100fce9e6a06941d"
+  "source_bin_sha256": "6d12e0daf819f85601178b788871252c026e15eeef3be4903c9fba97c54b091c"
 }

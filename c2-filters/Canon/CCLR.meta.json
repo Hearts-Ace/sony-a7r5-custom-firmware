@@ -4,16 +4,16 @@
   "short_name": "CCLR",
   "name": "Canon Clear",
   "format": "A7Look /2",
-  "sha256": "4718534574cfd873b4a81a9a683ea193582c919548e8b1d3762a559d03568bd6",
-  "updated": "2026-12-08",
+  "sha256": "57de5d4a9fdd7f0170a9a1788a786bc9bc508c591c087404afbc18399416e68b",
+  "updated": "2026-12-09",
   "order": 15,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.132480870153991,
-    "p95": 2.865286222918697,
-    "maximum": 8.024299305574987,
+    "mean": 1.07884669381394,
+    "p95": 2.807975980208165,
+    "maximum": 7.354617903601835,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "734766c43ba7a223314f069079dfe50ce4ba118c80b237139205c4f7214a64ee"
+  "source_bin_sha256": "eef4475655df46516c3d3e3b539108fd13a5b4332052d22d8c938c21d2caa01d"
 }

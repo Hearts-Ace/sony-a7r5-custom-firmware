@@ -4,16 +4,16 @@
   "short_name": "EKT100-B",
   "name": "Elite Kodak Ektar100 B",
   "format": "A7Look /2",
-  "sha256": "4fad3fbd7ea8d7d451525fae2be8fb58d15f5afac8417ff87f4df7a4c6392c7a",
-  "updated": "2026-12-08",
+  "sha256": "84134cf344c1fec5813f1124622e8af009aea6358590bd9a7e9e59837f288052",
+  "updated": "2026-12-09",
   "order": 84,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.447737188369384,
-    "p95": 3.3385064701603424,
-    "maximum": 7.264923503556078,
+    "mean": 1.418495703730302,
+    "p95": 3.3177387972555845,
+    "maximum": 7.937702268895386,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "4ce3ec5f8f32169519e18ca3acd894458a304a766c0eb23ae86a5c7412b7eb25"
+  "source_bin_sha256": "4527dcf15e64cb502b5b8d8164e3a80222c9a73b69019e917ee10527e1fc02c5"
 }

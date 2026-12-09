@@ -4,24 +4,24 @@
   "short_name": "PORTRA160-NB-L",
   "name": "Elite Kodak Portra160 NB (linear)",
   "format": "camera-look v2",
-  "sha256": "c25c2f50007774fb87eab07f1247c5b47fd05020d550538f4d45be38db9daada",
-  "updated": "2026-12-03",
+  "sha256": "307beb509ffeadebf3015e84eb0d06081ac6b9b55543cd8acc0a9483fde431bf",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.5673458500793636,
-    "p95": 3.5234708543463467,
-    "maximum": 6.550389481929248,
+    "mean": 1.4038235332217268,
+    "p95": 3.2086923648990493,
+    "maximum": 6.558742423242039,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "cc13d249eed143584125ca830dc26cf3922ee99093f6cd9740844ab79ac2ce6e"
+  "source_bin_sha256": "3b79e910c01c5a7611043dd63d5adde56a5c50d39d18e80cf99e9588c996141e"
 }

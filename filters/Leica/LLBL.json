@@ -5,22 +5,22 @@
  "short_name": "LLBL",
  "series": "Leica",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "71c51afb06450a3c079f56c27663e4c551c7d5d09228b211e4705fb77b976074",
+ "updated": "2026-12-09",
+ "sha256": "b6d2dacbf207542b4df40cc6c74fba1ab4e55c1b6a0e737826e2ca195e75a18d",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.5380078060074434,
-  "p95": 3.331976712641771,
-  "maximum": 9.320567356782487,
+  "mean": 1.53044763851998,
+  "p95": 3.1879158633218365,
+  "maximum": 6.266515169542655,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

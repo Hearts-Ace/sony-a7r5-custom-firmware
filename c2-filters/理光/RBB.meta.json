@@ -4,24 +4,24 @@
   "short_name": "RBB",
   "name": "Ricoh Bleach Bypass",
   "format": "A7Look /2",
-  "sha256": "6417b9f8949034b775a00d046e4579389fa87bb55723e78233337ab8933e17f8",
-  "updated": "2026-12-04",
+  "sha256": "2e27b7e5ce2e8e8400bcb405868ce9f7d06c47ac998b68ff5cea6b6dbbb5415c",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0135544288299634,
-    "p95": 2.155638936481256,
-    "maximum": 4.46005948169256,
+    "mean": 0.9692882784699594,
+    "p95": 2.0156144664849216,
+    "maximum": 4.3536121960560905,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "29c293c3f8e8d3c09ca5f9450e209bac988576cbd3b4664ea4ecdb0908948334"
+  "source_bin_sha256": "7328d29e0e395be71baaef0844693153b2c03cfb0f467984f4e2e47dcf273f08"
 }

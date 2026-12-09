@@ -4,24 +4,24 @@
   "short_name": "LLCIN",
   "name": "LL Cine",
   "format": "camera-look v2",
-  "sha256": "6ffdfac15a41aaf42f1b022b09d09837e46f8366cd91fdf306680feb7e2151d7",
-  "updated": "2026-12-03",
+  "sha256": "3137292724c1764f64c45511deb581e7e9037a41ca78e158c2c7161d8cb3ccd8",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.4414076795987147,
-    "p95": 3.0351322427015286,
-    "maximum": 6.148591333261573,
+    "mean": 1.2709424118056485,
+    "p95": 2.9411418719758387,
+    "maximum": 6.741470972104399,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "f72fe76f70c6f42c908574b75784c3bfbedfb5d51296410bd9f7f586683c895a"
+  "source_bin_sha256": "39c36b7100c1c0e56554c1d39e8dcb9edd9c81d5ad4eebce0cb1cc987419a19f"
 }

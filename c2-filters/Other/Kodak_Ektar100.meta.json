@@ -4,24 +4,24 @@
   "short_name": "Kodak_Ektar100",
   "name": "Kodak_Ektar100",
   "format": "A7Look /2",
-  "sha256": "5242232c2c86186c3a7bdad61d9d8fb48bef43605cbfb6207956f466e01b5f57",
-  "updated": "2026-12-04",
+  "sha256": "95d006261cccc895e798da2a79a1b79bb198a42f737e55d0d882759fec0ff747",
+  "updated": "2026-12-09",
   "order": 8,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 2.092397686767159,
-    "p95": 4.648243261160725,
-    "maximum": 13.90716137867353,
+    "mean": 2.3016217661350997,
+    "p95": 4.98709520343339,
+    "maximum": 10.524997751538969,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "0d9e16db64cd4afe27eed9140c38d694dbc2883bfebd9bf638fd7e18456b3668"
+  "source_bin_sha256": "893c2af151b0c8df71efb2d394eac2c984a421d43ff0c05546181f484336e849"
 }

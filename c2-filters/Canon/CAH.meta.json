@@ -4,16 +4,16 @@
   "short_name": "CAH",
   "name": "Canon Autumn Hues",
   "format": "A7Look /2",
-  "sha256": "523f8f421535957509ee47670e81aec3369f472705a1d79a61d7740945965687",
-  "updated": "2026-12-08",
+  "sha256": "7635cecc42c6d0b6a8d8e0af0540debda67382c5b022589a006cf0d39935713d",
+  "updated": "2026-12-09",
   "order": 14,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2350007236592908,
-    "p95": 2.773747339492857,
-    "maximum": 7.8843158911524585,
+    "mean": 1.0676177001524807,
+    "p95": 2.5742463400245787,
+    "maximum": 7.706855823821679,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "262510875e7b239a4bb3a7b5b3b16634e37938ff505237cba54871f7533d7f09"
+  "source_bin_sha256": "8225e9d7d1d496ab98a1432c0540e43724f856f38b57c0affaa56b37ccedb91a"
 }

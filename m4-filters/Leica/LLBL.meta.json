@@ -4,24 +4,24 @@
   "short_name": "LLBL",
   "name": "LL Bleach",
   "format": "camera-look v2",
-  "sha256": "4f9e60fdcb55bc87c07389bb60cfbb84f4142ebc768ba1134a1d909fd2adbd15",
-  "updated": "2026-12-03",
+  "sha256": "0e1c48ec308543f1a35fabeb34f7a7c907bcaf8c97c86f18d128fad0598d7c34",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.5380078060074434,
-    "p95": 3.331976712641771,
-    "maximum": 9.320567356782487,
+    "mean": 1.53044763851998,
+    "p95": 3.1879158633218365,
+    "maximum": 6.266515169542655,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "71c51afb06450a3c079f56c27663e4c551c7d5d09228b211e4705fb77b976074"
+  "source_bin_sha256": "b6d2dacbf207542b4df40cc6c74fba1ab4e55c1b6a0e737826e2ca195e75a18d"
 }

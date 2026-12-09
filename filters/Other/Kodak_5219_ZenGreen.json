@@ -5,22 +5,22 @@
  "short_name": "Kodak_5219_ZenGreen",
  "series": "Other",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "e517a738cf1244ed13e0dff3a0f2d86e12d147d83ea832a17e7fb053a15e6044",
+ "updated": "2026-12-09",
+ "sha256": "251b5d2c3471ac7c2ac214eef056c57b88207bbcf7f6d407cd52fb6e36bb0bb9",
  "camera_tested": false,
  "order": 7,
  "type": "film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 3.2294419968531187,
-  "p95": 6.795951463001395,
-  "maximum": 15.061175816622844,
+  "mean": 3.1695649001777437,
+  "p95": 6.328499159653904,
+  "maximum": 14.84476273655766,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

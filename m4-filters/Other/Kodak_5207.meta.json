@@ -4,24 +4,24 @@
   "short_name": "Kodak_5207",
   "name": "Kodak_5207",
   "format": "camera-look v2",
-  "sha256": "ca6433eecd32616575bac04bcedf67f36061e9b412385b1afb9e11a0104fdb1e",
-  "updated": "2026-12-03",
+  "sha256": "078efc900b747b5e91fd893885634752c7d0e293b19fe8770cc1d3b05db38434",
+  "updated": "2026-12-09",
   "order": 4,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 2.9004598580791687,
-    "p95": 6.240258056981056,
-    "maximum": 17.914130600263324,
+    "mean": 3.6467350907538703,
+    "p95": 8.047115701020966,
+    "maximum": 19.391908824543886,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "c3c6d74f2d37b9435eb80192052b30774913d26dc1114b6b661eeccce92ddc2e"
+  "source_bin_sha256": "f37471d08c82ddea89fc7954108d10d744f2c327fd0bf1ea1f21cb84d35e66c2"
 }

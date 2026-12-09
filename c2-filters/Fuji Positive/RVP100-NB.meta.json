@@ -4,16 +4,16 @@
   "short_name": "RVP100-NB",
   "name": "Elite Fuji Velvia100 NB",
   "format": "A7Look /2",
-  "sha256": "f7b306a4cfe9e5aabc3c380e67fd5d02cbf82932c1c34a2ddd4b4bc09ea3d5ca",
-  "updated": "2026-12-08",
+  "sha256": "4a4b72a5225e7d5f90fa004751bf7932a108ef8c848ceb79af5deaf94ffda0bd",
+  "updated": "2026-12-09",
   "order": 65,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.8115850728250924,
-    "p95": 4.404376018215635,
-    "maximum": 10.513767570421916,
+    "mean": 1.7339459842068783,
+    "p95": 4.190461420858064,
+    "maximum": 10.61145265909225,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "30fca84ccc51e2e94db6c692b3c7bf6d4e9f2ee2a194d577f7bb6c129ab56723"
+  "source_bin_sha256": "c95aed1ecfef664d785b3c89bf075a1649d709ea9baaf07205a404c482ded10c"
 }

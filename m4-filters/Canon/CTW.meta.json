@@ -4,16 +4,16 @@
   "short_name": "CTW",
   "name": "Canon Twilight",
   "format": "camera-look v2",
-  "sha256": "6a484c996af28efa1b0402adba5f8cb2e15bb1f98480da1ebf82020dbb17f17b",
-  "updated": "2026-12-08",
+  "sha256": "f9000e43884d0dc6638ad728edd65b178fa450f08561deed5050509c99dc8ff2",
+  "updated": "2026-12-09",
   "order": 27,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.8986670168902833,
-    "p95": 4.918369749573842,
-    "maximum": 14.171550859207116,
+    "mean": 1.7480047298258259,
+    "p95": 4.700377007482577,
+    "maximum": 15.778843180502534,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "00c604588783580bc3d44e45c60998b08e41f6257b5054a924c3b2b5eeefab14"
+  "source_bin_sha256": "6423b34d20004d5a7ac17d1a59a40477333b3898cb58b288fc65a254b56ef405"
 }

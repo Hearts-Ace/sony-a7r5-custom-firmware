@@ -4,24 +4,24 @@
   "short_name": "NSOMB",
   "name": "Nikon Somber",
   "format": "A7Look /2",
-  "sha256": "819b1c0cbbbe0dd041a583d426bb7f3617e33792d9574da69ba2dbd346717ffd",
-  "updated": "2026-12-04",
+  "sha256": "31c5dc19e2084d57d5c6b6e150b087ca75ac0b548e3e54dd0812e41f7f3904fb",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.1971644573034441,
-    "p95": 2.920012175854537,
-    "maximum": 6.7245939042544824,
+    "mean": 0.9631627779445351,
+    "p95": 2.4125218717096346,
+    "maximum": 7.478807015400875,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "688ac5c05085ccb4b2a71334b8b95d302a64da6594beb7a37a4c8b5cb4e98a02"
+  "source_bin_sha256": "a77d4f568a7cbb4ac11c5017de0830b6a474c207be528d7a459ce2513865dedb"
 }

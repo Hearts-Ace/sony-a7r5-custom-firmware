@@ -5,22 +5,22 @@
  "short_name": "RCP-Y",
  "series": "理光",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "806526c0e42cd85f1af313a2a242b19e3eab0369de290edbce737676aa1959c6",
+ "updated": "2026-12-09",
+ "sha256": "4224947b497e4ce96982f89747718498d6b2837e024b0d385b3a27114973547b",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.4618474438938662,
-  "p95": 3.3775959118350998,
-  "maximum": 7.744432427258401,
+  "mean": 1.5236172321586148,
+  "p95": 3.7201571835941603,
+  "maximum": 10.519416345750816,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

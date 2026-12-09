@@ -5,22 +5,22 @@
  "short_name": "Kodak_SOFT_Cool",
  "series": "Other",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "ff20859915b43bd136b8432286b7133b2979db5e7ddbe3a55246ffffb274f647",
+ "updated": "2026-12-09",
+ "sha256": "fe4cbba47806148c2de9c0ede8e1d2fc790534f5534092bc12ea2a960c384107",
  "camera_tested": false,
  "order": 11,
  "type": "film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.7692891764155396,
-  "p95": 3.700930553014799,
-  "maximum": 8.40982821290548,
+  "mean": 1.9028271869040734,
+  "p95": 3.9398827532647944,
+  "maximum": 9.351370682727321,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

@@ -4,16 +4,16 @@
   "short_name": "K64-87-PR",
   "name": "Kodachrome 64 1987 PR",
   "format": "A7Look /2",
-  "sha256": "edb93ecd9188abec14e8a5aaf5a70e3d171331ba027a9f624f8c06710b2f69b8",
-  "updated": "2026-12-08",
+  "sha256": "8527776a2febe1ce780f32e118a7458dd8f539cc866691674eb9f7a5052a632d",
+  "updated": "2026-12-09",
   "order": 76,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.6232639542048968,
-    "p95": 3.6470970173593447,
-    "maximum": 7.773095052139231,
+    "mean": 1.3597492242570774,
+    "p95": 3.007621307335412,
+    "maximum": 9.054694371247354,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "fac03f98c395ecee62234759f358a956c2bed30269a7d1093efd09d4819c3e82"
+  "source_bin_sha256": "412fce554fb973b690da1bc31b8bd258ac4aeb28d4fbaf6e0457bdfcbf5bf3f6"
 }

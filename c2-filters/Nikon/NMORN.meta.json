@@ -4,24 +4,24 @@
   "short_name": "NMORN",
   "name": "Nikon Morning",
   "format": "A7Look /2",
-  "sha256": "5761eb22f1fc46157bf5eb4d7c8df79bce1d1d6d423cc70a57cf320c9eda309f",
-  "updated": "2026-12-04",
+  "sha256": "d0a8d6d91e80d009719618f4f4c75d3ca44ffc3ebbb0164b516005a9f7ab1ae3",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3291708924187267,
-    "p95": 3.0272624332609315,
-    "maximum": 7.813839721754806,
+    "mean": 1.2670015262046543,
+    "p95": 3.0895760349878802,
+    "maximum": 12.114791659514474,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "8baf7da5003fc8ec0dbe1a32b34134735c1df80c11439c5d402a4d3efcc4a5d3"
+  "source_bin_sha256": "6ce21da64832d059551c5c34396adfa78755f0adbef5879c79331acd859b9c98"
 }

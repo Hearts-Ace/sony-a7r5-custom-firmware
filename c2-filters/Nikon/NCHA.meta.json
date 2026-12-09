@@ -4,24 +4,24 @@
   "short_name": "NCHA",
   "name": "Nikon Charcoal",
   "format": "A7Look /2",
-  "sha256": "31a3dc434ad5dcc77bca97b5682986a402c771dd407b792ba630bf9c6c2a9479",
-  "updated": "2026-12-04",
+  "sha256": "89ac6a38f655ad39acfc3ab62fb953cf2c6413fe3b4e3a5fc9e5c18bc6233042",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.7016822601515931,
-    "p95": 1.9924588342542067,
-    "maximum": 3.704654730318253,
+    "mean": 0.581766398026177,
+    "p95": 1.4467761231444287,
+    "maximum": 3.1678559900919825,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "718144672a5ad41186fd5357f2fa53a5836c74beb9958d7c024d894b6b58b5cf"
+  "source_bin_sha256": "21c9d7ba779a6da1f60ae7b48d2d54b2c12803c14ebd8267c3b757186b4149de"
 }

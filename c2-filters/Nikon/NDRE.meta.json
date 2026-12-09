@@ -4,24 +4,24 @@
   "short_name": "NDRE",
   "name": "Nikon Dream",
   "format": "A7Look /2",
-  "sha256": "77026baf2c17ad0f10999abe89571144a12f75a6570960ad251a782176e787ba",
-  "updated": "2026-12-04",
+  "sha256": "6da19106c6b520f59724ba50b590d8113b15090042168fc6b68e59a49c6c2bd1",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3887682309854907,
-    "p95": 3.041641832254633,
-    "maximum": 5.978629451385257,
+    "mean": 1.2952110948398043,
+    "p95": 3.005069786267542,
+    "maximum": 9.698799870936725,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "7fa61b2e891be82e0109f8013a576d3d32e6280fb9fdd5fbe7ca0464afa57cb2"
+  "source_bin_sha256": "5727ce4d5a0499821080c0614cb12cf9bfd511c3ad6dc9dc3590a4f9466cd87d"
 }

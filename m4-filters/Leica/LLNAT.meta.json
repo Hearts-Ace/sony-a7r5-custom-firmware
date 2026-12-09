@@ -4,24 +4,24 @@
   "short_name": "LLNAT",
   "name": "LL Natural",
   "format": "camera-look v2",
-  "sha256": "a2b26bf148a2179cef5f7a020db63f06e395de05d918f05fc57450aff5310da0",
-  "updated": "2026-12-03",
+  "sha256": "5cb4a99459c72d21997b1b5024141bd1c3d86f74bd39cb8c90f82b20501a4022",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2106444498120446,
-    "p95": 2.9894820489547294,
-    "maximum": 6.274377662530265,
+    "mean": 1.0464957233031662,
+    "p95": 2.492636191112084,
+    "maximum": 10.92266172439295,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "8a04cc2263e62c3c87b2f8bd183a4c7f8f58632b69a4e21a2c103c9bef868a08"
+  "source_bin_sha256": "baed1249771d30dbc7a48b415c8e33d82468d361f96a9adf1e38c402ac9dd240"
 }

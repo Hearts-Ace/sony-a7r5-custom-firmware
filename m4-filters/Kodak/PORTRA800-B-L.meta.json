@@ -4,24 +4,24 @@
   "short_name": "PORTRA800-B-L",
   "name": "Elite Kodak Portra800 B (linear)",
   "format": "camera-look v2",
-  "sha256": "19100de1d2e680bbc05d5d0d4b5514db6c6e42ab90bc866574720246c0d82523",
-  "updated": "2026-12-03",
+  "sha256": "ffa75c7ba4b0b4161667bee86a7c91163167d2ec0915807dfd7c97813546eff3",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.7044077595156903,
-    "p95": 3.6294364678615914,
-    "maximum": 9.422883664155027,
+    "mean": 1.5620958991164111,
+    "p95": 3.5011026212213556,
+    "maximum": 8.397500067051288,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "3fdf6498c04b09059875529e35b2ca2c223d6b0257cfdf59fe9e5c29203e100e"
+  "source_bin_sha256": "1d04b31356796a86636e174c7d57b271a5e0ee1a3810fa1033547ef6b9c6b39a"
 }

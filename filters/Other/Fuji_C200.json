@@ -5,22 +5,22 @@
  "short_name": "Fuji_C200",
  "series": "Other",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "cc511986d95421e7d1c45dd30f069e29e0e7f69ce44973dc333e55e6e0348f55",
+ "updated": "2026-12-09",
+ "sha256": "09217e698a9268b58598c787aa801dc6825f95ab732d3ee5c1699382f2629109",
  "camera_tested": false,
  "order": 0,
  "type": "film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.8612131375855496,
-  "p95": 3.956927895076625,
-  "maximum": 8.876687279521345,
+  "mean": 1.863107324710465,
+  "p95": 4.354913546949836,
+  "maximum": 12.430235300430999,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

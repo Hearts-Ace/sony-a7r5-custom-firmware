@@ -4,24 +4,24 @@
   "short_name": "RCP-M",
   "name": "Ricoh Cross processing Magenta",
   "format": "A7Look /2",
-  "sha256": "8a44b7645743dbca54523be66f9dba5c3bca6a23826689028493ea6188f4cdfd",
-  "updated": "2026-12-04",
+  "sha256": "322b77570d4abb46a31a4a0e14ced6f6e23e9f4a1656fad79d6d5557e18d71e4",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.6702493072991662,
-    "p95": 3.9403931377461623,
-    "maximum": 12.192054506068299,
+    "mean": 1.5852579988879565,
+    "p95": 3.7650822804107906,
+    "maximum": 10.514740814011907,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "fe3965e42a36ae8b32c4e265a5f58cfda5bdde6266ef6e5fd1a758025378e083"
+  "source_bin_sha256": "6e674bb643fd113d514fe04747ed767c71a6eb2621330121e5a1fbe7ede8fada"
 }

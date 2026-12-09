@@ -4,16 +4,16 @@
   "short_name": "RXP400-NB-L",
   "name": "Elite Fuji Provia400X NB (linear)",
   "format": "camera-look v2",
-  "sha256": "d40b98b905986b040971560e0512b1792c5957417cbd13db62e612003aa4eec4",
-  "updated": "2026-12-08",
+  "sha256": "f140e74a7a59bc9eb96a2d645a394be3fdb930040167578077c9658f3251bb95",
+  "updated": "2026-12-09",
   "order": 62,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.4200246507181287,
-    "p95": 3.2510660333828607,
-    "maximum": 7.124683860673232,
+    "mean": 1.3398047354871012,
+    "p95": 2.9895017419400967,
+    "maximum": 10.277753568282899,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "4b25935c08b84b1fb2a07f011866cce7e37cefd8b2a6e0aeccf825f8d44c80a0"
+  "source_bin_sha256": "e07e8c55b17af1d5311c8ce0c7b82ac3a53a9cacc06f92970cf13185a4f00970"
 }

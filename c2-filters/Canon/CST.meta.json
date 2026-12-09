@@ -4,16 +4,16 @@
   "short_name": "CST",
   "name": "Canon Standard",
   "format": "A7Look /2",
-  "sha256": "42f712e4370f5df1289cb856f7fe325539fb4928da8936af6581891fcfccd066",
-  "updated": "2026-12-08",
+  "sha256": "c4495c8a8fcc277c495307707cbf44a72c8d025eb71f7600a710e91b578ad876",
+  "updated": "2026-12-09",
   "order": 26,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3080635596853145,
-    "p95": 3.0318537580911094,
-    "maximum": 8.786800023012812,
+    "mean": 1.1007766260876106,
+    "p95": 2.462241389949141,
+    "maximum": 6.328635729832985,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "57d866297940eb9292261def4e26f4ebbabadb78843dbba3c42c4a8e5e84c174"
+  "source_bin_sha256": "c7f5877fbcb2fe82ae6d6853a9aa21a9652b8f738f4fc7f67c9bb13a60ad3be7"
 }

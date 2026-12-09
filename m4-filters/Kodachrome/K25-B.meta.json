@@ -4,16 +4,16 @@
   "short_name": "K25-B",
   "name": "Kodachrome 25 B",
   "format": "camera-look v2",
-  "sha256": "db68d04313d6692d37caf2d00bf231c0a7d680bbfb1dc1d8e80577bbdd81e182",
-  "updated": "2026-12-08",
+  "sha256": "699e0fa78d1bf5afb537bae4d2b561cd068df9807758db5512a7e5df69e3cb0a",
+  "updated": "2026-12-09",
   "order": 71,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.251682946848835,
-    "p95": 2.9712745299856373,
-    "maximum": 7.570381876554191,
+    "mean": 1.455989108844311,
+    "p95": 3.434290903192256,
+    "maximum": 7.539705178429545,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "292b4e9fa90c29f7ae58ca1a483c801594b5b41ca33f8e70c849003fae4bfc40"
+  "source_bin_sha256": "5bcdc9f689761a7f1eb703a37123f4df4177549ef19b9b31bcd1fafa1d05b23d"
 }

@@ -4,24 +4,24 @@
   "short_name": "NPORT",
   "name": "Nikon Portrait",
   "format": "camera-look v2",
-  "sha256": "8a829406a71951250297c7b962b02b1dd17d35ed05c79e615b14cf8fde11022c",
-  "updated": "2026-12-03",
+  "sha256": "b4a6174c31c429ab75137f0079755cb7495c43511378a75eed4b93adccf27767",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.214846031552992,
-    "p95": 2.9335062280671083,
-    "maximum": 9.487335997697043,
+    "mean": 0.9373778647952854,
+    "p95": 2.223154956245239,
+    "maximum": 11.083124318689563,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "1acd533e23ef7f8392c7baf37bf90727c16eec9a4b750521879d0129a9441c3a"
+  "source_bin_sha256": "433bd2840c1f4284ebc6938f9543de101929300ffce75a617ba7ef2275d00df8"
 }

@@ -5,22 +5,22 @@
  "short_name": "NMEL",
  "series": "Nikon",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "6efc5d7b5d401113da0689dfb78cf6f276c5d4ec1f71a532c978e508c41b1c80",
+ "updated": "2026-12-09",
+ "sha256": "8506f7bb2cda2b3168d4222c6c4c7a4fa8741a4003e266c5dd18d2d1f3a60993",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.329332037022586,
-  "p95": 2.925759238316248,
-  "maximum": 6.3912857476877125,
+  "mean": 1.1888608704656154,
+  "p95": 2.6358414234394507,
+  "maximum": 7.648794371712328,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

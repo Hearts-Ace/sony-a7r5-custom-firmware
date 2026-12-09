@@ -4,24 +4,24 @@
   "short_name": "G200-B",
   "name": "Elite Kodak Gold200 B",
   "format": "camera-look v2",
-  "sha256": "fe0ccc5950b4c67cb11e1a8d5fc12b3792654ca59a9f51ae49db2511444e5888",
-  "updated": "2026-12-03",
+  "sha256": "a51c047e1531dbb9727f57a24e4699464a0f22b0f3687e0d9ea209317afef968",
+  "updated": "2026-12-09",
   "order": 88,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.4308599160761843,
-    "p95": 3.249366551419613,
-    "maximum": 19.29054720392767,
+    "mean": 1.5808461194771566,
+    "p95": 3.590087012221234,
+    "maximum": 13.048178137941237,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "900f70c21cd349956b26c99f1137dbbd5c7193eb4542af4e94ad9d8db3c60eb5"
+  "source_bin_sha256": "4403979e9b22ff29d3d5d87c64398f3f013c52b51ded982c9337fe5698169841"
 }

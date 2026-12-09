@@ -4,16 +4,16 @@
   "short_name": "K64-09-PR",
   "name": "Kodachrome 64 2009 PR",
   "format": "A7Look /2",
-  "sha256": "477d9f4d0f1736e1ded7de193236cc73e7f7677c6270b97c53e8ecf32b14adb1",
-  "updated": "2026-12-08",
+  "sha256": "a387ee10f91f5332b2a4d168b1a0e93c95e49fdcdb550cf225bf0d296b80010d",
+  "updated": "2026-12-09",
   "order": 79,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3572045303117994,
-    "p95": 3.2866264162491134,
-    "maximum": 7.266928272344373,
+    "mean": 1.4279130926218715,
+    "p95": 3.258829189433612,
+    "maximum": 7.369327726191935,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "92455f1b24771647b7878645ffabdc96ba4ad52e59baa53090242e8ca74f1aef"
+  "source_bin_sha256": "5ac19e57b52c9ad4794dbbca8d7a7adcfcded9268e193af823bef5fad5756505"
 }

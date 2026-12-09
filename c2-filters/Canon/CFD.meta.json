@@ -4,16 +4,16 @@
   "short_name": "CFD",
   "name": "Canon Fine Detail",
   "format": "A7Look /2",
-  "sha256": "f7a55baff9abf7ae26c35e197e681a260e46bf03bad8b94da53f363fc461660f",
-  "updated": "2026-12-08",
+  "sha256": "7b579a228187bffdb79ac34e4ca4e2cf8fbd78398e87d8b186c33d35456c1999",
+  "updated": "2026-12-09",
   "order": 18,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2149764869614093,
-    "p95": 2.8053591813231296,
-    "maximum": 7.680099117740425,
+    "mean": 1.121258167340808,
+    "p95": 2.7161054591234324,
+    "maximum": 7.135718400790025,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "a34af034db67ea514a942f925791aa9d9ecd97f8d001cab4defb32465a56a287"
+  "source_bin_sha256": "fa90908f9a3c38ed022a4c9ca02c8d1ec506a85731e156430c17c403a978df64"
 }

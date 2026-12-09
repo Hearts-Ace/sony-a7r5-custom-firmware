@@ -4,24 +4,24 @@
   "short_name": "NRTP",
   "name": "Nikon Rich Tone Portrait",
   "format": "camera-look v2",
-  "sha256": "df71886130f691d74ebee2c19c4b1f3bcf81e84e99fdcb61ac327fa03a5feaa5",
-  "updated": "2026-12-03",
+  "sha256": "0669a9b608747e49cbe943439ddd474e821cf672d3b5ca52eb3414eb3678ec03",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3271113778078523,
-    "p95": 3.080976820429566,
-    "maximum": 9.4766859173444,
+    "mean": 1.0937478102540332,
+    "p95": 2.643645020061114,
+    "maximum": 8.689941332832676,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "a80b98713fdad1f6ca47f6372ba791428b5be731a4beff373377bdc9f8d45b7a"
+  "source_bin_sha256": "d0b3b6054242a3620c3633cda4422f3077ea2ce7729cf08e1100832f8960ec76"
 }

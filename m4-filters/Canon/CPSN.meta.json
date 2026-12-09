@@ -4,16 +4,16 @@
   "short_name": "CPSN",
   "name": "Canon Portrait Snapshot",
   "format": "camera-look v2",
-  "sha256": "37f0db1e88c6a0478ce479301e5240385b32f8ec88d62f67537bfa2916d0b39b",
-  "updated": "2026-12-08",
+  "sha256": "95ff87acd059f293f062ed37221fb32bd285ad1a64b44a357c35bbd483ba4e7d",
+  "updated": "2026-12-09",
   "order": 23,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9849614593000543,
-    "p95": 2.3752982230758746,
-    "maximum": 8.346755199664502,
+    "mean": 1.0597141187476251,
+    "p95": 2.557396257316862,
+    "maximum": 9.42763785242632,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "3daffbc92e1b9d3476295c2b32455ec618e16b15b7d01a37d23dc06bd7c17a02"
+  "source_bin_sha256": "276bf2489a5dc2d5b48231388648c00aacf64890b1f75d8ae1eb0aec66dc5d52"
 }

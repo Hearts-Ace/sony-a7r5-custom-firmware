@@ -4,16 +4,16 @@
   "short_name": "SUP400-NB",
   "name": "Elite Fuji Superia400 NB",
   "format": "A7Look /2",
-  "sha256": "02eb6b3112ebf35a51373568d3abbfdc1f283539359fe62d8c29e9aa80ecc240",
-  "updated": "2026-12-08",
+  "sha256": "c3b681f84635bbfc445780f83b757e6d186cb90ab335cea6f47b331ef31c2ef8",
+  "updated": "2026-12-09",
   "order": 53,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0758449606073244,
-    "p95": 2.564758560908604,
-    "maximum": 6.782773370487928,
+    "mean": 1.0679819550542804,
+    "p95": 2.5643329876707703,
+    "maximum": 6.0904974380487005,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "e36397f9bb2a02e7d10b24cfb3a0951f0589a0bfe72fa69bb72d2335d6e24784"
+  "source_bin_sha256": "905a812a4de39e872b8668ad750ca379f60b5e0a7ccdd682c95e4a34e6e33415"
 }

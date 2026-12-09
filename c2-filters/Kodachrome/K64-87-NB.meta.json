@@ -4,16 +4,16 @@
   "short_name": "K64-87-NB",
   "name": "Kodachrome 64 1987 NB",
   "format": "A7Look /2",
-  "sha256": "e91ad9291e10fbbde2ad0f11b1c68b56cb6cafc5af4d034aa1584d702a06d5c9",
-  "updated": "2026-12-08",
+  "sha256": "91c201f041c9a221940097156cb9b22dca7c70b2a055a75c271ab6934007618a",
+  "updated": "2026-12-09",
   "order": 75,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.166248470992441,
-    "p95": 2.568733754335581,
-    "maximum": 7.052434213654205,
+    "mean": 1.2171626328441203,
+    "p95": 2.9059123328917473,
+    "maximum": 7.043654690237243,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "6a9b5919875dc9054f530b194fba88357c9b9cb0006644bfdf1831f96389affd"
+  "source_bin_sha256": "a9dde4ef81a6bdcb8568a79351eda75dba95110c09f0954597061c28d09ebf9a"
 }

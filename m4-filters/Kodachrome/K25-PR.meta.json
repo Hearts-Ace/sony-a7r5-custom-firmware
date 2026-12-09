@@ -4,16 +4,16 @@
   "short_name": "K25-PR",
   "name": "Kodachrome 25 PR",
   "format": "camera-look v2",
-  "sha256": "a2bf4c7f41f5c324807a944687d438eae6815b9bac84be626fbf022d08ea672e",
-  "updated": "2026-12-08",
+  "sha256": "aeeedc1e2f622aef4c4740d3669e682f115b04c0ab2bdecf5108f44e4aa98f65",
+  "updated": "2026-12-09",
   "order": 73,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.7369828148161754,
-    "p95": 4.185151465858563,
-    "maximum": 9.336964704379872,
+    "mean": 1.7329214078968271,
+    "p95": 4.001187032648141,
+    "maximum": 11.836998351718885,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "b409f475d7d07adee194a17656731c5bbff09057db3175563ce5a69f06ac3bc4"
+  "source_bin_sha256": "7de453577af5c680dd9ed239a4bd5e315b33aa5fdaa00c55df4b453fc14655f9"
 }

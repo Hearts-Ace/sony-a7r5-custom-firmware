@@ -4,24 +4,24 @@
   "short_name": "LLBR",
   "name": "LL Brass",
   "format": "camera-look v2",
-  "sha256": "34e74824916c9b07bd07e035fc6ac830a791f3cc6a2ae28a3f8a9c97c74899e1",
-  "updated": "2026-12-03",
+  "sha256": "cd11f8ecb7939b90e18bab844cb0d2b352160d637ad68c7b696059853277fbb7",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3082726100612083,
-    "p95": 2.9948947412649867,
-    "maximum": 6.911381730481777,
+    "mean": 1.3829235929145214,
+    "p95": 3.197834287934503,
+    "maximum": 7.280003407849337,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "0a5109e4da94c9265c5a5ec56030da55c9f24871f4f9d3f0112ad8e2dfa85616"
+  "source_bin_sha256": "fe9c9a44133932f6fe6c790f1486b37a7fd18281db35dbed2b4b4b7b8e43c174"
 }

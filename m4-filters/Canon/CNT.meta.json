@@ -4,16 +4,16 @@
   "short_name": "CNT",
   "name": "Canon Neutral",
   "format": "camera-look v2",
-  "sha256": "76985fbfb584cf203c6971e9746e47928800dcc46d3328b6b71bb9cd55af158f",
-  "updated": "2026-12-08",
+  "sha256": "ed364868037f52ac1f3e4bfed88833cfc4cc68811a5887569eb0234067123446",
+  "updated": "2026-12-09",
   "order": 21,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2760386939431052,
-    "p95": 2.952419467435357,
-    "maximum": 7.573177119105021,
+    "mean": 1.215490326162371,
+    "p95": 2.7883004458417253,
+    "maximum": 7.368666229644919,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "393d61c728827774789c06cbeaa9fa2792263951252b9f3f504cacea66c942d5"
+  "source_bin_sha256": "36d582e185ca924187d332951a530a906712a0119237453ba4f36612cddf7814"
 }

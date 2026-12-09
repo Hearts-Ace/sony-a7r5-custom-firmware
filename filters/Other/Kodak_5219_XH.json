@@ -5,22 +5,22 @@
  "short_name": "Kodak_5219_XH",
  "series": "Other",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "9f6f3112f906f4bd84f10607a6b80d1aaa9bd0eae910ce85c11e60e6c63208b0",
+ "updated": "2026-12-09",
+ "sha256": "bf7438d0cb2a254b53fc4363db11851e4a53a3e485147b45ac09a892a78f8631",
  "camera_tested": false,
  "order": 6,
  "type": "film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 2.8783217394047025,
-  "p95": 5.9153335682079655,
-  "maximum": 15.440305165146993,
+  "mean": 3.236844948355506,
+  "p95": 7.040589162824682,
+  "maximum": 14.51663999828093,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }

@@ -4,24 +4,24 @@
   "short_name": "LLET",
   "name": "LL Eternal",
   "format": "A7Look /2",
-  "sha256": "257252200733cc1973b719ebf80539611bfbdc3c4d55bc75b32e674d06ebd264",
-  "updated": "2026-12-04",
+  "sha256": "e6bf1ba3deb94a10588fcb9b6448d14b2b784d068b182ef1f5455ef68fed1538",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3159559565526227,
-    "p95": 3.275611802859764,
-    "maximum": 8.138947196386756,
+    "mean": 1.4573141342565616,
+    "p95": 3.699571037103059,
+    "maximum": 9.107460010097734,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "39a04f2380df6415f8c0cf168461f1d6fab69503c5cbad72cf6bbfead93a12b9"
+  "source_bin_sha256": "d4fc5e1147a3d35b00aa35e26c88d6bbb1f2b325add740c2f180d29eabdacdbf"
 }

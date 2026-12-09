@@ -4,24 +4,24 @@
   "short_name": "NDEN",
   "name": "Nikon Denim",
   "format": "camera-look v2",
-  "sha256": "d166568ae2fe95acc549e3a9bc9aa5b2eca44c36e7e16fe5575d9c81d4c8b96b",
-  "updated": "2026-12-03",
+  "sha256": "ef0d88364016c728812c2079de34480cd87bcd2e7ada146cdf9e374aa95a5e03",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2841387424611024,
-    "p95": 3.0041790299982325,
-    "maximum": 6.1107957445055865,
+    "mean": 1.0903587076196424,
+    "p95": 2.594120956099524,
+    "maximum": 6.16143987118332,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "ab7de075804fa938d63e37f90c7b6ee66601c0df98c6c4a21184fd0dd58c4117"
+  "source_bin_sha256": "197e0fa044487d0361c9e7ecfed9ac91a2f49a5f22390c49b21ec89ae3250018"
 }

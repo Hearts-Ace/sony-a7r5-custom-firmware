@@ -4,16 +4,16 @@
   "short_name": "CPST",
   "name": "Canon Portrait Studio",
   "format": "A7Look /2",
-  "sha256": "9807c8d2cd9369d75ca17b5cf24e28a58e12f67b81ac6dbf873772511246b548",
-  "updated": "2026-12-08",
+  "sha256": "f20892b12b9cf1af76198a9ec456eb26ee9e83c141d5dc24b01b33312d1f0f5f",
+  "updated": "2026-12-09",
   "order": 24,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.951913554501796,
-    "p95": 2.2182410224968563,
-    "maximum": 6.420122209577567,
+    "mean": 0.943167201263666,
+    "p95": 2.191223414663829,
+    "maximum": 5.456236879876252,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "86074c6d72cc1f8ee46b62deb2c19c12917f5ba56099a21ecd6685e70f44c5d9"
+  "source_bin_sha256": "bd8cc0cfb0eed47246fb4a6c5e832615e355a8d6ee2948550afe5ea20cce12cd"
 }

@@ -4,16 +4,16 @@
   "short_name": "160NS-NB-L",
   "name": "Elite Fuji Pro160NS NB (linear)",
   "format": "camera-look v2",
-  "sha256": "74cbda78971b833a5ccbe9603f8d65b7cf7ff264bafa271126aa5d2403c084f4",
-  "updated": "2026-12-08",
+  "sha256": "b5b65488cfe5b4deb79c8f413122a30f61ec8a8470bc48f7ff6cd2bbfa52ea68",
+  "updated": "2026-12-09",
   "order": 46,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.490243515431009,
-    "p95": 3.4416755277350704,
-    "maximum": 7.211595213416182,
+    "mean": 1.427977574355178,
+    "p95": 3.1448850185097883,
+    "maximum": 8.24814918669547,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "66d1848082eeaf0bcf18e810511fca25907168af2bd946ba9d2c7760ab61e1cb"
+  "source_bin_sha256": "7834403948c3241b943b080d32c35f042a260eec865cc0cba8349961a1a392e4"
 }

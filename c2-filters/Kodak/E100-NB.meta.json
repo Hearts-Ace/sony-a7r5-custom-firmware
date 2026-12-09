@@ -4,16 +4,16 @@
   "short_name": "E100-NB",
   "name": "Elite Kodak EktachromeE100 NB",
   "format": "A7Look /2",
-  "sha256": "db8d3557bcef2f746098652d351767cc4d9f77bfaf431edf39e5616ae7bd4416",
-  "updated": "2026-12-08",
+  "sha256": "aceb818596b3dc46188e52055f9c1e3ceafdf9ec4d6bffc5c37fc9d657486cfe",
+  "updated": "2026-12-09",
   "order": 82,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2253943649099455,
-    "p95": 2.8131807974719365,
-    "maximum": 8.057463428944112,
+    "mean": 1.2581946742531678,
+    "p95": 3.0222917298911725,
+    "maximum": 9.240470167735726,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "2342c884af7b96ecd6b1794d76b188d6bfef9f9646726e59eb3ca4122d45f0d6"
+  "source_bin_sha256": "686258e0b21f03feb52d3e77620f4dd8442c75f75e665d7da53e83929dea43a6"
 }

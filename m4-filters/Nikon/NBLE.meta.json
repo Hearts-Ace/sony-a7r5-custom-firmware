@@ -4,24 +4,24 @@
   "short_name": "NBLE",
   "name": "Nikon Bleached",
   "format": "camera-look v2",
-  "sha256": "b45ccf42a9322bd68bb5b2e78f16e8a84fdbdce26638ee6cde261b2e0891a643",
-  "updated": "2026-12-03",
+  "sha256": "fe5930f4d4a62bdba3d2c7b8b6b673d29a0ebae9cd0488c08a26b93f8f00cfda",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0950456942407005,
-    "p95": 2.5266865406245596,
-    "maximum": 5.543203132320903,
+    "mean": 1.12085225323629,
+    "p95": 2.4619368976774143,
+    "maximum": 5.991685765023971,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "c566fd63a927d9f2a0fca536110627ce65a5e60c41b742d1f6d4a33076b65982"
+  "source_bin_sha256": "a42f9062f2390305ee4b358e862604e81e3f3c5773a907b8d85f57879dfcddd3"
 }

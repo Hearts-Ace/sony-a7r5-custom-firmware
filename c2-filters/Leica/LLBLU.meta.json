@@ -4,24 +4,24 @@
   "short_name": "LLBLU",
   "name": "LL Blue",
   "format": "A7Look /2",
-  "sha256": "8d9ca22ba6d9715fe67133b879f439c3baee5786fd08b9b25886a34a89b2df4b",
-  "updated": "2026-12-04",
+  "sha256": "11f55fed6365911063efc8a003d9d702b19537c1be4fb67200b7c6877764a088",
+  "updated": "2026-12-09",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.4937761067431807,
-    "p95": 4.025423124179232,
-    "maximum": 7.688688841009137,
+    "mean": 1.4937678126002307,
+    "p95": 4.03078746477668,
+    "maximum": 9.380721938281253,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
     "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "39cbee31be719b2643d83d282dad37c348cf02ab5c40e571a99439c338793601"
+  "source_bin_sha256": "b705cc48d5381ef383250658b76af4b771999d2500bd21e05d55e913c662a82f"
 }

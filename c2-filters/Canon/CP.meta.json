@@ -4,16 +4,16 @@
   "short_name": "CP",
   "name": "Canon Portrait",
   "format": "A7Look /2",
-  "sha256": "20f8c8e5a9e3550a868e69e9fc7b3a4f07741f7e84caebc2d5f7381b049078bd",
-  "updated": "2026-12-08",
+  "sha256": "2ed7cbec7184891d668a53933df75efc4429c1a8234d1d8341881a1a997c1adb",
+  "updated": "2026-12-09",
   "order": 25,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.3450341979193656,
-    "p95": 3.1357547671404253,
-    "maximum": 8.560739774366551,
+    "mean": 1.3090202963903539,
+    "p95": 3.1046783828101576,
+    "maximum": 9.192256018745322,
     "samples": 17343,
     "split": "test",
     "protocol": "v45-workbench-test-17343",
@@ -23,5 +23,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "d7fa64050b7ff4b2bf666896ffa9e5058dda79542f8baf058c9cc1d917145fa9"
+  "source_bin_sha256": "b0ece18068ea197f9b176ca2a5693de717eff545332b84cfeb20cdcd4a240285"
 }

@@ -5,22 +5,22 @@
  "short_name": "NSUN",
  "series": "Nikon",
  "description": "",
- "updated": "2026-12-03",
- "sha256": "f976fbd346cdbbfe1404854f6b0e2bb731da3045dad521c444306652c4281b65",
+ "updated": "2026-12-09",
+ "sha256": "598cc25e3f45caf58f161b525f3484140da388e1a4bec260abc4d28169ab0802",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.1773789328695632,
-  "p95": 2.949154324190655,
-  "maximum": 6.959638239523214,
+  "mean": 1.2623669157088413,
+  "p95": 3.226739724621452,
+  "maximum": 12.774607301644556,
   "samples": 17343,
   "split": "test",
   "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (N1 v3.2.1)",
+  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
   "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "16f6b129fa53e99b7e7a94be777f55a2b76b2ad1722e065c9a5df8e0fc8824c4"
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
  }
 }
