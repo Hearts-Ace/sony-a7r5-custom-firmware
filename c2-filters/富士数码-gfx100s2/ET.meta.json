@@ -4,16 +4,16 @@
   "short_name": "ET",
   "name": "ETERNA",
   "format": "A7Look /2",
-  "sha256": "f92bf7f514db7095ba7b478d919a719daefc4004ad9508fe36262fe81e3bc629",
-  "updated": "2026-12-09",
+  "sha256": "52f1514c25ae3d06a05a8105012d8322c760fec8e2161cf70faabf56248ba2bd",
+  "updated": "2026-12-10",
   "order": 3,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9839001013075009,
-    "p95": 2.1967058675914912,
-    "maximum": 5.7554128198352705,
+    "mean": 1.0400051832465476,
+    "p95": 2.2823825037450463,
+    "maximum": 5.506372732696545,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "2ba978474d013f9f163bc1c135ef40736c930dc37427bb52dc1463614a8d380d"
+  "source_bin_sha256": "2fb2cea2e264a268f8acd144b9e915ae874bb54746c8bae3f04e4f77dea7e915"
 }

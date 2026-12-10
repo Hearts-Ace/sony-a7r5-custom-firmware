@@ -4,16 +4,16 @@
   "short_name": "NN",
   "name": "NOSTALGIC Neg.",
   "format": "A7Look /2",
-  "sha256": "1df17f063bee3da0ed6d9fcf89ed7b04d0c25867f13a3b59cf90ca7685bdc48e",
-  "updated": "2026-12-09",
+  "sha256": "5a91bacff84d138c8bf04d04f1fb78ac2eaf26e8a8f6af9dd8cfabb184c79d54",
+  "updated": "2026-12-10",
   "order": 10,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2234357919025884,
-    "p95": 2.975037210618374,
-    "maximum": 6.061494814181089,
+    "mean": 1.1941031360362933,
+    "p95": 2.771055573990756,
+    "maximum": 5.7455088890516945,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "e02c395de91002531dc7682d4f388676a8299ee44df8e14cc75a061fc557d20c"
+  "source_bin_sha256": "e77c79e6ae9f967c22d5501f9da836dd253b36c8478a7f5b2a9f04797191cde1"
 }

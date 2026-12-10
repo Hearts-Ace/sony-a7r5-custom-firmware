@@ -4,16 +4,16 @@
   "short_name": "PV-XE5",
   "name": "PROVIA (X-E5)",
   "format": "camera-look v2",
-  "sha256": "e4089e562112fbfe079aa492129fe77554afc64778f7f001534e574f17082691",
-  "updated": "2026-12-09",
+  "sha256": "23d849c08e67953ce5a97531e06404446659fd23debe55e8cbc709fd746435d1",
+  "updated": "2026-12-10",
   "order": 6,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.1750683311731918,
-    "p95": 2.5218088325861676,
-    "maximum": 6.605674804158697,
+    "mean": 1.127491921197525,
+    "p95": 2.3951386089038658,
+    "maximum": 5.526085625694474,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "7541542efa582a123bb85a6874ccc7186f61bf57c790c49edc34a896c5b38f2a"
+  "source_bin_sha256": "c71a00128090f7358eb8d21c77aafec00ee924ef56fcd2dedd28a2482400f991"
 }

@@ -4,16 +4,16 @@
   "short_name": "NC-XE5",
   "name": "CLASSIC Neg. (X-E5)",
   "format": "A7Look /2",
-  "sha256": "2a3dda7d3ab36382ca6872c6d4e80a6726a19fc4c1496433df5d477ae3351d99",
-  "updated": "2026-12-09",
+  "sha256": "36f66551a07dfd3b4aa115b357b8367c631b613e01c4aafb7016dcd01ea666d6",
+  "updated": "2026-12-10",
   "order": 4,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.2345768229661447,
-    "p95": 2.6586888325565794,
-    "maximum": 6.388863705798526,
+    "mean": 1.249712319446287,
+    "p95": 2.6815242010010554,
+    "maximum": 6.271437301744614,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "9c3d2f90cb6fd2f5d38af105bc3f1b6a9e23ac8e79273c82718066cbaa08c8eb"
+  "source_bin_sha256": "799bb75a1cca298ca3b419ed61f0b10ea37a046015c7535b48b6d480ac020bd6"
 }

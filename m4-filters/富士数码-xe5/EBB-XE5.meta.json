@@ -4,16 +4,16 @@
   "short_name": "EBB-XE5",
   "name": "ETERNA BLEACH BYPASS (X-E5)",
   "format": "camera-look v2",
-  "sha256": "3da43f2fecc369c8fc32cddb9ef6f4bb55a2315aef2de4427e6d0bd0f28cea3c",
-  "updated": "2026-12-09",
+  "sha256": "8f7cadabb7b4d8a08da9b66651d1a1b248568458956b98d62571eb31210666bf",
+  "updated": "2026-12-10",
   "order": 2,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9561828799616617,
-    "p95": 2.1031470801209906,
-    "maximum": 6.2458485804877695,
+    "mean": 0.950124963159513,
+    "p95": 2.0510249634753484,
+    "maximum": 5.7697643745911815,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "1cb6966e4bab6c0751f6c9fdfb6731ff572faccaad9de2ac99b6d6adc277f087"
+  "source_bin_sha256": "dde10f4a5901eb473857db6ed473d3d168588ad0bc1f268e859c8bdebdbab440"
 }

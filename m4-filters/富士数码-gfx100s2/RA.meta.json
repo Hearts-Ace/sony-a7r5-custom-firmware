@@ -4,16 +4,16 @@
   "short_name": "RA",
   "name": "REALA ACE",
   "format": "camera-look v2",
-  "sha256": "747263da427fb09233ca8f59bda44041f29294910d8ea539f94259d0e4b43c2e",
-  "updated": "2026-12-09",
+  "sha256": "7afe1437d5f3281963a1913efcd4e4fb510dcc41b6ca717bd8f56d398c9dcf59",
+  "updated": "2026-12-10",
   "order": 7,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0178606736515077,
-    "p95": 2.099959381935802,
-    "maximum": 6.334133807225793,
+    "mean": 1.0350344216508984,
+    "p95": 2.144078295414205,
+    "maximum": 5.852874468886828,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "14987bd90e84e7d90ba42d55ea6fa3e541baf2a3f42bb73db2bef0eb56f629ca"
+  "source_bin_sha256": "c05d8fbf521c788b541f6f7247546e73688f19a55861579d4106caa7193c6c8a"
 }

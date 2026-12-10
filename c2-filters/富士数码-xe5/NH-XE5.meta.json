@@ -4,16 +4,16 @@
   "short_name": "NH-XE5",
   "name": "PRO Neg. Hi (X-E5)",
   "format": "A7Look /2",
-  "sha256": "5d4e47a983b097c29b6ae6964dd5802f7bb5b741c43a522afa215a7ea9dd8de7",
-  "updated": "2026-12-09",
+  "sha256": "db7648285da7f81c44be9c066c51ddbf51746b66306cddcb26166738616ea334",
+  "updated": "2026-12-10",
   "order": 5,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0951786028383252,
-    "p95": 2.3103620363942485,
-    "maximum": 5.1116308959117855,
+    "mean": 1.0758072829287821,
+    "p95": 2.292856261941708,
+    "maximum": 5.231080889893895,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "d070e70bc33d7376883f37bd8d0b3446d6f04547748b41c74f0c6b82da8c12e7"
+  "source_bin_sha256": "379a3dc68256b1f8e3eb5c2a4caacc8c36fc90633e67ad2cd5bc93a4d4a231c3"
 }

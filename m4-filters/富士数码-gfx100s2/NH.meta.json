@@ -4,16 +4,16 @@
   "short_name": "NH",
   "name": "PRO Neg. Hi",
   "format": "camera-look v2",
-  "sha256": "10f24224bef118a20b104e728c47af436098baab2f6f119710b49056358b9681",
-  "updated": "2026-12-09",
+  "sha256": "8278be47ab01b847020b2df3c2200037cf98352559c76d37f4d4fdc156e3a857",
+  "updated": "2026-12-10",
   "order": 5,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9905412974034614,
-    "p95": 2.2617293415444686,
-    "maximum": 5.769492328130652,
+    "mean": 1.026656093142713,
+    "p95": 2.3530475463124016,
+    "maximum": 6.413304765564188,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "931fb92fac79b9ee6a239fbbfbd31e63113bf4aaf0a6980105be7e6abd7972a0"
+  "source_bin_sha256": "1c38d828c395c145a62d6c32a7fc5a6757ba237f81d4a74e49c23597c3bd9c61"
 }

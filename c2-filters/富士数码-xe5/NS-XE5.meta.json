@@ -4,16 +4,16 @@
   "short_name": "NS-XE5",
   "name": "PRO Neg. Std (X-E5)",
   "format": "A7Look /2",
-  "sha256": "0975a830ab5c50e5e542c60776535e3c7d1648aca4b73944e680ffd8877cd1cd",
-  "updated": "2026-12-09",
+  "sha256": "436c95336a5a8f77e520f6b0b8945098ca13c4b3fe1ee6ef40aa800ea2356f00",
+  "updated": "2026-12-10",
   "order": 9,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.0217376684810566,
-    "p95": 2.118202476666097,
-    "maximum": 6.42978353428777,
+    "mean": 0.972467800471707,
+    "p95": 2.0902082486609026,
+    "maximum": 5.307230395223766,
     "samples": 63453,
     "split": "test",
     "protocol": "pure-algorithm-63453",
@@ -22,5 +22,5 @@
   },
   "metric_source_model": "r5",
   "description": "",
-  "source_bin_sha256": "4e7b22e9a0149503790f95b38d6c1f8c0e631f15a9ce2b8e792e013c374ef05c"
+  "source_bin_sha256": "6c97409745cae53be06c2d3305c4b9fb8af67eda8cd2454e23bd5a0e460e674d"
 }
