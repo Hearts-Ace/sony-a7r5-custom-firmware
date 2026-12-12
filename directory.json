@@ -1,7 +1,7 @@
 {
   "schema": "r5-resource-directory/1",
-  "revision": "315b0a8a7117703cb0664b3b4f3ec8f3464f342c",
-  "revision_time": 1796902891,
+  "revision": "84a5424f72b58ad1b4a0c71a30902e98b217b8b4",
+  "revision_time": 1797056300,
   "paths": [
     "c2-filters/Canon/CAH.a7look",
     "c2-filters/Canon/CAH.meta.json",
