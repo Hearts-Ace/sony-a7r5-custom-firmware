@@ -1,26 +1,52 @@
 {
  "schema": "r5-filter-description/1",
  "id": "FC",
- "name": "FORTE_CHROME",
+ "name": "FORTE CHROME",
  "short_name": "FC",
  "series": "Other",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "8f53de5765ed5a1324f08aa1169539922637461bb4853d236052ae6c230861d3",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-11",
+ "sha256": "ca76c5681c2682bdf4655eaef0a33233fd7911deb9715ef43824c4db1feee923",
  "camera_tested": false,
  "order": 13,
  "type": "film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.0479113121538521,
-  "p95": 2.6983618111089642,
-  "maximum": 7.348175697463585,
-  "samples": 17343,
+  "mean": 0.9857602986520854,
+  "p95": 2.2388113839249555,
+  "maximum": 9.476937133475467,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261211",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.0182492606870512,
+    "p95": 2.3551214120240163,
+    "p99": 3.93733245068742,
+    "maximum": 10.076896674781926
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.9857602986520854,
+    "p95": 2.2388113839249555,
+    "p99": 3.703889720014867,
+    "maximum": 9.476937133475467
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.9915820043403161,
+    "p95": 2.21569352392564,
+    "p99": 3.5500005298917086,
+    "maximum": 9.019949521224508
+   }
+  }
  }
 }
