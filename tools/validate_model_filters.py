@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,6 +16,23 @@ def load(path):
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def source_version(path, meta):
+    """An unchanged model download may intentionally retain an older R5 version."""
+    revision = meta.get('source_revision')
+    if revision is None:
+        return load(path), path.with_suffix('.bin').read_bytes()
+    assert isinstance(revision, str) and len(revision) == 40
+    assert all(c in '0123456789abcdef' for c in revision)
+    exists = subprocess.run(['git', '-C', str(ROOT), 'cat-file', '-e', revision+'^{commit}'],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if exists.returncode:
+        subprocess.run(['git', '-C', str(ROOT), 'fetch', '--quiet', '--depth=1', 'origin', revision], check=True)
+    relative = path.relative_to(ROOT).as_posix()
+    def read(name):
+        return subprocess.check_output(['git', '-C', str(ROOT), 'show', revision+':'+name])
+    return json.loads(read(relative)), read(path.with_suffix('.bin').relative_to(ROOT).as_posix())
 
 def validate_library(model, extension, fmt, template):
     directory = ROOT/f'{model}-filters'
@@ -39,8 +57,8 @@ def validate_library(model, extension, fmt, template):
             assert sha(blob) == meta['sha256'] and not meta['camera_tested']
             source_less.append(path.stem)
             continue
-        source = load(path)
-        r5_bin = path.with_suffix('.bin').read_bytes()
+        meta = load(meta_path)
+        source, r5_bin = source_version(path, meta)
         assert sha(r5_bin) == source['sha256']
         config = codec.unpack(r5_bin)
         assert len(config['entries']) == 1
