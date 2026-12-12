@@ -4,22 +4,56 @@
  "name": "Velvia (X-E5)",
  "short_name": "VN-XE5",
  "series": "Fujifilm X-E5 Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "8488513ef2d8d6ed772f9da5ed8c68aa458d1237f981497b6f14f228ef529eb1",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "43972a1f472b4649318ba8ab0700404d67d1812442fb431e43a4363b45018148",
  "camera_tested": false,
  "order": 8,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.1393094094135265,
-  "p95": 2.593104036130745,
-  "maximum": 6.219169804473876,
-  "samples": 63453,
+  "mean": 1.0299894043026019,
+  "p95": 2.677114303064581,
+  "maximum": 10.16484402292004,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.033357001826599,
+    "p95": 2.657381912652269,
+    "p99": 4.210370722681909,
+    "maximum": 8.67628709056484
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.0299894043026019,
+    "p95": 2.677114303064581,
+    "p99": 4.1102364649790095,
+    "maximum": 10.16484402292004
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.0288174540957877,
+    "p95": 2.6691778085226385,
+    "p99": 4.032469920517889,
+    "maximum": 8.781255372821622
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 1.0534749622327306,
+    "p95": 2.65533116594501,
+    "p99": 4.065862163386157,
+    "maximum": 11.292371168289527
+   }
+  }
  }
 }

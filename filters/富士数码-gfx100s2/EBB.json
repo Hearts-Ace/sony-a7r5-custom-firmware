@@ -4,22 +4,56 @@
  "name": "ETERNA BLEACH BYPASS",
  "short_name": "EBB",
  "series": "Fujifilm GFX100S II Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "cb4324e26ed3ddf0dd22a1cf852da51277443d6ed5b21082aadb2565ad8381a4",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "0ec954bd482c69c7fa51008f1de6e4e154008bd778194d4bb900b353c3f3d6d8",
  "camera_tested": false,
  "order": 2,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.8710998326039373,
-  "p95": 1.9201864124707642,
-  "maximum": 4.995557852736009,
-  "samples": 63453,
+  "mean": 0.8150770530660049,
+  "p95": 2.043680322674847,
+  "maximum": 5.576910571774342,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm GFX100S II Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.8230048497381697,
+    "p95": 2.0240012864916297,
+    "p99": 3.282282276364247,
+    "maximum": 5.779409458520891
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.8150770530660049,
+    "p95": 2.043680322674847,
+    "p99": 3.194875957623926,
+    "maximum": 5.576910571774342
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.8081331240424187,
+    "p95": 2.016492630678665,
+    "p99": 3.0540171160862792,
+    "maximum": 5.270291126606988
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 0.8234898185611889,
+    "p95": 2.0174718302585006,
+    "p99": 3.196988549092301,
+    "maximum": 6.3913976347632575
+   }
+  }
  }
 }

@@ -4,22 +4,56 @@
  "name": "ASTIA",
  "short_name": "AS",
  "series": "Fujifilm GFX100S II Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "f232cddf9cbcebbb35a2574d141d3e4c8ca0bb86c86a55049884f23d165e268a",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "5ec7fa43a24cc42308b78c0c9e652b18cd8105d56a8c1052d46f38aecf870316",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.057040670317398,
-  "p95": 2.4420217761741925,
-  "maximum": 5.531394971465398,
-  "samples": 63453,
+  "mean": 1.0586756782953408,
+  "p95": 2.71491203462425,
+  "maximum": 8.388517166186906,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm GFX100S II Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.06167763471557,
+    "p95": 2.7133600411180847,
+    "p99": 4.292720387631968,
+    "maximum": 10.637471214342135
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.0586756782953408,
+    "p95": 2.71491203462425,
+    "p99": 4.19453730992111,
+    "maximum": 8.388517166186906
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.045593438823406,
+    "p95": 2.6234903869553414,
+    "p99": 4.109502942377533,
+    "maximum": 7.059654296621807
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 1.061977200893686,
+    "p95": 2.6747043958540404,
+    "p99": 4.306675460672094,
+    "maximum": 12.34147221525074
+   }
+  }
  }
 }

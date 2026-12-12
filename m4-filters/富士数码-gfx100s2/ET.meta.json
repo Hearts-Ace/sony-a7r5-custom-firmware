@@ -21,6 +21,7 @@
     "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
   },
   "metric_source_model": "r5",
-  "description": "",
-  "source_bin_sha256": "2fb2cea2e264a268f8acd144b9e915ae874bb54746c8bae3f04e4f77dea7e915"
+  "description": "保留 2026-12-10 单光源版本；未同步 R5 的 v5 双色温参数。",
+  "source_bin_sha256": "2fb2cea2e264a268f8acd144b9e915ae874bb54746c8bae3f04e4f77dea7e915",
+  "source_revision": "84a5424f72b58ad1b4a0c71a30902e98b217b8b4"
 }

@@ -4,22 +4,56 @@
  "name": "REALA ACE (X-E5)",
  "short_name": "RA-XE5",
  "series": "Fujifilm X-E5 Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "4264489965ba0cd175604f65bb7b5ebb6871f2cd51a63d4825a1a0bee5ac1ef2",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "2af9e091785cd46f0381cb9b58fc4e61133576c4c9e79b4a93657692aa6db622",
  "camera_tested": false,
  "order": 7,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.0350344216508984,
-  "p95": 2.144078295414205,
-  "maximum": 5.852874468886828,
-  "samples": 63453,
+  "mean": 0.9904432216152339,
+  "p95": 2.429773128373418,
+  "maximum": 6.418221378765789,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.002498820536024,
+    "p95": 2.4233386865108884,
+    "p99": 3.6103668243425275,
+    "maximum": 7.161759199748429
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.9904432216152339,
+    "p95": 2.429773128373418,
+    "p99": 3.5508598402749727,
+    "maximum": 6.418221378765789
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.9976312997091982,
+    "p95": 2.405077857580672,
+    "p99": 3.493908209275395,
+    "maximum": 6.790248896968781
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 1.0289449510984237,
+    "p95": 2.3668912182757773,
+    "p99": 3.5599986436821394,
+    "maximum": 7.535286601408879
+   }
+  }
  }
 }

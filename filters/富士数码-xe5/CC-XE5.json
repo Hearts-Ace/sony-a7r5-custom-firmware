@@ -4,22 +4,56 @@
  "name": "CLASSIC CHROME (X-E5)",
  "short_name": "CC-XE5",
  "series": "Fujifilm X-E5 Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "083ad56b84a7ace4f78926ea58ae493ceaee53f7d0dec475e12f5a235206dfb1",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "e4b924d9cc5a62cf459a291931477da0ea030eb84ca599d176d35774177550b0",
  "camera_tested": false,
  "order": 1,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.9253081380618801,
-  "p95": 2.0377283948318925,
-  "maximum": 5.48832432301446,
-  "samples": 63453,
+  "mean": 0.8817088341530229,
+  "p95": 2.3775609579316006,
+  "maximum": 7.559003074437639,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.8972828197660169,
+    "p95": 2.342655748097585,
+    "p99": 3.8368040807530996,
+    "maximum": 7.45797865817733
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.8817088341530229,
+    "p95": 2.3775609579316006,
+    "p99": 3.878649417953003,
+    "maximum": 7.559003074437639
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.8879978444773815,
+    "p95": 2.3564169599356686,
+    "p99": 3.797860840087975,
+    "maximum": 5.918467014670988
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 0.9245086189939312,
+    "p95": 2.3138175981902105,
+    "p99": 3.779043296725686,
+    "maximum": 10.04988593746781
+   }
+  }
  }
 }

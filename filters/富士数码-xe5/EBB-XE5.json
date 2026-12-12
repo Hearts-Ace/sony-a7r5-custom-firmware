@@ -4,22 +4,56 @@
  "name": "ETERNA BLEACH BYPASS (X-E5)",
  "short_name": "EBB-XE5",
  "series": "Fujifilm X-E5 Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "dde10f4a5901eb473857db6ed473d3d168588ad0bc1f268e859c8bdebdbab440",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "a260689d45331e79450559e3202e5711a929e8bf17673b27a0fb18ec4bc69164",
  "camera_tested": false,
  "order": 2,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.950124963159513,
-  "p95": 2.0510249634753484,
-  "maximum": 5.7697643745911815,
-  "samples": 63453,
+  "mean": 0.893840838842637,
+  "p95": 2.1535508076709524,
+  "maximum": 5.516320341971131,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.898413747698412,
+    "p95": 2.1434793593137926,
+    "p99": 3.3914593091210783,
+    "maximum": 5.885576233031215
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.893840838842637,
+    "p95": 2.1535508076709524,
+    "p99": 3.3306003238901094,
+    "maximum": 5.516320341971131
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.8900132475008209,
+    "p95": 2.1186081565184653,
+    "p99": 3.212217579903276,
+    "maximum": 5.326458238847584
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 0.9214313697288359,
+    "p95": 2.172186389573539,
+    "p99": 3.315733838061754,
+    "maximum": 7.464081998880581
+   }
+  }
  }
 }

@@ -4,22 +4,56 @@
  "name": "ASTIA (X-E5)",
  "short_name": "AS-XE5",
  "series": "Fujifilm X-E5 Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "21d0f9be73aa6aaf7d11c8e1164af75dffe917b9ecfe1163cd14eb5731aed25b",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "162ddee1c245efc7355fd56f50bb5728dc076e4a11b9c9782df475f375791fb0",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.0902305611739043,
-  "p95": 2.3068840109068653,
-  "maximum": 5.766374906214521,
-  "samples": 63453,
+  "mean": 0.9932261884936158,
+  "p95": 2.57093315476705,
+  "maximum": 9.076084002706082,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm X-E5 Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.9967322061925104,
+    "p95": 2.4877212826218362,
+    "p99": 4.127621513707626,
+    "maximum": 8.594839994398244
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.9932261884936158,
+    "p95": 2.57093315476705,
+    "p99": 3.9420986138016794,
+    "maximum": 9.076084002706082
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.9886353334299949,
+    "p95": 2.5628824570643087,
+    "p99": 3.9537185296010717,
+    "maximum": 7.437440470365833
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 1.0217919102999908,
+    "p95": 2.520318938306411,
+    "p99": 4.078498730099714,
+    "maximum": 10.44080912149279
+   }
+  }
  }
 }

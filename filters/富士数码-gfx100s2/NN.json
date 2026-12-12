@@ -4,22 +4,56 @@
  "name": "NOSTALGIC Neg.",
  "short_name": "NN",
  "series": "Fujifilm GFX100S II Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "e77c79e6ae9f967c22d5501f9da836dd253b36c8478a7f5b2a9f04797191cde1",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "85eebf5d09e230b4b2391e6db45143c154921fbceb70e1734035f0f40c6b90e9",
  "camera_tested": false,
  "order": 10,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.1941031360362933,
-  "p95": 2.771055573990756,
-  "maximum": 5.7455088890516945,
-  "samples": 63453,
+  "mean": 1.2420778773245351,
+  "p95": 2.8192316194561613,
+  "maximum": 7.103899571999193,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm GFX100S II Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.2610772000125756,
+    "p95": 2.848519297682274,
+    "p99": 4.336819629508651,
+    "maximum": 7.705425211785456
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.2420778773245351,
+    "p95": 2.8192316194561613,
+    "p99": 4.151714045536402,
+    "maximum": 7.103899571999193
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.2337863879323647,
+    "p95": 2.763768136748704,
+    "p99": 4.0363000314073645,
+    "maximum": 6.91753883138956
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 1.2578603683488583,
+    "p95": 2.8191872762315335,
+    "p99": 4.224928361632955,
+    "maximum": 6.80231569099727
+   }
+  }
  }
 }

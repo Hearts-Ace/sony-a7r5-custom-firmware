@@ -4,22 +4,56 @@
  "name": "Velvia",
  "short_name": "VN",
  "series": "Fujifilm GFX100S II Film Simulation",
- "description": "",
- "updated": "2026-12-10",
- "sha256": "59cba29e0e24ac888f048dcb5a2d2b74b3a657200adbcd3f8c1832514f0650e3",
+ "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+ "updated": "2026-12-12",
+ "sha256": "42991e775eb1601dc6bc98f6cc02c7f1622b6f8e327afc498ab6baf726a4c8fd",
  "camera_tested": false,
  "order": 8,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.3152335353773221,
-  "p95": 2.9797710234048465,
-  "maximum": 7.027856050371774,
-  "samples": 63453,
+  "mean": 1.1245798234829514,
+  "p95": 2.874938152684094,
+  "maximum": 10.887927967470985,
+  "samples": 18006,
   "split": "test",
-  "protocol": "pure-algorithm-63453",
-  "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-fuji-dual-4cct-20261212",
+  "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm GFX100S II Film Simulation)",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.1319859985494556,
+    "p95": 2.87738807229318,
+    "p99": 4.375677487803433,
+    "maximum": 9.682214473744127
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.1245798234829514,
+    "p95": 2.874938152684094,
+    "p99": 4.1836623954611545,
+    "maximum": 10.887927967470985
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.1139231742351474,
+    "p95": 2.837883819850141,
+    "p99": 4.210027304646473,
+    "maximum": 9.881328540349145
+   },
+   "B_2856K": {
+    "kelvin": 2856,
+    "samples": 17938,
+    "mean": 1.1343594760874591,
+    "p95": 2.8838062038652956,
+    "p99": 4.371886722887182,
+    "maximum": 10.10692066272114
+   }
+  }
  }
 }
