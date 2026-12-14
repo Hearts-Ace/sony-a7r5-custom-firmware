@@ -4,23 +4,49 @@
  "name": "Canon Fine Detail",
  "short_name": "CFD",
  "series": "Canon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "fa90908f9a3c38ed022a4c9ca02c8d1ec506a85731e156430c17c403a978df64",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "0d2e32ff59372917b5b5de00ed786bbefb93ef5f2fff839954e3f5df2ffbb697",
  "camera_tested": false,
  "order": 18,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.121258167340808,
-  "p95": 2.7161054591234324,
-  "maximum": 7.135718400790025,
-  "samples": 17343,
+  "mean": 0.8463156141872963,
+  "p95": 2.0071266920622017,
+  "maximum": 7.74885612256403,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.941643973400751,
+    "p95": 2.2942256818109334,
+    "p99": 3.7731418671409176,
+    "maximum": 8.376421955086126
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.8463156141872963,
+    "p95": 2.0071266920622017,
+    "p99": 3.542476706759277,
+    "maximum": 7.74885612256403
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.8619624886609222,
+    "p95": 2.063979575428211,
+    "p99": 3.393452316342667,
+    "maximum": 7.314614212843043
+   }
+  }
  }
 }

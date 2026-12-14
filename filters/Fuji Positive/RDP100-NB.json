@@ -4,23 +4,49 @@
  "name": "Elite Fuji Provia100F NB",
  "short_name": "RDP100-NB",
  "series": "Fuji Positive",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "abfcbf90505b4b64141f415cb02f7a6055c96173a8616253b1a7e4da4f427ddf",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "57c000142f2f1b5ad1cf070fe0f61fe99f6895a3b114de201dd5fa81203fbe93",
  "camera_tested": false,
  "order": 57,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.439364199502541,
-  "p95": 3.467612733767207,
-  "maximum": 7.471904135827942,
-  "samples": 17343,
+  "mean": 1.2250704233826764,
+  "p95": 2.5672742974540164,
+  "maximum": 7.540155037582625,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.2754465855385115,
+    "p95": 2.6737194871774013,
+    "p99": 3.8410299204374314,
+    "maximum": 7.291420564566189
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.2250704233826764,
+    "p95": 2.5672742974540164,
+    "p99": 3.6911931607228072,
+    "maximum": 7.540155037582625
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.230824179940795,
+    "p95": 2.593948896416036,
+    "p99": 3.665562326821534,
+    "maximum": 7.993219054028626
+   }
+  }
  }
 }

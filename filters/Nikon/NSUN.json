@@ -4,23 +4,49 @@
  "name": "Nikon Sunday",
  "short_name": "NSUN",
  "series": "Nikon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "598cc25e3f45caf58f161b525f3484140da388e1a4bec260abc4d28169ab0802",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "5551880493fce7ffc05b8b32aaaa838a2ec262c8d7af78241f3db6b157ae7017",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.2623669157088413,
-  "p95": 3.226739724621452,
-  "maximum": 12.774607301644556,
-  "samples": 17343,
+  "mean": 0.8126676986856044,
+  "p95": 1.8402305618057773,
+  "maximum": 7.086544139123056,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.8495349330839504,
+    "p95": 1.9171622411863134,
+    "p99": 3.040737062432489,
+    "maximum": 10.311428160716552
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.8126676986856044,
+    "p95": 1.8402305618057773,
+    "p99": 2.8311288096561875,
+    "maximum": 7.086544139123056
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.816849364704244,
+    "p95": 1.8579373332717553,
+    "p99": 2.7576724524355622,
+    "maximum": 5.545895267810994
+   }
+  }
  }
 }

@@ -4,23 +4,49 @@
  "name": "Elite Fuji Velvia100 B (linear)",
  "short_name": "RVP100-B-L",
  "series": "Fuji Positive",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "428565c970e6f34501d184beb9c1b2b12acf8a59a4bb3e081900a313537384da",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "690392b9a8d68a5087f0255435209a528fd870a086ac7cbd1de78d5cfe130c73",
  "camera_tested": false,
  "order": 64,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.4704314724061671,
-  "p95": 3.4459370419666078,
-  "maximum": 7.674316136304001,
-  "samples": 17343,
+  "mean": 2.3305299391317384,
+  "p95": 5.06555512222597,
+  "maximum": 19.068145458424166,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 2.34390506223339,
+    "p95": 5.283588873654028,
+    "p99": 9.011485035709862,
+    "maximum": 17.710782953146502
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 2.3305299391317384,
+    "p95": 5.06555512222597,
+    "p99": 9.125454985084481,
+    "maximum": 19.068145458424166
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 2.347087775153177,
+    "p95": 5.128692585508347,
+    "p99": 8.817720415683784,
+    "maximum": 17.915030959083765
+   }
+  }
  }
 }

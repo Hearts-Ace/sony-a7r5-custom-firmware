@@ -4,23 +4,49 @@
  "name": "Ricoh Cinema Green",
  "short_name": "RCIN-G",
  "series": "理光",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "fbda485b11f4b30a1fbf4beaa5e6b0299be79745209ca78f71f39987b89225be",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "57c44f2010421dcb8f01a712137b6798577b196738aa42d2936602a0f30eb089",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.9605165632882167,
-  "p95": 2.1651264209020717,
-  "maximum": 6.176794802200099,
-  "samples": 17343,
+  "mean": 0.7757231256442862,
+  "p95": 1.6833025980072003,
+  "maximum": 5.755998609226251,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.8447062184516704,
+    "p95": 1.8508088486930365,
+    "p99": 2.852722694180808,
+    "maximum": 6.677413023218095
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.7757231256442862,
+    "p95": 1.6833025980072003,
+    "p99": 2.7614520118317545,
+    "maximum": 5.755998609226251
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.7858570895616288,
+    "p95": 1.7076092837684347,
+    "p99": 2.705482250034826,
+    "maximum": 5.442825823044405
+   }
+  }
  }
 }

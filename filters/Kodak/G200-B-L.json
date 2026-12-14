@@ -4,23 +4,49 @@
  "name": "Elite Kodak Gold200 B (linear)",
  "short_name": "G200-B-L",
  "series": "Kodak",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "b5b5bf0c4f08a3065308cbce326057c5e2b5cb16b261ac8e7089b4466d0f1a13",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "08b7e72c4485ad6889d2d363f9af47cb1ee3e13b431b2def4f25d6b5e2203e37",
  "camera_tested": false,
  "order": 89,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.8039242895439698,
-  "p95": 3.892193516432207,
-  "maximum": 12.012832892232202,
-  "samples": 17343,
+  "mean": 1.700544524491295,
+  "p95": 3.80202553793423,
+  "maximum": 10.871467341663557,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.8637058759122576,
+    "p95": 4.169724070479246,
+    "p99": 6.748543802076511,
+    "maximum": 19.919622453785255
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.700544524491295,
+    "p95": 3.80202553793423,
+    "p99": 5.427659421890076,
+    "maximum": 10.871467341663557
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.691871583263744,
+    "p95": 3.706197078145326,
+    "p99": 5.249271334684512,
+    "maximum": 9.062075706626283
+   }
+  }
  }
 }

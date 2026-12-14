@@ -4,23 +4,49 @@
  "name": "Elite Kodak EktachromeE100 B",
  "short_name": "E100-B",
  "series": "Kodak",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "d513944aaaa34383d567e6efa5ba5b8c27b8d0fdce9550cc143d681f7970cb8e",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "4311eaeb4b0ef6f189c66c183984894ee59939e92a56e4026df31ad096cfd3dc",
  "camera_tested": false,
  "order": 80,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.2784889387127187,
-  "p95": 3.064426747498908,
-  "maximum": 10.557968155350832,
-  "samples": 17343,
+  "mean": 1.211617096913394,
+  "p95": 2.692774562720051,
+  "maximum": 7.376306900694912,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.299133158429403,
+    "p95": 2.9362563015296828,
+    "p99": 4.263535542948574,
+    "maximum": 12.281076786403634
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.211617096913394,
+    "p95": 2.692774562720051,
+    "p99": 3.841435128875259,
+    "maximum": 7.376306900694912
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.2158327576350094,
+    "p95": 2.68109491703332,
+    "p99": 3.7171790852078552,
+    "maximum": 7.247745420624162
+   }
+  }
  }
 }

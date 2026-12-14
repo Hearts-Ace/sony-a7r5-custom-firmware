@@ -4,23 +4,49 @@
  "name": "Canon Neutral",
  "short_name": "CNT",
  "series": "Canon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "36d582e185ca924187d332951a530a906712a0119237453ba4f36612cddf7814",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "bfc5e93344395cd184c9e48a843e716148c0a02041a4c0dd7e88424423544c3a",
  "camera_tested": false,
  "order": 21,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.215490326162371,
-  "p95": 2.7883004458417253,
-  "maximum": 7.368666229644919,
-  "samples": 17343,
+  "mean": 0.7426762808523194,
+  "p95": 1.7368393502191262,
+  "maximum": 6.93383236688542,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.7824569205251726,
+    "p95": 1.8634295868106168,
+    "p99": 3.0742566547549552,
+    "maximum": 6.910645898484395
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.7426762808523194,
+    "p95": 1.7368393502191262,
+    "p99": 3.0703370232849405,
+    "maximum": 6.93383236688542
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.7505503217997302,
+    "p95": 1.7829893615040688,
+    "p99": 2.9605764044542684,
+    "maximum": 6.643893190262778
+   }
+  }
  }
 }

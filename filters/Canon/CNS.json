@@ -4,23 +4,49 @@
  "name": "Canon Nostalgia",
  "short_name": "CNS",
  "series": "Canon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "e066b7cf7276ed36df53009f425307a3f0950c0256392ba8b0fd4e9903759bce",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "4f43010bbf9003e8b25d2917cb6f8df3aa2ab82b8b34e6b729e3080d7aab37d9",
  "camera_tested": false,
  "order": 22,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 2.064306883205141,
-  "p95": 4.456102627124903,
-  "maximum": 9.753227929001492,
-  "samples": 17343,
+  "mean": 1.7325019480080532,
+  "p95": 4.121611386633588,
+  "maximum": 10.641822723017846,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.8235130572084333,
+    "p95": 4.295339393918166,
+    "p99": 5.956625426356774,
+    "maximum": 17.095002382782006
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.7325019480080532,
+    "p95": 4.121611386633588,
+    "p99": 5.659201504110306,
+    "maximum": 10.641822723017846
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.7194312545325987,
+    "p95": 4.155258209430693,
+    "p99": 5.644088489087035,
+    "maximum": 10.55225292583087
+   }
+  }
  }
 }

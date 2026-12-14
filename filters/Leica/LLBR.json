@@ -4,23 +4,49 @@
  "name": "LL Brass",
  "short_name": "LLBR",
  "series": "Leica",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "fe9c9a44133932f6fe6c790f1486b37a7fd18281db35dbed2b4b4b7b8e43c174",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "2a5ca60dbc43835f644c9b65f7b639cbb7dcbc15b2df126b011705aeb67e7df0",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.3829235929145214,
-  "p95": 3.197834287934503,
-  "maximum": 7.280003407849337,
-  "samples": 17343,
+  "mean": 1.1411402348530313,
+  "p95": 2.5758187698185635,
+  "maximum": 7.163371185426408,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.1994398380218765,
+    "p95": 2.7201768098477106,
+    "p99": 3.951650470446626,
+    "maximum": 9.784980393817122
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.1411402348530313,
+    "p95": 2.5758187698185635,
+    "p99": 3.7864655240094462,
+    "maximum": 7.163371185426408
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.1492586507401152,
+    "p95": 2.550458721469876,
+    "p99": 3.672317483608304,
+    "maximum": 7.966245369523518
+   }
+  }
  }
 }

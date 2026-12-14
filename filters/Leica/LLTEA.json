@@ -4,23 +4,49 @@
  "name": "LL Teal",
  "short_name": "LLTEA",
  "series": "Leica",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "2a9a6159da369ba85c723d1577083c2d89b82da25fdde346f6ec7a864b8c9c2e",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "e6bbdd9b3fc4f5208a591d98e8f4b6d5b82bad2b92aa16760779dadc0b1de32f",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.2914237010121907,
-  "p95": 2.9208008976751323,
-  "maximum": 7.3692885132523545,
-  "samples": 17343,
+  "mean": 1.1018454294207298,
+  "p95": 2.4807512953387754,
+  "maximum": 7.914676008943591,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.133946554255389,
+    "p95": 2.598311309103472,
+    "p99": 4.174527248644624,
+    "maximum": 9.781177105331277
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.1018454294207298,
+    "p95": 2.4807512953387754,
+    "p99": 3.9757044592325914,
+    "maximum": 7.914676008943591
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.114218384894415,
+    "p95": 2.4847725261193765,
+    "p99": 3.8160121381251946,
+    "maximum": 8.853318771061648
+   }
+  }
  }
 }

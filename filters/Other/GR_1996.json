@@ -4,23 +4,49 @@
  "name": "GR_1996",
  "short_name": "GR_1996",
  "series": "Other",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "75061a71a1329296d9dc552b38abf0573e147dd8a1a2c3e7ec8e723395a6dbdd",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "37425ea2f175ca44f96c2c105119013928ca540e206e59f67431f067cc4bd3f7",
  "camera_tested": false,
  "order": 3,
  "type": "film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.7091814773961367,
-  "p95": 3.6801521832743243,
-  "maximum": 10.260495457202543,
-  "samples": 17343,
+  "mean": 1.388298977252859,
+  "p95": 2.954945508423408,
+  "maximum": 11.3287835362675,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.414089972686395,
+    "p95": 2.9131788792288575,
+    "p99": 4.136190762079895,
+    "maximum": 10.128030427856178
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.388298977252859,
+    "p95": 2.954945508423408,
+    "p99": 4.1678686126476645,
+    "maximum": 11.3287835362675
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.4124999172356887,
+    "p95": 3.0280537287884,
+    "p99": 4.604498205994095,
+    "maximum": 10.791972588973922
+   }
+  }
  }
 }

@@ -4,23 +4,49 @@
  "name": "Kodachrome 25 NB",
  "short_name": "K25-NB",
  "series": "Kodachrome",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "fe69f93764c87ac531398ea0ffb3b48a430c21f62bccad28e3e2192b9e9dc04c",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "20a0b7354fd945387a1706c788dd97e300d454cacb3cb395bdf0d9867661bd15",
  "camera_tested": false,
  "order": 72,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.5098290458132457,
-  "p95": 3.6289026694762634,
-  "maximum": 7.549048341931849,
-  "samples": 17343,
+  "mean": 1.1216096170748222,
+  "p95": 2.4850454570980958,
+  "maximum": 9.303302508314898,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.2068892428768911,
+    "p95": 2.6599220697241064,
+    "p99": 3.957018203835929,
+    "maximum": 10.233670989361956
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.1216096170748222,
+    "p95": 2.4850454570980958,
+    "p99": 3.4695008606599878,
+    "maximum": 9.303302508314898
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.1447348664634658,
+    "p95": 2.5443536003701706,
+    "p99": 3.5534851751374616,
+    "maximum": 9.269074659681877
+   }
+  }
  }
 }

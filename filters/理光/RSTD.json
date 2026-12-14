@@ -4,23 +4,49 @@
  "name": "Ricoh Standard",
  "short_name": "RSTD",
  "series": "理光",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "5f731eecd43f3e14eabcfd09f62b0f04894dff989e2f8fdb7490619577264691",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "040e7250816f5c633b671841ad48342d85b8d5f5ab7cca3d8151abb593b67626",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.7944030128523119,
-  "p95": 1.7261145544996959,
-  "maximum": 6.208799619569901,
-  "samples": 17343,
+  "mean": 0.8314785697407107,
+  "p95": 1.9111833669111,
+  "maximum": 8.358917827331831,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.8874653480883518,
+    "p95": 2.114333371616642,
+    "p99": 3.67673043693393,
+    "maximum": 7.60096533672013
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.8314785697407107,
+    "p95": 1.9111833669111,
+    "p99": 3.5808777771673515,
+    "maximum": 8.358917827331831
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.849639426696859,
+    "p95": 1.9823986256046306,
+    "p99": 3.532550577145924,
+    "maximum": 8.663352744863818
+   }
+  }
  }
 }

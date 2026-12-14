@@ -4,23 +4,49 @@
  "name": "Elite Fuji Provia400X B",
  "short_name": "RXP400-B",
  "series": "Fuji Positive",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "b3981db47076f56cc33e0323cce11b452c3b4b45e49833078d3fde6ab2d354c5",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "6016a13d28a43631d922dc93e0e3a2ebaf60e58d7600cf5d3456d3be111690f6",
  "camera_tested": false,
  "order": 59,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.512440272291938,
-  "p95": 3.593938760348307,
-  "maximum": 7.4827926419069835,
-  "samples": 17343,
+  "mean": 1.3378580444051764,
+  "p95": 2.942882985479028,
+  "maximum": 7.321766822452809,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.3891112264946008,
+    "p95": 3.0394133833740242,
+    "p99": 4.111764828980238,
+    "maximum": 9.45193535277369
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.3378580444051764,
+    "p95": 2.942882985479028,
+    "p99": 4.0295673604001205,
+    "maximum": 7.321766822452809
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.3641461218928004,
+    "p95": 2.9954943628537514,
+    "p99": 4.100892918037637,
+    "maximum": 7.750466560654652
+   }
+  }
  }
 }

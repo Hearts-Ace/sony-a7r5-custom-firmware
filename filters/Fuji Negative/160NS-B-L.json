@@ -4,23 +4,49 @@
  "name": "Elite Fuji Pro160NS B (linear)",
  "short_name": "160NS-B-L",
  "series": "Fuji Negative",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "2fe1ab9b236d330a3f857560d66ea1863097fdea3877c919acd7a8d00c2ca3a0",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "c14bc5893b2a183fbacb989df4106c851a17692961eb627c64bed9195ed52950",
  "camera_tested": false,
  "order": 44,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.4225036937332634,
-  "p95": 3.316823890417526,
-  "maximum": 7.329017259304941,
-  "samples": 17343,
+  "mean": 1.851918346089085,
+  "p95": 4.669853346832033,
+  "maximum": 20.726654459697105,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.8993002793563556,
+    "p95": 4.742392955633538,
+    "p99": 7.617538838561445,
+    "maximum": 18.840504632016586
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.851918346089085,
+    "p95": 4.669853346832033,
+    "p99": 7.13858686129078,
+    "maximum": 20.726654459697105
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.8501269429212968,
+    "p95": 4.529966656481205,
+    "p99": 6.868752616280931,
+    "maximum": 19.4915081387001
+   }
+  }
  }
 }

@@ -4,23 +4,49 @@
  "name": "Canon Faithful",
  "short_name": "CFA",
  "series": "Canon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "506d4c326243f08e2227852115b2cac8abff8f4473a913922cb958db5049e6f2",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "17ca8aada4a6d5324df4aa93130aa68f2ba003a1daf8b7c6c30e35fdd5c0290c",
  "camera_tested": false,
  "order": 17,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.1395969926660328,
-  "p95": 2.6942547326638953,
-  "maximum": 7.999179628921111,
-  "samples": 17343,
+  "mean": 0.7881067474368347,
+  "p95": 1.8218800714095331,
+  "maximum": 7.476058116819408,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.8812114652718106,
+    "p95": 2.062759444764386,
+    "p99": 3.6829177653475886,
+    "maximum": 9.335088440154328
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.7881067474368347,
+    "p95": 1.8218800714095331,
+    "p99": 3.4649478268883094,
+    "maximum": 7.476058116819408
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.7961226707666682,
+    "p95": 1.880434708061978,
+    "p99": 3.253835029062048,
+    "maximum": 6.731245018310149
+   }
+  }
  }
 }

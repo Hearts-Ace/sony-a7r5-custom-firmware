@@ -4,23 +4,49 @@
  "name": "Kodak_Gold200",
  "short_name": "Kodak_Gold200",
  "series": "Other",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "38734323e45edcfd366a32bcfb2baa1213332048dc396fc19958b99cb5e862ec",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "7e02c7610b3b5ad03d6afb6a8e5a0a5f8fc460dd04918c2ebb53090d1197a965",
  "camera_tested": false,
  "order": 9,
  "type": "film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.7087834090400604,
-  "p95": 4.038456086622954,
-  "maximum": 9.07670320049428,
-  "samples": 17343,
+  "mean": 1.248414739822143,
+  "p95": 2.939110996606567,
+  "maximum": 9.603304743916077,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.2930490078013128,
+    "p95": 2.9576525387997425,
+    "p99": 4.442655915998379,
+    "maximum": 9.950021645426624
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.248414739822143,
+    "p95": 2.939110996606567,
+    "p99": 4.444365154933356,
+    "maximum": 9.603304743916077
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.2619307168478628,
+    "p95": 3.0058307549291916,
+    "p99": 4.682017938181855,
+    "maximum": 11.492781170661472
+   }
+  }
  }
 }

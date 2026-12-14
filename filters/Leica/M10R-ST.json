@@ -4,23 +4,49 @@
  "name": "Leica M10r Standard",
  "short_name": "M10R-ST",
  "series": "Leica",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "20bd77ab1345f6d66f4b48c62bd2e50c3b189f49ab5afb1dc17367780a80aadd",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "8a0e3609ddd65a8983acc1241c0a51d1787b73940b713f5048515f8406e6cbdc",
  "camera_tested": false,
  "order": 93,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.9065023957936607,
-  "p95": 2.069475168825599,
-  "maximum": 5.017073970184777,
-  "samples": 17343,
+  "mean": 0.8494419747902654,
+  "p95": 1.9501892384012216,
+  "maximum": 8.31495054634687,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.9208787829281173,
+    "p95": 2.0818030426765275,
+    "p99": 3.7038670635155673,
+    "maximum": 8.645823586778956
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.8494419747902654,
+    "p95": 1.9501892384012216,
+    "p99": 3.394069757379543,
+    "maximum": 8.31495054634687
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.8456686438684154,
+    "p95": 1.9701187832888736,
+    "p99": 3.2614958689096345,
+    "maximum": 8.992653465428408
+   }
+  }
  }
 }

@@ -4,23 +4,49 @@
  "name": "Nikon Landscape",
  "short_name": "NLAND",
  "series": "Nikon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "eacc0b30f8c50b80e5ca6920678f58935ec643af38806cb5ac3c0364563ba288",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "f33c6cd38714ef85a0d21f0f279e57eb5834dce75325be696ab2457c9db822ab",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.9085758125362227,
-  "p95": 2.171888438724897,
-  "maximum": 9.599558840653355,
-  "samples": 17343,
+  "mean": 0.8853168323906939,
+  "p95": 2.1134738451703745,
+  "maximum": 8.344793270304407,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.9620593571564322,
+    "p95": 2.3554751850341495,
+    "p99": 3.8465624304794965,
+    "maximum": 9.94966325302765
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.8853168323906939,
+    "p95": 2.1134738451703745,
+    "p99": 3.7548730891611832,
+    "maximum": 8.344793270304407
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.8789641803713937,
+    "p95": 2.1167206000007686,
+    "p99": 3.7306589425547982,
+    "maximum": 7.541975943375685
+   }
+  }
  }
 }

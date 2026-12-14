@@ -4,23 +4,49 @@
  "name": "Elite Kodak Portra160 B",
  "short_name": "PORTRA160-B",
  "series": "Kodak",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "51bb4ad4ea8ebf52d28c7b7e062c90d0bf9a726b134a10d5838e919fcc3c5e7b",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "318a0ce4ecf423a8208f4b802f42b4b1049dc0ed2fcb1f3f6b7eb9595181d978",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.1013581002595525,
-  "p95": 2.5514526474669594,
-  "maximum": 16.003716000812137,
-  "samples": 17343,
+  "mean": 1.1423481200748855,
+  "p95": 2.4415421472885086,
+  "maximum": 7.093333903201777,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.216968854000235,
+    "p95": 2.587403354889029,
+    "p99": 3.6152703181746535,
+    "maximum": 12.649639314807574
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.1423481200748855,
+    "p95": 2.4415421472885086,
+    "p99": 3.432968959408606,
+    "maximum": 7.093333903201777
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.1408494216121348,
+    "p95": 2.3857807740324772,
+    "p99": 3.3380915449963875,
+    "maximum": 6.656777181603278
+   }
+  }
  }
 }

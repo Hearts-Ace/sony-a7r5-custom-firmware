@@ -4,23 +4,49 @@
  "name": "Canon Twilight",
  "short_name": "CTW",
  "series": "Canon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "6423b34d20004d5a7ac17d1a59a40477333b3898cb58b288fc65a254b56ef405",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "e2a5db7e5c527fccc461b0dceec047fc3dd8758099dce576aa3b2f243de4b89e",
  "camera_tested": false,
  "order": 27,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.7480047298258259,
-  "p95": 4.700377007482577,
-  "maximum": 15.778843180502534,
-  "samples": 17343,
+  "mean": 1.4240282991944164,
+  "p95": 3.585498886887187,
+  "maximum": 14.965160507599183,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.5158803863748602,
+    "p95": 3.7827573538005104,
+    "p99": 5.754230766667565,
+    "maximum": 14.014311894572563
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.4240282991944164,
+    "p95": 3.585498886887187,
+    "p99": 5.372297978489039,
+    "maximum": 14.965160507599183
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.4287185762997365,
+    "p95": 3.57071694292507,
+    "p99": 5.2534349313921505,
+    "maximum": 13.224097849382623
+   }
+  }
  }
 }

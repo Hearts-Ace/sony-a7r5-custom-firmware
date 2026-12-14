@@ -4,23 +4,49 @@
  "name": "Canon Landscape",
  "short_name": "CLS",
  "series": "Canon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "92169b9f2c8792e19177d48de2f6991f1a7910b0d5d63f606f3a87d72e392071",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "d0b1b7352a109cacb131dedf8af21879c181916d036c8a24c9ef5277740f586f",
  "camera_tested": false,
  "order": 19,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.2914885523771122,
-  "p95": 3.187835863105102,
-  "maximum": 10.557768201685475,
-  "samples": 17343,
+  "mean": 0.9730849248486328,
+  "p95": 2.2861420202104648,
+  "maximum": 9.039222155303273,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.0899881850291064,
+    "p95": 2.527889058767175,
+    "p99": 3.8402086872651537,
+    "maximum": 14.12568463035507
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.9730849248486328,
+    "p95": 2.2861420202104648,
+    "p99": 3.6132973570123603,
+    "maximum": 9.039222155303273
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.9674822109764752,
+    "p95": 2.240991031509229,
+    "p99": 3.6081377917636615,
+    "maximum": 8.103404479153328
+   }
+  }
  }
 }

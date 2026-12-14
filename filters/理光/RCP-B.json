@@ -4,23 +4,49 @@
  "name": "Ricoh Cross Processing Blue",
  "short_name": "RCP-B",
  "series": "理光",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "dd4fc9abbe3f0e03deb65e30af03b581bd9ceef5fb2df8e9879c1f718262ed51",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "50176ac74cc21271b1ff55d8c9944db0fa3566db0da58d76ff09b246ccbec016",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.535809828791001,
-  "p95": 3.475753260776922,
-  "maximum": 8.69900056261833,
-  "samples": 17343,
+  "mean": 1.560173919384598,
+  "p95": 3.3545236652873927,
+  "maximum": 7.683761851526189,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.6125855553799822,
+    "p95": 3.502706451816762,
+    "p99": 4.568950229653176,
+    "maximum": 10.03131857080541
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.560173919384598,
+    "p95": 3.3545236652873927,
+    "p99": 4.260410500121454,
+    "maximum": 7.683761851526189
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.5928448533485327,
+    "p95": 3.4581190463540485,
+    "p99": 4.382124764053906,
+    "maximum": 7.12322550872175
+   }
+  }
  }
 }

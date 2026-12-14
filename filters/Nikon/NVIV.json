@@ -4,23 +4,49 @@
  "name": "Nikon Vivid",
  "short_name": "NVIV",
  "series": "Nikon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "08b085377f2b365933adbbcfc8a4e6a30474bdc7ffdacb32e5060da8b4b79d93",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "ba82b41dac314af00a932c9eabbd2b58c1a7ab04b30194cbf76f213b561ce11a",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.8654462146755993,
-  "p95": 2.1012321809254937,
-  "maximum": 11.425540980266394,
-  "samples": 17343,
+  "mean": 1.0415456235674394,
+  "p95": 2.7383908500187664,
+  "maximum": 8.844776047517735,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.05578320713478,
+    "p95": 2.7205699547825613,
+    "p99": 4.407644496721348,
+    "maximum": 9.973372103978745
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.0415456235674394,
+    "p95": 2.7383908500187664,
+    "p99": 4.452181876107713,
+    "maximum": 8.844776047517735
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.0523941798970045,
+    "p95": 2.8495017758096894,
+    "p99": 4.495362089168873,
+    "maximum": 7.868928386929859
+   }
+  }
  }
 }

@@ -4,23 +4,49 @@
  "name": "LL Eternal",
  "short_name": "LLET",
  "series": "Leica",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "d4fc5e1147a3d35b00aa35e26c88d6bbb1f2b325add740c2f180d29eabdacdbf",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "55ca486f53ad4e1f391db8ba83bdfa9d9dd0502870638ce35cfe56ef6f86d45e",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.4573141342565616,
-  "p95": 3.699571037103059,
-  "maximum": 9.107460010097734,
-  "samples": 17343,
+  "mean": 1.0806698956248844,
+  "p95": 2.546556583823293,
+  "maximum": 6.904452620108775,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.1314298301210326,
+    "p95": 2.768866010646538,
+    "p99": 4.189617236882297,
+    "maximum": 13.12789222115439
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.0806698956248844,
+    "p95": 2.546556583823293,
+    "p99": 3.7896966432770247,
+    "maximum": 6.904452620108775
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.1034835254586843,
+    "p95": 2.582620814993392,
+    "p99": 3.6792937460299964,
+    "maximum": 7.5498221120658835
+   }
+  }
  }
 }

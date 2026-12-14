@@ -4,23 +4,49 @@
  "name": "LL MC",
  "short_name": "LLMC",
  "series": "Leica",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "fa2937317c577aab8ee9658920c16f01c44dfbd889668fa5defcbc62bf033481",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "03c9a564da8f1d5fb1b4405fa06edbe0816ac97c6e1bba4cf17e49dc555e8c63",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.1084288159574218,
-  "p95": 2.7379221075832443,
-  "maximum": 6.484520748657927,
-  "samples": 17343,
+  "mean": 1.0940230150079884,
+  "p95": 2.5851174582211702,
+  "maximum": 7.219653938964264,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.1576293005630085,
+    "p95": 2.7547575437668783,
+    "p99": 4.075893858276489,
+    "maximum": 14.988312409242154
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.0940230150079884,
+    "p95": 2.5851174582211702,
+    "p99": 3.882958937104353,
+    "maximum": 7.219653938964264
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.09960254982087,
+    "p95": 2.546835566224963,
+    "p99": 3.7786034301289777,
+    "maximum": 8.802351727241085
+   }
+  }
  }
 }

@@ -4,23 +4,49 @@
  "name": "Nikon Portrait",
  "short_name": "NPORT",
  "series": "Nikon",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "433bd2840c1f4284ebc6938f9543de101929300ffce75a617ba7ef2275d00df8",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "32e3a5781c706d96335d72c9106a0d9d92edd6201ea7fad970cf8672871a561b",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 0.9373778647952854,
-  "p95": 2.223154956245239,
-  "maximum": 11.083124318689563,
-  "samples": 17343,
+  "mean": 0.807148751944909,
+  "p95": 1.915955993353014,
+  "maximum": 8.025290618979469,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 0.8354808845181869,
+    "p95": 1.9865922602201898,
+    "p99": 3.82547238450387,
+    "maximum": 7.424225760542308
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 0.807148751944909,
+    "p95": 1.915955993353014,
+    "p99": 3.7322460066861014,
+    "maximum": 8.025290618979469
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 0.8170891667360163,
+    "p95": 1.9540782237329173,
+    "p99": 3.651391082283778,
+    "maximum": 7.650481467556748
+   }
+  }
  }
 }

@@ -4,23 +4,49 @@
  "name": "Elite Kodak Portra800 NB (linear)",
  "short_name": "PORTRA800-NB-L",
  "series": "Kodak",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "688830d4606f29e157f4bc99fb37e6947ae57211cbb96c1e8e29e0cefc6ada0f",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "1803c8eae6eb5568aa2a5efe4e337cf542424886032ea841a6247d9ab1a83020",
  "camera_tested": false,
  "order": 0,
  "type": "digital",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.5725890372428517,
-  "p95": 3.4151041771643804,
-  "maximum": 7.987014752651681,
-  "samples": 17343,
+  "mean": 1.7302494396708543,
+  "p95": 3.8346761066511243,
+  "maximum": 13.092918217683389,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.8584887710327682,
+    "p95": 4.092263878360852,
+    "p99": 5.966631228498273,
+    "maximum": 12.369025835841205
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.7302494396708543,
+    "p95": 3.8346761066511243,
+    "p99": 5.589615051336627,
+    "maximum": 13.092918217683389
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.7277172913107677,
+    "p95": 3.8178925425808132,
+    "p99": 5.40685963651591,
+    "maximum": 12.798147241344033
+   }
+  }
  }
 }

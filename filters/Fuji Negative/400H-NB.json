@@ -4,23 +4,49 @@
  "name": "Elite Fuji Pro400H NB",
  "short_name": "400H-NB",
  "series": "Fuji Negative",
- "description": "",
- "updated": "2026-12-09",
- "sha256": "1027688d515ccbbc3f98efd19561e6a3a82fb9588b08d1de53153769214427e3",
+ "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+ "updated": "2026-12-14",
+ "sha256": "e5f66d0726fcf9f52d0e62bb715643d1632b8aa6bc13fed5dbb04f60f69a3647",
  "camera_tested": false,
  "order": 49,
  "type": "color-film",
  "training_error": {
   "status": "available",
   "metric": "ΔE00",
-  "mean": 1.0834733482930414,
-  "p95": 2.4983264400721223,
-  "maximum": 6.210474839643232,
-  "samples": 17343,
+  "mean": 1.3525044626803344,
+  "p95": 3.0576138240268147,
+  "maximum": 7.774122342468382,
+  "samples": 18006,
   "split": "test",
-  "protocol": "v45-workbench-test-17343",
-  "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-  "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+  "protocol": "v5-chart-3cct-center5-20261214",
+  "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+  "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+  "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+  "by_illuminant": {
+   "B_3548K": {
+    "kelvin": 3548,
+    "samples": 18040,
+    "mean": 1.4544883681442824,
+    "p95": 3.269681491976308,
+    "p99": 4.421291816607307,
+    "maximum": 15.18286459448033
+   },
+   "A1_5419K": {
+    "kelvin": 5419,
+    "samples": 18006,
+    "mean": 1.3525044626803344,
+    "p95": 3.0576138240268147,
+    "p99": 4.144162558749024,
+    "maximum": 7.774122342468382
+   },
+   "High_6504K": {
+    "kelvin": 6504,
+    "samples": 18042,
+    "mean": 1.3530260426164018,
+    "p95": 3.0399006107956623,
+    "p99": 4.171421676272301,
+    "maximum": 7.417103948800814
+   }
+  }
  }
 }
