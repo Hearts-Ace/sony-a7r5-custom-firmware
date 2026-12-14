@@ -1,7 +1,7 @@
 {
   "schema": "r5-resource-directory/1",
-  "revision": "327e5d580e427fcf10a23aebd68dd9ad99478e50",
-  "revision_time": 1797235354,
+  "revision": "f95aac4d18fe3d7dd40661061d88fea893e70171",
+  "revision_time": 1797247040,
   "paths": [
     "c2-filters/Canon/CAH.a7look",
     "c2-filters/Canon/CAH.meta.json",
@@ -588,10 +588,10 @@
     "filters/Other/Kodak_5207.json",
     "filters/Other/Kodak_5219.bin",
     "filters/Other/Kodak_5219.json",
+    "filters/Other/Kodak_5219_CraneGreen.bin",
+    "filters/Other/Kodak_5219_CraneGreen.json",
     "filters/Other/Kodak_5219_XH.bin",
     "filters/Other/Kodak_5219_XH.json",
-    "filters/Other/Kodak_5219_ZenGreen.bin",
-    "filters/Other/Kodak_5219_ZenGreen.json",
     "filters/Other/Kodak_Ektar100.bin",
     "filters/Other/Kodak_Ektar100.json",
     "filters/Other/Kodak_Gold200.bin",
