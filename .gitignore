@@ -18,6 +18,8 @@ backups/
 unpacked/
 vendor/
 build_*/
+!firmware/r5/build_support/
+!firmware/r5/build_support/**
 local-ied-research/
 samples/
 analysis/*/upstream/
