@@ -85,7 +85,7 @@ static void encode(unsigned selected,uint8_t p[24]){
     for(i=0;i<24;i++)p[i]=0;for(i=0;i<8;i++)p[i]=magic[i];put32(p+8,1);put32(p+12,selected);put32(p+20,crc(p,24,20));
 }
 static int decode(const uint8_t p[24],unsigned *out){
-    uint8_t expected[24];unsigned i,selected=get32(p+12);if(selected>12)return -1;
+    uint8_t expected[24];unsigned i,selected=get32(p+12);if(selected>R5F_SLOTS)return -1;
     encode(selected,expected);for(i=0;i<24;i++)if(p[i]!=expected[i])return -1;*out=selected;return 0;
 }
 static int read_exact(struct r5_lut_directory *d,const char *name,uint8_t p[24]){
@@ -104,7 +104,7 @@ static int selection_load(struct r5_lut_directory *d,unsigned *out){
 }
 static int selection_save(struct r5_lut_directory *d,unsigned selected){
     uint8_t expected[24],check[24];int fd,rc=2;unsigned i;size_t used=0;intptr_t wrote;
-    if(!ready(d) || selected>12)return 1;encode(selected,expected);
+    if(!ready(d) || selected>R5F_SLOTS)return 1;encode(selected,expected);
     /* Sole worker owns this exact staging basename. A prior interrupted stage
      * is discarded before exclusive create; active BIN is never truncated. */
     if(d->api.unlinkat(d->fd,R5_FILTER_SELECTION_PENDING,0)){int *e=d->api.error_number();if(!e || *e!=2)return 2;}

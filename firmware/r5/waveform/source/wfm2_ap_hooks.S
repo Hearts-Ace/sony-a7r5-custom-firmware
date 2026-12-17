@@ -16,8 +16,9 @@ wfm2_val_081b:
 
 /* 2. Hook at 0x01885b38 (BL): ux::gfxeng::TextSprite::setString(uint32_t string_id)
  *    x0 = TextSprite*, w1 = uint32_t string_id.
- *    Intercepts exclusive mkey=0x443 IDs 0x0204e599..0x0204e59c; all other IDs
- *    tail-jump directly to wfm2_prev_set_string with zero stack traffic.
+ *    Intercepts exclusive mkey=0x443 IDs 0x0204e599..0x0204e59c (idx 0..3) and
+ *    mkey=0x446 IDs 0x021c6d92/0x021c6d7f/0x021c6d93/0x021c6d81 (idx 4..7);
+ *    all other IDs tail-jump directly to wfm2_prev_set_string with zero stack traffic.
  */
 .section .text.wfm2_text_hook, "ax", %progbits
 .balign 4
@@ -29,7 +30,31 @@ wfm2_text_hook:
     sub     w9, w1, w9
     cmp     w9, #3
     b.ls    .Lwfm2_text_hit
+    movz    w10, #0x6d7f
+    movk    w10, #0x021c, lsl #16
+    cmp     w1, w10
+    b.eq    .Lwfm2_text_446_5
+    add     w10, w10, #2          /* 0x021c6d81 */
+    cmp     w1, w10
+    b.eq    .Lwfm2_text_446_7
+    add     w10, w10, #0x11       /* 0x021c6d92 */
+    cmp     w1, w10
+    b.eq    .Lwfm2_text_446_4
+    add     w10, w10, #1          /* 0x021c6d93 */
+    cmp     w1, w10
+    b.eq    .Lwfm2_text_446_6
     b       wfm2_prev_set_string
+.Lwfm2_text_446_4:
+    mov     w9, #4
+    b       .Lwfm2_text_hit
+.Lwfm2_text_446_5:
+    mov     w9, #5
+    b       .Lwfm2_text_hit
+.Lwfm2_text_446_6:
+    mov     w9, #6
+    b       .Lwfm2_text_hit
+.Lwfm2_text_446_7:
+    mov     w9, #7
 .Lwfm2_text_hit:
     stp     x0, x30, [sp, #-16]!
     mov     w0, w9
@@ -38,6 +63,54 @@ wfm2_text_hook:
     ldp     x0, x30, [sp], #16
     b       ap_plt_text_set_cstr
 .size wfm2_text_hook, . - wfm2_text_hook
+
+/* 2b. Hook at 0x02146210 (B): LCD DISP Histogram visibility column (Still + Movie + Fallback).
+ *     All 3 LCD switch tables converge at 0x02146210 with x0 = 0x4257b08 and
+ *     x1 = sxtw(widget_id) * 5. Widget 6 (No242_Digitallevel) has x1 == 30.
+ *     When apid 0x081d == 1 (On; default 0 = Off), return 1 so the native
+ *     dual-axis electronic level displays on Histogram & Waveform views.
+ */
+.section .text.wfm2_lcd_hist_disp_hook, "ax", %progbits
+.balign 4
+.global wfm2_lcd_hist_disp_hook
+.type wfm2_lcd_hist_disp_hook, %function
+wfm2_lcd_hist_disp_hook:
+    cmp     x1, #30
+    b.ne    .Lwfm2_lcd_hist_stock
+    adrp    x9, wfm2_native_081d_val
+    ldr     w9, [x9, :lo12:wfm2_native_081d_val]
+    cmp     w9, #1
+    b.ne    .Lwfm2_lcd_hist_stock
+    mov     w0, #1
+    ret
+.Lwfm2_lcd_hist_stock:
+    add     x1, x0, x1
+    ldrb    w0, [x1, #3]
+    ret
+.size wfm2_lcd_hist_disp_hook, . - wfm2_lcd_hist_disp_hook
+
+/* 2c. Hook at 0x02156e64 (B): EVF DISP Histogram visibility column (Still + Movie + Fallback).
+ *     Widget 5 is No269_Digitallevel; x0 = EVF table base (0x425ebb8), x1 = sxtw(w1).
+ *     apid 0x081d == 1 (On; default 0 = Off).
+ */
+.section .text.wfm2_evf_hist_disp_hook, "ax", %progbits
+.balign 4
+.global wfm2_evf_hist_disp_hook
+.type wfm2_evf_hist_disp_hook, %function
+wfm2_evf_hist_disp_hook:
+    cmp     w1, #5
+    b.ne    .Lwfm2_evf_hist_stock
+    adrp    x9, wfm2_native_081d_val
+    ldr     w9, [x9, :lo12:wfm2_native_081d_val]
+    cmp     w9, #1
+    b.ne    .Lwfm2_evf_hist_stock
+    mov     w0, #1
+    ret
+.Lwfm2_evf_hist_stock:
+    add     x1, x0, x1, lsl #3
+    ldrb    w0, [x1, #3]
+    ret
+.size wfm2_evf_hist_disp_hook, . - wfm2_evf_hist_disp_hook
 
 /* 3. Hook at 0x018465fc (B): view_histogram_data::setup(this)
  *    Geometry index [view_histogram + 0x208] sits at [this_data - 0x468]:

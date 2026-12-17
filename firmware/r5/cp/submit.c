@@ -10,7 +10,7 @@ int r5s_prepare(struct r5s_state *s, struct r5s_key key, const void *value,
                 r5s_prepare_fn make, r5s_dispose_fn dispose, uint32_t *cookie)
 {
     *cookie = 0;
-    if (!key.epoch || !key.sequence || key.slot > 12 || (!key.slot && key.digest))
+    if (!key.epoch || !key.sequence || key.slot > 30 || (!key.slot && key.digest))
         return R5S_CONFLICT;
     if (key.epoch < s->key.epoch ||
         (key.epoch == s->key.epoch && key.sequence < s->key.sequence))

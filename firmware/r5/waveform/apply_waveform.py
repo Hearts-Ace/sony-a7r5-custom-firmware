@@ -33,11 +33,14 @@ def main():
     args.ap.write_bytes(ap_after)
     (out / 'ap_audit.json').write_text(json.dumps(ap_audit, ensure_ascii=False, indent=2) + '\n')
 
+    cp_meta = json.loads((args.cp.parent / 'build.json').read_text())
+    veneers = [int(cp_meta['symbols'][f'wfm2_cp_veneer_{i}'], 0) for i in range(5)]
     cp_after, cp_audit = patch_cp(
         args.cp.read_bytes(),
         args.stock_cp.read_bytes(),
         out / 'cp-assembly',
         aspect_desc=(CP_ASPECT_DESC_MAGIC_V2, ASPECT_CP_SEQUENCE_VA),
+        veneers=veneers,
     )
     assert cp_audit['reverse_exact'] is True
     assert cp_audit['code_bytes'] <= 4096

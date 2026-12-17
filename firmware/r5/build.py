@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build R5 4.76 from immutable original inputs and the locked current source.
+"""Build R5 4.78 from immutable original inputs and the locked current source.
 
 No camera, SD-card, USB, deployment or network operation exists here. The all
 stage requires a reviewed or explicitly unverified offline candidate receipt
@@ -20,7 +20,7 @@ SUPPORT = HERE / 'build_support'
 sys.path[:0] = [str(SUPPORT), str(HERE)]
 from stock_inputs import identity, load_inputs, save, sha
 from freeze_sources import check
-from validation import load_validation, match_components
+from validation465 import load_validation, match_components
 
 
 def main():
@@ -30,6 +30,8 @@ def main():
     parser.add_argument('--stage', choices=('components', 'all'), default='components')
     parser.add_argument('--e2fsck', type=Path)
     parser.add_argument('--reference-dat', type=Path, help='Compare independently regenerated package to this read-only DAT without writing a second copy')
+    parser.add_argument('--a7cr-dat', type=Path, default=None, help='Original A7CR 2.01 BODYDATA.DAT (or set A7CR_DAT)')
+    parser.add_argument('--donor-cache', type=Path, default=None, help='Extracted A7CR 2.01 donor cache dir (or set A7CR_DONOR_CACHE)')
     args = parser.parse_args()
     assert __debug__, 'Do not disable integrity assertions with -O'
     if args.reference_dat and args.stage != 'all':
@@ -48,6 +50,12 @@ def main():
     if args.stage == 'all':
         required += ('numpy', 'cryptography')
     packages = {name: importlib.import_module(name) for name in required}
+    a7cr_dat = args.a7cr_dat or (Path(os.environ['A7CR_DAT']) if os.environ.get('A7CR_DAT') else paths.get('a7cr_dat'))
+    donor_cache = args.donor_cache or (Path(os.environ['A7CR_DONOR_CACHE']) if os.environ.get('A7CR_DONOR_CACHE') else paths.get('donor_cache'))
+    if not a7cr_dat or not donor_cache:
+        parser.error('--a7cr-dat and --donor-cache are required (or set A7CR_DAT / A7CR_DONOR_CACHE)')
+    a7cr_dat = Path(a7cr_dat).expanduser().resolve()
+    donor_cache = Path(donor_cache).expanduser().resolve()
     validation = None
     if args.stage == 'all':
         validation = load_validation(HERE / 'validation.lock.json')
@@ -79,11 +87,16 @@ def main():
 
     ap, cp, retained = out / 'ap', out / 'cp', out / 'retained'
     run('00-host-checks', HERE / 'run_checks.py', '--output', out / 'host-checks')
-    run('01-ap', HERE / 'ap/build_ap.py', '--stock-ap', paths['stock_ap'], '--output', ap)
-    run('02-cp', SUPPORT / 'build_cp.py', '--stock-cp', paths['stock_cp'], '--output', cp)
+    run('01-ap', HERE / 'ap/build_ap465.py', '--stock-ap', paths['stock_ap'], '--output', ap)
+    run('02-cp', SUPPORT / 'build_cp465.py', '--stock-cp', paths['stock_cp'], '--output', cp)
     run('02b-waveform-v2', HERE / 'waveform/apply_waveform.py',
         '--stock-ap', paths['stock_ap'], '--stock-cp', paths['stock_cp'],
         '--ap', ap / 'appFw.so', '--cp', cp / 'cpapp-b.bin', '--output', out / 'waveform')
+    run('02c-af-port', HERE / 'af_port/apply_af.py',
+        '--stock-ap', paths['stock_ap'], '--stock-cp', paths['stock_cp'],
+        '--stock-n8', paths['stock_nflasha8'], '--a7cr-dat', a7cr_dat,
+        '--donor-cache', donor_cache,
+        '--ap', ap / 'appFw.so', '--cp', cp / 'cpapp-b.bin', '--output', out / 'af-port')
     run('03-retained-features', SUPPORT / 'build_nonfilter.py', '--inputs', config_path, '--output', retained)
     components = dict(AP=ap / 'appFw.so', CP=cp / 'cpapp-b.bin',
         AVCAM=retained / 'avcam/av-cam.bin', MPR=retained / 'mpr/libmpr.so')
@@ -93,7 +106,7 @@ def main():
     partitions = out / 'partitions-build'
     run('04-partitions', SUPPORT / 'build_partitions.py', '--inputs', config_path, '--output', partitions,
         '--e2fsck', checker, '--ap', components['AP'], '--cp', components['CP'],
-        '--avcam', components['AVCAM'], '--mpr', components['MPR'], '--resources', retained / 'resources')
+        '--avcam', components['AVCAM'], '--mpr', components['MPR'], '--resources', retained / 'resources', '--donor-cache', donor_cache)
     package_path = None
     if args.stage == 'all':
         package_path = out / 'package'
@@ -102,7 +115,7 @@ def main():
             package_args += ['--reference-dat', args.reference_dat.expanduser().resolve()]
         run('05-package', SUPPORT / 'package_firmware.py', *package_args)
     check()  # All build intermediates must remain outside the source tree.
-    report = dict(passed=True, version='4.76', stage=args.stage,
+    report = dict(passed=True, version='4.78', stage=args.stage,
         source_lock_sha256=sha(HERE / 'sources.lock.json'), source_files=len(lock),
         components={key:dict(path=str(path.relative_to(out)), **actual[key]) for key,path in components.items()},
         partition_manifest=str((partitions / 'build.json').relative_to(out)),

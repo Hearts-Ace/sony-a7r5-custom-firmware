@@ -61,10 +61,10 @@ unsigned r5_filter_pending(void){return LOAD(&desired)!=LOAD(&handled)||LOAD(&di
 unsigned r5_filter_command_state(void){return LOAD(&command_state);}
 unsigned r5_filter_command_sequence(void){return LOAD(&command_sequence);}
 uint32_t r5_filter_available_mask(void){return LOAD(&published)?catalog.mask:0;}
-const char *r5_filter_short_name(unsigned n){return n&&n<=12&&(r5_filter_available_mask()&(1u<<(n-1)))?catalog.entry[n-1].short_name:0;}
-const char *r5_filter_full_name(unsigned n){return n&&n<=12&&(r5_filter_available_mask()&(1u<<(n-1)))?catalog.entry[n-1].full_name:0;}
+const char *r5_filter_short_name(unsigned n){return n&&n<=R5F_SLOTS&&(r5_filter_available_mask()&(1u<<(n-1)))?catalog.entry[n-1].short_name:0;}
+const char *r5_filter_full_name(unsigned n){return n&&n<=R5F_SLOTS&&(r5_filter_available_mask()&(1u<<(n-1)))?catalog.entry[n-1].full_name:0;}
 int r5_filter_catalog_ready(const struct r5f_index *index,unsigned selected,unsigned persisted){
-    if(!index||index->mask&~4095u||selected>12)return -1;
+    if(!index||index->mask&~R5F_MASK||selected>R5F_SLOTS)return -1;
     if(LOAD(&published)){
         const uint8_t *a=(const uint8_t *)&catalog,*b=(const uint8_t *)index;
         for(size_t i=0;i<sizeof(catalog);i++)if(a[i]!=b[i])return -1;
@@ -80,7 +80,7 @@ int r5_filter_catalog_ready(const struct r5f_index *index,unsigned selected,unsi
 }
 int r5_filter_request(unsigned n){
     uint32_t state=LOAD(&command_state),serial;uint64_t old;
-    if(n>12||!current()||(n&&!(r5_filter_available_mask()&(1u<<(n-1)))))return -1;
+    if(n>R5F_SLOTS||!current()||(n&&!(r5_filter_available_mask()&(1u<<(n-1)))))return -1;
     do{if(state==1||state==4)return -1;}while(!CAS(&command_state,&state,4));
     old=LOAD(&desired);serial=(uint32_t)(old>>32);if(serial==UINT32_MAX){STORE(&command_state,3);return -1;}
     serial++;STORE(&command_sequence,serial);STORE(&desired,((uint64_t)serial<<32)|n);STORE(&command_state,1);return 0;
@@ -225,7 +225,7 @@ void r5_filter_service(void){
     state=LOAD(&command_state);if(state==4)goto done;
     want=LOAD(&desired);n=(unsigned)want;explicit_command=state==1;
     if(state==3||(!LOAD(&dirty)&&want==LOAD(&handled))){collect(t);goto done;}
-    if(n>12||(n&&!(catalog.mask&(1u<<(n-1))))){finish(want,n,explicit_command,0,0,t);goto done;}
+    if(n>R5F_SLOTS||(n&&!(catalog.mask&(1u<<(n-1))))){finish(want,n,explicit_command,0,0,t);goto done;}
     if(attempted!=want){attempted=want;attempts=0;retry_at=0;}
     if(t<retry_at||attempts>=30){collect(t);goto done;}
     attempts++;

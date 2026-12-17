@@ -311,7 +311,7 @@ static inline uint32_t wfm2_mask_bit(const uint8_t mask[WFM2_MASK_BYTES], uint32
     return ((uint32_t)mask[c >> 3u] >> (c & 7u)) & 1u;
 }
 
-/* Multilingual menu strings for mkey=0x443 (0x0204e599..0x0204e59c).
+/* Multilingual menu strings for mkey=0x443 (idx 0..3) and mkey=0x446 (idx 4..7).
  * Uses direct switches returning string literals so clang -fPIC emits only
  * PC-relative ADRP+ADD relocations with zero pointer tables in .rodata/.data.rel.ro.
  */
@@ -323,7 +323,11 @@ const char *wfm2_lookup_menu_text(uint32_t idx) {
             case 0u: return "波形图显示";
             case 1u: return "开启后使用实时测光波形图替换取景直方图显示。";
             case 2u: return "以实时曝光波形图替代取景直方图显示。";
-            default: return "保持原厂直方图显示样式。";
+            case 3u: return "保持原厂直方图显示样式。";
+            case 4u: return "直方图水平线";
+            case 5u: return "开启后在直方图和波形图取景界面同时显示电子水平仪。";
+            case 6u: return "在直方图和波形图界面叠加显示电子水平仪。";
+            default: return "仅在水平仪显示模式下显示电子水平仪。";
         }
     }
     if (lang == WFM2_LANG_ZHTW) {
@@ -331,7 +335,11 @@ const char *wfm2_lookup_menu_text(uint32_t idx) {
             case 0u: return "波形圖顯示";
             case 1u: return "開啟後使用即時測光波形圖替換取景直方圖顯示。";
             case 2u: return "以即時曝光波形圖替代取景直方圖顯示。";
-            default: return "保持原廠直方圖顯示樣式。";
+            case 3u: return "保持原廠直方圖顯示樣式。";
+            case 4u: return "直方圖水平線";
+            case 5u: return "開啟後在直方圖和波形圖取景介面同時顯示電子水平儀。";
+            case 6u: return "在直方圖和波形圖介面疊加顯示電子水平儀。";
+            default: return "僅在水平儀顯示模式下顯示電子水平儀。";
         }
     }
     if (lang == WFM2_LANG_JA) {
@@ -339,14 +347,22 @@ const char *wfm2_lookup_menu_text(uint32_t idx) {
             case 0u: return "波形モニター表示";
             case 1u: return "ライブビューのヒストグラムを波形モニター表示に切り替えます。";
             case 2u: return "ヒストグラムの代わりに波形モニターを表示します。";
-            default: return "標準のヒストグラムを表示します。";
+            case 3u: return "標準のヒストグラムを表示します。";
+            case 4u: return "ヒストグラム水準器";
+            case 5u: return "ヒストグラム／波形モニター表示時に電子水準器を同時表示します。";
+            case 6u: return "ヒストグラムおよび波形モニター画面に電子水準器を重ねて表示します。";
+            default: return "電子水準器は水準器表示モードでのみ表示します。";
         }
     }
     switch (idx) {
         case 0u: return "Waveform Display";
         case 1u: return "Replaces the Live View histogram with a real-time exposure waveform.";
         case 2u: return "Displays the real-time exposure waveform instead of the histogram.";
-        default: return "Displays the standard camera histogram.";
+        case 3u: return "Displays the standard camera histogram.";
+        case 4u: return "Level on Histogram";
+        case 5u: return "Displays the digital level gauge together with the histogram and waveform.";
+        case 6u: return "Overlays the digital level gauge on both histogram and waveform views.";
+        default: return "Shows the digital level gauge only in level display mode.";
     }
 }
 

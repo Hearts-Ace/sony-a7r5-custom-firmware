@@ -132,7 +132,7 @@ scan:
     }
     if(used>R5F_MAX)result=R5_INVALID;
 close:
-    s->bytes_read=(uint32_t)used;s->read_calls=64u-reader.calls_remaining;
+    s->bytes_read=(uint32_t)used;s->read_calls=128u-reader.calls_remaining;
     s->last_native_status=reader.last_native_status;
     s->close_status=r5_fsys_close_file(&reader,handle);
     if(s->close_status||!within(clock,start,&last,15000u))result=R5_IO_ERROR;

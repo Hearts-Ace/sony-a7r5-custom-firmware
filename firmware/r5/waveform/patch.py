@@ -30,22 +30,29 @@ AP_TEXT_NATIVE_SET_STRING = 0x016db4f0
 AP_VAL_081B_FILE_OFF = 0x05553310
 AP_VAL_081B_VA = 0x05563310
 AP_VAL_081B_STOCK_TARGET = 0x02905250
+AP_VAL_081D_FILE_OFF = 0x05553340
+AP_VAL_081D_VA = 0x05563340
+AP_VAL_081D_STOCK_TARGET = 0x02905250
 
 CP_BASE = 0x00108000
-CP_RX_START = 0x00126000
-CP_RX_LIMIT = 0x00127000
+CP_RX_START = 0x01af9000
+CP_RX_LIMIT = 0x01afa000
 CP_RW = CP_RX_LIMIT
-CP_RW_LIMIT = 0x00128000
-CP_LOADER = 0x0010a000
-CP_LOADER_LIMIT = 0x0010b000
+CP_RW_LIMIT = 0x01afb000
+CP_EARLY_LOADER_VA = 0x01aa3900
+CP_EARLY_LOADER_FILE_VA = 0x01199900
+CP_EARLY_LOADER_MAX = 0x700
+CP_WFM2_SLOT_VA = 0x00108f98
+CP_EARLY_STACK_LO = 0x00109d5c
+CP_EARLY_STACK_HI = 0x00109f28
 CP_SOURCE = 0x011c8000
 CP_ASPECT_DESC_VA = 0x00bef218
 CP_ASPECT_DESC_MAGIC = 0x31505341
 CP_ASPECT_DESC_MAGIC_V2 = 0x32505341
 
 AP_SOURCES = ('wfm2_ap_hooks.S', 'wfm2_ap.c')
-CP_SOURCES = ('wfm2_cp_hooks.S', 'wfm2_cp.c', 'wfm2_cp_boot_map.S')
-CP_FILES = (*CP_SOURCES, 'wfm2_cp_loader.S')
+CP_SOURCES = ('wfm2_cp_hooks.S', 'wfm2_cp.c')
+CP_FILES = (*CP_SOURCES, 'wfm2_cp_late_loader.S')
 
 NATIVE_AP = {
     'ap_plt_memcpy': 0x016d9770,
@@ -63,6 +70,7 @@ NATIVE_AP = {
     'ap_native_setup_cont': 0x01846600,
     'ap_native_update_cont': 0x018466d8,
     'wfm2_native_081b_val': 0x07f23770,
+    'wfm2_native_081d_val': 0x07f237b0,
     'wfm2_native_lang_val': 0x07f22318,
     'wfm2_native_direction_val': 0x08014ed8,
     'wfm2_native_mapping_val': 0x07f16f80,
@@ -71,6 +79,8 @@ NATIVE_AP = {
 AP_REQUIRED_SYMBOLS = (
     'wfm2_val_081b',
     'wfm2_text_hook',
+    'wfm2_lcd_hist_disp_hook',
+    'wfm2_evf_hist_disp_hook',
     'wfm2_ap_on_notify',
     'wfm2_ap_setup_entry',
     'wfm2_ap_update_entry',
@@ -81,6 +91,35 @@ AP_MENU_PROD16_PATCHES = (
     (0x05839844, 0x05849844, 'desc_0443_prod16', '0000', '0100'),
     (0x03f5aae4, 0x03f5aae4, 'row0_On_prod16', '0000', '0100'),
     (0x03f5ab64, 0x03f5ab64, 'row1_Off_prod16', '0000', '0100'),
+    (0x0586da44, 0x0587da44, 'desc_0446_prod16', '0000', '0100'),
+    (0x03fa37e4, 0x03fa37e4, 'row0_0446_On_prod16', '0000', '0100'),
+    (0x03fa3864, 0x03fa3864, 'row1_0446_Off_prod16', '0000', '0100'),
+)
+
+AP_MENU_STRID_PATCHES = (
+    (0x03fa3788, 0x03fa3788, 'row0_0446_On_strid', '13621c02', '24a00002'),
+    (0x03fa3808, 0x03fa3808, 'row1_0446_Off_strid', '11621c02', '0fa00002'),
+    # 互换 0x446 的开/关参数值（row0 开=1，row1 关=0），使出厂/NVRAM 默认值 0 对应「关」
+    (0x03fa37b4, 0x03fa37b4, 'row0_0446_On_val', '00000000', '01000000'),
+    (0x03fa3834, 0x03fa3834, 'row1_0446_Off_val', '01000000', '00000000'),
+    # 将 desc_0446 的 row_count 由原生 9 项缩减为 2 项（仅保留开/关）
+    (0x0586da4c, 0x0587da4c, 'desc_0446_row_count', '09000000', '02000000'),
+    # 4.78：将 0x0446（直方图水平线）由「电源设置选项」(0x3b[1]) 与「显示选项」(0x3a[12]) 的休眠槽 0x0444 互换，
+    # 使其紧邻「波形图显示」(0x0443) 正下方，并同步更新逆向分组/子页映射及清空静态限定标志（静态/视频全可见）
+    (0x0504f838, 0x0505f838, 'group3a_slot12_mkey', '44040000', '46040000'),
+    (0x0504fa10, 0x0505fa10, 'group3b_slot1_mkey', '46040000', '44040000'),
+    (0x03e2988c, 0x03e2988c, 'rev_group_0444', '3a000000', '3b000000'),
+    (0x03e2989c, 0x03e2989c, 'rev_group_0446', '3b000000', '3a000000'),
+    (0x03e1e9d4, 0x03e1e9d4, 'rev_page_0444', '3f010000', '40010000'),
+    (0x03e1e9e4, 0x03e1e9e4, 'rev_page_0446', '40010000', '3f010000'),
+    (0x0586da24, 0x0587da24, 'desc_0446_mode_flags_lo', '01000000', '00000000'),
+    (0x0586da28, 0x0587da28, 'desc_0446_mode_flags_hi', '00000100', '00000000'),
+)
+
+# 互换 Group 0x3a[12] (0x0505f840) 与 Group 0x3b[1] (0x0505fa18) 的描述符指针及其 .rela.dyn addend
+AP_MENU_GROUP_PTR_SWAPS = (
+    (0x0504f840, 0x0505f840, 0x05864f70, 0x0587d9f8, 'group3a_slot12_desc_ptr'),
+    (0x0504fa18, 0x0505fa18, 0x0587d9f8, 0x05864f70, 'group3b_slot1_desc_ptr'),
 )
 
 # MenuBroker 确认分发器（0x01bd9410 -> 0x01bd9348）检查 [desc + 0x90]：
@@ -93,6 +132,8 @@ AP_HOOKS = (
     (0x0352aa60, 'wfm2_ap_on_notify', True, '44bb8697', 'hist_notify'),
     (0x018465fc, 'wfm2_ap_setup_entry', False, 'fd7bbba9', 'vhd_setup'),
     (0x018466d4, 'wfm2_ap_update_entry', False, '010841f9', 'vhd_update'),
+    (0x02146210, 'wfm2_lcd_hist_disp_hook', False, '0100018b', 'lcd_hist_disp_level'),
+    (0x02156e64, 'wfm2_evf_hist_disp_hook', False, '010c018b', 'evf_hist_disp_level'),
 )
 
 NATIVE_CP = {
@@ -285,6 +326,10 @@ def patch_ap(current, stock, assembly):
         if current[file_off:file_off + 2] != bytes.fromhex(before_hex):
             raise ValueError(f'波形图 V2 AP 菜单 prod16 前像不符：{label} @ {file_off:#x}')
 
+    for file_off, _va, label, before_hex, _after_hex in AP_MENU_STRID_PATCHES:
+        if current[file_off:file_off + 4] != bytes.fromhex(before_hex):
+            raise ValueError(f'波形图 V2 AP 菜单 str_id 前像不符：{label} @ {file_off:#x}')
+
     ds_off, _ds_va, ds_label, ds_before_hex, ds_after_hex = AP_MENU_DIRECT_SET_PATCH
     if current[ds_off:ds_off + 1] != bytes.fromhex(ds_before_hex):
         raise ValueError(f'波形图 V2 AP 菜单 direct_set 标志前像不符：{ds_label} @ {ds_off:#x}')
@@ -295,6 +340,23 @@ def patch_ap(current, stock, assembly):
     rela_addend_off = _find_rela_offset(elf, AP_VAL_081B_VA, AP_VAL_081B_STOCK_TARGET)
     if current[rela_addend_off:rela_addend_off + 8] != struct.pack('<q', AP_VAL_081B_STOCK_TARGET):
         raise ValueError(f'波形图 V2 AP .rela.dyn addend 字节不符：{rela_addend_off:#x}')
+
+    val_081d_before = struct.pack('<Q', AP_VAL_081D_STOCK_TARGET)
+    if current[AP_VAL_081D_FILE_OFF:AP_VAL_081D_FILE_OFF + 8] != val_081d_before:
+        raise ValueError(f'波形图 V2 AP 0x081d 校验器指针前像不符：{AP_VAL_081D_FILE_OFF:#x}')
+    rela_081d_addend_off = _find_rela_offset(elf, AP_VAL_081D_VA, AP_VAL_081D_STOCK_TARGET)
+    if current[rela_081d_addend_off:rela_081d_addend_off + 8] != struct.pack('<q', AP_VAL_081D_STOCK_TARGET):
+        raise ValueError(f'波形图 V2 AP 0x081d .rela.dyn addend 字节不符：{rela_081d_addend_off:#x}')
+
+    group_ptr_swap_changes = []
+    for file_off, va, old_ptr, new_ptr, label in AP_MENU_GROUP_PTR_SWAPS:
+        if current[file_off:file_off + 8] != struct.pack('<Q', old_ptr):
+            raise ValueError(f'波形图 V2 AP 菜单分组指针前像不符：{label} @ {file_off:#x}')
+        g_rela_off = _find_rela_offset(elf, va, old_ptr)
+        if current[g_rela_off:g_rela_off + 8] != struct.pack('<q', old_ptr):
+            raise ValueError(f'波形图 V2 AP 菜单分组 .rela.dyn 前像不符：{label} @ {g_rela_off:#x}')
+        group_ptr_swap_changes.append((file_off, struct.pack('<Q', old_ptr), struct.pack('<Q', new_ptr), label))
+        group_ptr_swap_changes.append((g_rela_off, struct.pack('<q', old_ptr), struct.pack('<q', new_ptr), f'{label}_rela'))
 
     for address, _sym, _link, before_hex, label in AP_HOOKS:
         if current[address:address + 4] != bytes.fromhex(before_hex):
@@ -350,9 +412,16 @@ def patch_ap(current, stock, assembly):
             (file_off, bytes.fromhex(before_hex), bytes.fromhex(after_hex), label)
             for file_off, _va, label, before_hex, after_hex in AP_MENU_PROD16_PATCHES
         ),
+        *(
+            (file_off, bytes.fromhex(before_hex), bytes.fromhex(after_hex), label)
+            for file_off, _va, label, before_hex, after_hex in AP_MENU_STRID_PATCHES
+        ),
         (ds_off, bytes.fromhex(ds_before_hex), bytes.fromhex(ds_after_hex), ds_label),
         (AP_VAL_081B_FILE_OFF, val_before, val_after, 'val_081b_fn'),
         (rela_addend_off, struct.pack('<q', AP_VAL_081B_STOCK_TARGET), val_after, 'val_081b_rela'),
+        (AP_VAL_081D_FILE_OFF, val_081d_before, val_after, 'val_081d_fn'),
+        (rela_081d_addend_off, struct.pack('<q', AP_VAL_081D_STOCK_TARGET), val_after, 'val_081d_rela'),
+        *group_ptr_swap_changes,
         (AP_TEXT_HOOK_VA, text_before, aarch64_branch(AP_TEXT_HOOK_VA, symbols['wfm2_text_hook'], link=True), 'text_hook'),
         *(
             (address, bytes.fromhex(before_hex), aarch64_branch(address, symbols[name], link), label)
@@ -597,14 +666,16 @@ def compile_cp(output, code_address=CP_RX_START, *, sources=CP_SOURCES, bindings
     return bytes(code), symbols, commands
 
 
-def patch_cp(current, stock, assembly, *, aspect_desc=None):
+def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
     if hashlib.sha256(stock).hexdigest() != STOCK_CP or len(current) != len(stock):
         raise ValueError('波形图 V2 CP 需要精确 Sony 4.00 原厂 cpapp-b.bin 及等长当前组件')
+    if not veneers or len(veneers) != len(CP_HOOKS):
+        raise ValueError('波形图 V2 CP 需要 5 个常驻区长跳转跳板地址')
     fingerprints = _source_fingerprints(CP_FILES)
     for start, end, label in (
-            (CP_RX_START, CP_RW_LIMIT, '代码槽／状态页'),
-            (CP_LOADER, CP_LOADER_LIMIT, '启动装载器'),
             (CP_SOURCE, CP_SOURCE + 4096, '文件载荷'),
+            (CP_EARLY_LOADER_FILE_VA, CP_EARLY_LOADER_FILE_VA + CP_EARLY_LOADER_MAX, 'ASPECT 尾部早期加载器空隙'),
+            (CP_EARLY_STACK_LO, CP_EARLY_STACK_HI, 'CP 早期启动栈保护区'),
             (CP_ASPECT_DESC_VA, CP_ASPECT_DESC_VA + 8, '裁切状态只读描述符槽')):
         if current[start - CP_BASE:end - CP_BASE] != bytes(end - start):
             raise ValueError(f'波形图 V2 CP {label}已被占用：{start:#x}..{end:#x}')
@@ -614,77 +685,64 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None):
         if current[off:off + 4] != bytes.fromhex(before):
             raise ValueError(f'波形图 V2 CP 钩子前像不符：{address:#x}')
 
-    previous_word = struct.unpack_from('<I', current, 0x6d0)[0]
-    delta = previous_word & 0xffffff
-    delta = (delta ^ 0x800000) - 0x800000
-    previous = 0x1086d0 + 8 + (delta << 2)
-    if previous_word & 0xfe000000 == 0xfa000000:
-        previous = (previous + ((previous_word >> 23) & 2)) | 1
-    elif previous_word & 0xff000000 != 0xeb000000:
-        raise ValueError('波形图 V2 CP 最终映射入口不是 BL／BLX')
-    if previous not in (0x108768, 0x108f21, 0x108f40):
-        raise ValueError('波形图 V2 CP 最终映射器不受支持')
-
     code, symbols, commands = compile_cp(assembly, CP_RX_START)
     payload = code + bytes(4096 - len(code))
     fnv = 2166136261
     for byte in payload:
         fnv = ((fnv ^ byte) * 16777619) & 0xffffffff
     loader, _, loader_commands = compile_cp(
-        Path(assembly) / 'loader', CP_LOADER, sources=('wfm2_cp_loader.S',), bindings={
-            'wfm2_previous_mapper': previous,
-            'wfm2_native_map': 0x108768,
-            'wfm2_native_icache_sync': 0x1081c4,
+        Path(assembly) / 'loader', CP_EARLY_LOADER_VA, sources=('wfm2_cp_late_loader.S',), bindings={
+            'wfm2_native_map': 0x00108768,
+            'wfm2_native_icache_sync': 0x001081c4,
             'wfm2_rx': CP_RX_START,
             'wfm2_source': CP_SOURCE,
             'wfm2_source_nor': 0xd0200000 + CP_SOURCE - CP_BASE,
             'wfm2_payload_fnv': fnv,
         }
     )
-    if CP_LOADER + len(loader) > CP_LOADER_LIMIT:
-        raise ValueError('波形图 V2 CP 启动装载器超过前缀空隙')
+    if len(loader) > CP_EARLY_LOADER_MAX:
+        raise ValueError(f'波形图 V2 CP 早期加载器超限：{len(loader)} > {CP_EARLY_LOADER_MAX}')
     commands += loader_commands
     candidate = bytearray(current)
     patches = []
 
     def put(address, before, after):
         at = address - CP_BASE
-        if len(before) != len(after) or current[at:at + len(before)] != before:
-            raise ValueError(f'波形图 V2 CP 启动前像不符：{address:#x}')
+        if len(before) != len(after) or bytes(candidate[at:at + len(before)]) != before:
+            raise ValueError(f'波形图 V2 CP 写入前像不符：{address:#x}')
         candidate[at:at + len(after)] = after
         patches.append(dict(offset=at, va=address, before=before.hex(), after=after.hex()))
 
+    def arm_bl(src, dst):
+        delta = dst - src - 8
+        assert delta % 4 == 0 and -(1 << 25) <= delta < (1 << 25)
+        return struct.pack('<I', 0xeb000000 | ((delta >> 2) & 0x00ffffff))
+
+    def arm_mov16(reg, imm16, top=False):
+        return struct.pack('<I', (0xe3400000 if top else 0xe3000000) | ((imm16 >> 12) << 16) | (reg << 12) | (imm16 & 0xfff))
+
+    wfm2_call_before = struct.pack('<4I', 0xe320f000, 0xe320f000, 0xe320f000, 0xe320f000)
+    wfm2_call_after = (
+        arm_bl(CP_WFM2_SLOT_VA, 0x001081c4)
+        + arm_mov16(12, CP_EARLY_LOADER_VA & 0xffff, False)
+        + arm_mov16(12, CP_EARLY_LOADER_VA >> 16, True)
+        + struct.pack('<I', 0xe12fff3c)  # blx ip
+    )
+
     put(CP_SOURCE, bytes(4096), payload)
-    put(CP_LOADER, bytes(len(loader)), loader)
+    put(CP_EARLY_LOADER_FILE_VA, bytes(len(loader)), loader)
+    put(CP_WFM2_SLOT_VA, wfm2_call_before, wfm2_call_after)
     if aspect_desc is not None:
         desc_magic, desc_base = aspect_desc
         put(CP_ASPECT_DESC_VA, bytes(8), struct.pack('<II', desc_magic, desc_base))
-    # 沿用已存在的 FL23／滤镜 mapper，保持其数据复制和页权限。
-    delta = CP_LOADER - 0x1086d0 - 8
-    put(0x1086d0, current[0x6d0:0x6d4], struct.pack('<I', 0xfa000000 | ((delta & 2) << 23) | ((delta >> 2) & 0xffffff)))
-    put(0x5f0ba8, bytes.fromhex('002008e3'), bytes.fromhex('002006e3'))
-    if current[0x5f0bbc - CP_BASE:0x5f0bc0 - CP_BASE] != bytes.fromhex('122040e3'):
-        raise ValueError('波形图 V2 CP 二次 unmap 上半字前像不符')
-    boot_window = 0x5e76d8 - CP_BASE
-    boot_before = bytes.fromhex('003094e50c50a0e30000e0e320028de808008de5e80104e3950140e3342700eb')
-    if current[boot_window:boot_window + len(boot_before)] != boot_before:
-        raise ValueError('波形图 V2 CP 后续 BOOT 映射调用前像不符')
-    boot_map_va = symbols['wfm2_cp_boot_map']
-    if boot_map_va & 3:
-        raise ValueError(f'波形图 V2 CP BOOT 映射入口非 4 字节对齐 ARM 指令：{boot_map_va:#x}')
-    delta = boot_map_va - 0x5e76f4 - 8
-    put(0x5e76f4, boot_before[-4:], struct.pack('<I', 0xeb000000 | ((delta >> 2) & 0xffffff)))
 
-    for address, name, link, before in CP_HOOKS:
-        off = address - CP_BASE
-        after = thumb_branch(address, symbols[name], link)
-        candidate[off:off + 4] = after
-        patches.append({
-            'offset': off,
-            'va': address,
-            'before': before,
-            'after': after.hex(),
-        })
+    for (address, name, link, before), veneer_va in zip(CP_HOOKS, veneers):
+        clean_veneer = veneer_va & ~1
+        target_thumb = symbols[name] | 1
+        # Fill veneer's .word 0 target slot (clean_veneer + 4)
+        put(clean_veneer + 4, bytes(4), struct.pack('<I', target_thumb))
+        # Branch from native hook site to veneer in 0x01195080..0x01197000
+        put(address, bytes.fromhex(before), thumb_branch(address, clean_veneer | 1, link))
 
     reverse = bytearray(candidate)
     for row in reversed(patches):
@@ -693,13 +751,15 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None):
         reverse[at:at + len(raw_before)] = raw_before
     if bytes(reverse) != current:
         raise ValueError('波形图 V2 CP 反向补丁审计不匹配')
+    if candidate[CP_EARLY_STACK_LO - CP_BASE:CP_EARLY_STACK_HI - CP_BASE] != bytes(CP_EARLY_STACK_HI - CP_EARLY_STACK_LO):
+        raise ValueError('波形图 V2 CP 污染了早期启动栈区间 [0x109d5c, 0x109f28)')
     if symbols.get('g_wfm2_cp_state') != CP_RW:
         raise ValueError('波形图 V2 CP 状态结构地址与 RW 页首不符')
     if _source_fingerprints(CP_FILES) != fingerprints:
         raise ValueError('波形图 V2 CP 构建期间源码发生变更')
 
     return bytes(candidate), {
-        'operation': 'waveform_display_v2_cp',
+        'operation': 'waveform_display_v2_cp_477',
         'implementation_status': 'OFFLINE_VERIFIED_DEVICE_UNTESTED',
         'camera_io': False,
         'source_sha256': hashlib.sha256(current).hexdigest(),
@@ -712,13 +772,13 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None):
         'aspect_desc_va': CP_ASPECT_DESC_VA,
         'aspect_desc_magic': aspect_desc[0] if aspect_desc is not None else CP_ASPECT_DESC_MAGIC,
         'aspect_desc_base': aspect_desc[1] if aspect_desc is not None else 0,
-        'loader_va': CP_LOADER,
+        'loader_va': CP_EARLY_LOADER_VA,
         'loader_bytes': len(loader),
-        'previous_mapper': previous,
+        'veneers': [hex(v) for v in veneers],
         'payload_source_va': CP_SOURCE,
         'payload_bytes': len(payload),
         'payload_sha256': hashlib.sha256(payload).hexdigest(),
-        'page_table_root': 0x1a3c000,
+        'page_table_root': 0x1aa4000,
         'symbols': symbols,
         'bindings': NATIVE_CP,
         'source_fingerprints': fingerprints,

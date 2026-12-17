@@ -111,8 +111,8 @@ static void setup(unsigned native_list){
 static unsigned char *param(struct entry *map,unsigned n,unsigned type){return map[n].type==type && map[n].param && !(map[n].param&7)?(unsigned char *)(uintptr_t)map[n].param:0;}
 static int resource(struct entry *m,unsigned n,unsigned id,unsigned show){unsigned char *p=param(m,n,2);if(!p)return -1;w32((uintptr_t)p+0x30,id);w64((uintptr_t)p+0x38,0);p[0x2c]=show;return 0;}
 static unsigned visible_row(unsigned row){
- unsigned list[13],n=1,i,at=0,mask=r5_filter_available_mask();list[0]=0;
- for(i=1;i<=12;i++)if(mask&(1u<<(i-1)))list[n++]=i;
+ unsigned list[31],n=1,i,at=0,mask=r5_filter_available_mask();list[0]=0;
+ for(i=1;i<=30;i++)if(mask&(1u<<(i-1)))list[n++]=i;
  for(i=0;i<n;i++)if(list[i]==g.focus)at=i;
  int position=(int)at+(int)row-2;
  return row<5 && position>=0 && (unsigned)position<n?list[position]:~0u;
@@ -125,7 +125,7 @@ static int project(uintptr_t p){
   unsigned n=1,focus=0,mask=r5_filter_available_mask();
   v=param(m,9,0x1c);if(!v)return -1;
   w32((uintptr_t)v+0x30,~0u);w32((uintptr_t)v+0x430,~0u);w32((uintptr_t)v+0x830,R5_FILTER_SHORT_RESOURCE);v[0xc30]=0;
-  for(i=1;i<=12;i++)if(mask&(1u<<(i-1))){
+  for(i=1;i<=30;i++)if(mask&(1u<<(i-1))){
    if(i==g.focus)focus=n;
    w32((uintptr_t)v+0x30+n*4,~0u);w32((uintptr_t)v+0x430+n*4,~0u);
    w32((uintptr_t)v+0x830+n*4,R5_FILTER_SHORT_RESOURCE+i);v[0xc30+n]=0;n++;
@@ -167,7 +167,7 @@ static void close_page(void){
 }
 int r5_filter_parent_refresh425(void){
  uint64_t scratch[0x2e8/8];unsigned selected=r5_filter_selected(),value;
- if(!valid() || selected>12)return -1;
+ if(!valid() || selected>30)return -1;
  /* D9 and main2D7 occupy native presenter layer0. The parent is destroyed
   * on entry; never retain or dereference its old presenter/map. Resolve the
   * committed value through the same native descriptor/row helper used by
@@ -197,7 +197,7 @@ static unsigned finish_command(unsigned state){
  if(state==1 || state==4){g.status=4;return 0;}
  g.pending_sequence=0;
  if(state==2){
-  g.focus=r5_filter_selected();if(g.focus>12)g.focus=0;g.status=0;
+  g.focus=r5_filter_selected();if(g.focus>30)g.focus=0;g.status=0;
   if(g.exit_requested)return_parent();
  }else{g.exit_requested=0;g.status=3;}
  return 1;
@@ -215,8 +215,8 @@ static void submit(unsigned leave){
 }
 static unsigned next(unsigned direction){
  unsigned n=g.focus,mask=r5_filter_available_mask(),i;
- for(i=0;i<13;i++){
-  if(direction){if(n==12)return 0xffffffffu;n++;}
+ for(i=0;i<31;i++){
+  if(direction){if(n==30)return 0xffffffffu;n++;}
   else{if(!n)return 0xffffffffu;n--;}
   if(!n || (mask&(1u<<(n-1))))return n;
  }
@@ -315,7 +315,7 @@ uint64_t r5_filter_controller425(uint64_t i,uint64_t m,uint64_t c,uint64_t s,uin
  object=(uintptr_t)g.controller_storage;
  zero((void *)object,0x308);
  ((F8)A(0x1d2e2f0))(object,m,c,s,p,i,PAGE,l);
- g.controller=object;g.manager=m;g.active=1;g.focus=r5_filter_selected();if(g.focus>12)g.focus=0;
+ g.controller=object;g.manager=m;g.active=1;g.focus=r5_filter_selected();if(g.focus>30)g.focus=0;
  g.status=0;g.pending_sequence=0;g.closing=0;g.exit_requested=0;
  w64(object,(uintptr_t)&g.cvt[2]);return object;
 }

@@ -58,7 +58,7 @@ static int valid_name(const uint8_t *p, unsigned capacity) {
 }
 static int valid_record(const uint8_t *p) {
     unsigned i,g,k; uint32_t last=0;
-    if(u32(p)<1 || u32(p)>12 || !valid_name(p+4,24) ||
+    if(u32(p)<1 || u32(p)>R5F_SLOTS || !valid_name(p+4,24) ||
        !valid_name(p+28,64) || !zeros(p+2447,5)) return 0;
     for(i=0;i<1215;i++){int v=(int8_t)p[1232+i];if(v< -64 || v>63)return 0;}
     for(g=0;g<3;g++)for(i=0;i<8;i++) {
@@ -80,7 +80,7 @@ uint32_t r5f_crc(const uint8_t *p,size_t n){
 static int header_valid(const uint8_t *p,size_t n){
     uint32_t count=u32(p+20),mask=u32(p+24);
     return equal(p,magic,8) && u32(p+8)==4 && u32(p+12)==R5F_HEADER && u32(p+16)==n &&
-       count<=12 && n==R5F_HEADER+(size_t)count*R5F_RECORD && !(mask&~4095u) && !u32(p+28) &&
+       count<=R5F_SLOTS && n==R5F_HEADER+(size_t)count*R5F_RECORD && !(mask&~R5F_MASK) && !u32(p+28) &&
        equal(p+32,model,16) && equal(p+48,base_ap,32) && equal(p+80,base_cp,32) && zeros(p+116,12);
 }
 int r5f_index_bytes(const uint8_t *p,size_t n,struct r5f_index *out){
@@ -104,7 +104,7 @@ static int exact(const struct r5f_reader *reader,uint32_t offset,uint8_t *out,si
 }
 int r5f_read_one(const struct r5f_reader *reader,const struct r5f_index *index,unsigned slot,uint8_t compact[R5F_COMPACT]){
     uint8_t header[R5F_HEADER],record[R5F_RECORD],end;size_t got=0;const struct r5f_entry *entry;
-    if(!reader||!reader->read_at||!index||!compact||slot<1||slot>12||!(index->mask&(1u<<(slot-1))))return -1;
+    if(!reader||!reader->read_at||!index||!compact||slot<1||slot>R5F_SLOTS||!(index->mask&(1u<<(slot-1))))return -1;
     entry=&index->entry[slot-1];
     if(exact(reader,0,header,sizeof(header))||!equal(header,index->header,sizeof(header)))return -1;
     /* Read at EOF once so an appended or truncated replacement cannot pass by
@@ -122,4 +122,4 @@ void r5f_empty(uint8_t out[R5F_HEADER]){
     zero(out,R5F_HEADER);copy(out,magic,8);put32(out+8,4);put32(out+12,R5F_HEADER);put32(out+16,R5F_HEADER);
     copy(out+32,model,16);copy(out+48,base_ap,32);copy(out+80,base_cp,32);put32(out+112,file_checksum(out,R5F_HEADER));
 }
-_Static_assert(sizeof(struct r5f_index)==1284,"parameter-free file index");
+_Static_assert(sizeof(struct r5f_index)==3012,"parameter-free file index");

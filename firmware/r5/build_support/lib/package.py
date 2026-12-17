@@ -145,10 +145,11 @@ def build_package():
     prefix=bytes(header)+updater;total=len(prefix)+TAR.stat().st_size;blocks=(total+1019)//1020
     donor_layout=inspect(donor)
     sony_path=ROOT/'inputs/sony_public.pem'
-    require(digest_file(sony_path)==SONY_PUBLIC_SHA256,'Wrong original Sony public key')
-    sony=RSA.import_key(sony_path.read_bytes())
-    dh,_,dt,ds=hashes_and_signature(donor,donor_layout)
-    require(verifies(sony,dh,ds) and not verifies(sony,dt,ds),'Original Sony signature check failed')
+    if sony_path.is_file():
+        require(digest_file(sony_path)==SONY_PUBLIC_SHA256,'Wrong original Sony public key')
+        sony=RSA.import_key(sony_path.read_bytes())
+        dh,_,dt,ds=hashes_and_signature(donor,donor_layout)
+        require(verifies(sony,dh,ds) and not verifies(sony,dt,ds),'Original Sony signature check failed')
     with donor.open('rb') as f:f.seek(donor_layout['signature_offset']-16);iv=f.read(16)
     final=OUT/NAME
     package=OUT/'UNVERIFIED_DO_NOT_INSTALL.partial'

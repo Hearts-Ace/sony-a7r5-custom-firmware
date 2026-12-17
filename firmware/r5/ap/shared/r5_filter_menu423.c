@@ -116,7 +116,7 @@ const char *r5_filter_menu_text(unsigned id){
  unsigned n;
  const char *sound=r5sound_menu_text(id);if(sound)return sound;
  const char *page=r5_filter_page_text425(id);if(page)return page;
- if(id==R5_FILTER_TITLE_RESOURCE)return "自定义滤镜";
+ if(id==R5_FILTER_TITLE_RESOURCE)return "\xee\x99\xa2自定义滤镜";
  n=id-R5_FILTER_SHORT_RESOURCE;
  if(n<R5_FILTER_ROW_COUNT)return n?r5_filter_short_name(n):"关闭";
  n=id-R5_FILTER_FULL_RESOURCE;

@@ -1,12 +1,12 @@
 {
-  "version": "4.74",
+  "version": "4.78",
   "release_status": "unverified_candidate",
   "passed": false,
   "offline_only": true,
   "device_acceptance_tested": false,
   "components": {
-    "AP": "96d06a09a80a220879d3147bb1272edf22957bee9667d0d62489c837f75a47f8",
-    "CP": "d21740b53e1b113b624127bd5dc1149d8cf02bc9a5289e04acb9710167c519a2",
+    "AP": "04166af18546bae07fcb8041c598f22400bcdd6fa8c4f5ffe954e9d9e14af599",
+    "CP": "028b659f6d74ef820cbf3f677c594b961c7ec0e1c7af7635f1797c20a5f9a4d7",
     "AVCAM": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594",
     "MPR": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
   },
@@ -218,6 +218,8 @@
     "4.73 由 4.67 冻结 ZIP 派生。取景／照片 PreReview 与全量模式设置的回放使用模拟 RAM、MMIO 和受控时序。整机启动、拍摄和录像仍待验证。",
     "4.73 闪烁修复版在 4.67 派生树上修复了 owners.c 的 CLAIMED(0x80000000) 无锁读写竞态与双写重复槽位、grid_owners.c 同类 BUSY 竞态及 grid.c od_grid_live_build 的 index*1620 bank 偏移；实机录像闪烁消除仍需机身实拍复测。",
     "4.74 集成 waveform-display-v2 曝光波形图（已通过 ASP2 0x00bef218->0x01a39498 绑定 4.74 自定义裁切测光并移除 ASP1 死分支）；离线回放全通过，实机 EVF/LCD 流畅度、曝光标定及原生 16:9 网格读出仍需机身验收。",
-    "4.76 基于 4.74 修复竖拍 UI 下曝光波形图左右投影方向（AP 通过 0xe8 WFMO 单向 IPC 将屏幕方向同步至 CP 0x00496022，支持横屏、竖拍 CW90/CCW90、自拍屏 mapping=4 翻转与全画幅/裁切画幅）；离线 Unicorn 端到端验证（波形图 9 项 + AP 690 项 + Filter/Fn/UI 全量回归 + CP 0 UDIV/SDIV）全部通过，实机验收仍待机身测试。"
+    "4.76 基于 4.74 修复竖拍 UI 下曝光波形图左右投影方向（AP 通过 0xe8 WFMO 单向 IPC 将屏幕方向同步至 CP 0x00496022，支持横屏、竖拍 CW90/CCW90、自拍屏 mapping=4 翻转与全画幅/裁切画幅）；离线 Unicorn 端到端验证（波形图 9 项 + AP 690 项 + Filter/Fn/UI 全量回归 + CP 0 UDIV/SDIV）全部通过，实机验收仍待机身测试。",
+    "4.77 在 4.76 基础上集成 A7CR 2.01 AI Auto 主体识别与 A 口 LA-EA5 AF、30 槽自定义滤镜（AP+CP 全链路放开至 1..30 槽）、全 12 区域 GL 模板 R6 ST 三光源（B+A1+A2）及直方图/波形图电子水平线开关（mkey=0x446 / apid=0x081d，默认关闭，row_count=2，覆盖 LCD/EVF Still+Movie+Fallback）；CP 侧 0x0012814c=0x0090d000 保住 0x01aa3000，波形图 V2 迁至 0x01af9000..0x01afb000（栈顶 0x01af8000 留 4 KiB 保护页）；v7 修复早启栈碰撞（统一早启加载器迁至 0x00108f20..0x00108fe8，wfm2_cp_early_loader 迁至 ASPECT 页尾 0x01aa3900，彻底清空 Core 0 早启栈区 [0x00109d5c, 0x00109f28)）。用户已确认 4.77 v7 实机开机及功能正常。",
+    "4.78 在 4.77 v7 基础上保持 CP/AVCAM/MPR 逐字节不变，仅落 3 项 AP 侧菜单与体验修复：（1）将「直方图水平线」(mkey=0x446 / apid=0x081d) 由「电源设置选项」(0x3b[1]) 与「显示选项」(0x3a[12]) 休眠槽 0x444 互换并同步更新逆向分组/子页映射及清空静态限定标志，使其紧邻「波形图显示」(0x443) 正下方且静态/视频全可见；（2）给「自定义滤镜」主菜单标题补上 Sony PUA 静态+动态叠标 \\ue662（UTF-8 \\xee\\x99\\xa2），D9 内页标题保持纯文本；（3）为 24 路静态/动态 Fn BK4 槽位校验器（apid 0x07ad..0x07c4）增加 20 B 包装函数放行私有 MID 0x635，防止后续刷机迁移重置 Fn 槽位。离线构建、反汇编与封装签名明文校验全通过，实机验收仍待机身刷入复测。"
   ]
 }

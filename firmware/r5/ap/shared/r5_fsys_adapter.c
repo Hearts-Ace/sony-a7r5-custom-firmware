@@ -28,7 +28,7 @@ int r5_fsys_open_file(void *context, const char *name, uintptr_t *out) {
     status=r->api.open(r->path,1,&handle);r->last_native_status=status;
     if (status) return R5_IO_ERROR;
     r->handle=handle;r->opened=1;r->remaining=R5_LOOK_MAX+1;
-    r->calls_remaining=64;*out=(uintptr_t)handle;
+    r->calls_remaining=128;*out=(uintptr_t)handle;
     return 0;
 }
 

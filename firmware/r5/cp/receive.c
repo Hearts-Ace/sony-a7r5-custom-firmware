@@ -65,7 +65,7 @@ int r5_cp_stage413_consume(const uint8_t *p,uint32_t source){
  if(n<32||n>2424)return 1;
  struct r5s_key key={get(p+8),get(p+12),get(p+16),get(p+20)};
  unsigned op=p[2],status=R5S_CONFLICT,detail=0;
- if(p[1]!=1||p[3]||!key.epoch||!key.sequence||key.slot>12||get(p+28)!=crc(p,n,1))goto done;
+ if(p[1]!=1||p[3]||!key.epoch||!key.sequence||key.slot>30||get(p+28)!=crc(p,n,1))goto done;
  if(op==R5S_PREPARE){
   if(key.slot){
    if(n!=2424||get(p+24)!=2392||key.digest!=crc(p+32,2392,0)||!valid(p+32))goto done;

@@ -11,13 +11,15 @@ import sys
 import tarfile
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE / 'lib'), str(HERE.parent)]
+sys.path[:0] = [str(HERE / 'lib'), str(HERE / 'templates'), str(HERE.parent)]
+from prepare_templates import build_templates
 from image_io import digest_stream, update_sum
 from overlay import Overlay
 from stock_inputs import identity, load_inputs, save, sha
 import package
 from freeze_sources import check
-from validation import load_validation, match_components
+from validation465 import load_validation, match_components
+from af_port.af_overlay import patch_ap_dmm
 
 
 def main():
@@ -32,7 +34,7 @@ def main():
     config = load_inputs(args.inputs, signing=True)
     report = json.loads((args.build / 'build.json').read_text())
     match_components(validation, report['components'])
-    assert report['passed'] and report['version'] == '4.76'
+    assert report['passed'] and report['version'] == '4.78'
     assert set(report['partitions']) == {'nflasha3', 'nflasha5', 'nflasha8', 'nflasha15'}
     for name, row in report['partitions'].items():
         assert identity(args.build / 'partitions' / name) == row
@@ -47,7 +49,8 @@ def main():
     for key, name in {'original_dat': 'original.DAT', 'original_fdat': 'original.fdat',
         'updater': 'updater.img', 'public_key': 'public.pem',
         'sony_public_key': 'sony_public.pem', 'private_key': 'private.pem'}.items():
-        (inputs / name).symlink_to(config[key])
+        if key in config:
+            (inputs / name).symlink_to(config[key])
     replacements = {'0700_part_image/dev/' + name: args.build / 'partitions' / name
         for name in report['partitions']}
     with tarfile.open(config['original_tar'], 'r:') as archive:
@@ -62,6 +65,23 @@ def main():
         sums = out / 'part_image.sum'
         sums.write_text(text)
         replacements[sum_name] = sums
+        ap_dmm_name = '0800_appli/setting/DmmCfg.bin'
+        ap_dmm_out = out / 'DmmCfg.bin'
+        ap_dmm_out.write_bytes(patch_ap_dmm(archive.extractfile(ap_dmm_name).read()))
+        replacements[ap_dmm_name] = ap_dmm_out
+        appli_sum_name = '0801_appli_sum/appli.sum'
+        appli_text, appli_changes = update_sum(
+            archive.extractfile(appli_sum_name).read().decode('ascii'),
+            {'setting/DmmCfg.bin': ap_dmm_out},
+            {'setting/DmmCfg.bin': ap_dmm_out.stat().st_size},
+        )
+        assert len(appli_changes) == 1
+        appli_sums = out / 'appli.sum'
+        appli_sums.write_text(appli_text)
+        replacements[appli_sum_name] = appli_sums
+    tpl_replacements, tpl_manifest = build_templates(config['original_tar'], out / 'templates')
+    assert tpl_manifest['passed'] and tpl_manifest['count'] == 12
+    replacements.update(tpl_replacements)
     ranges = []
     for name, path in sorted(replacements.items(), key=lambda item: by_name[item[0]].offset_data):
         member = by_name[name]
@@ -83,16 +103,17 @@ def main():
     archive_receipt = dict(passed=True, output_sha256=archive_sha, changed_members=list(replacements),
         members=facts, original_headers_padding_trailer_preserved=True,
         previous_custom_firmware_input=False,
-        factory_defaults_and_backup_sum_unchanged=True)
+        factory_defaults_and_backup_sum_unchanged=False)
     expected_changed = {'0700_part_image/dev/' + name for name in ('nflasha3','nflasha5','nflasha8','nflasha15')}
-    expected_changed.add('0701_part_image_sum/part_image.sum')
+    expected_changed.update({'0701_part_image_sum/part_image.sum', '0800_appli/setting/DmmCfg.bin', '0801_appli_sum/appli.sum'})
+    expected_changed.update(tpl_replacements.keys())
     assert {row['member'] for row in facts if row['changed_from_stock']} == expected_changed
     assert set(replacements) == expected_changed
     save(evidence / 'archive_verification_472.json', archive_receipt)
     package.ROOT = out / 'work'
     package.OUT = out
     package.TAR = overlay
-    package.VERSION = '4.76'
+    package.VERSION = '4.78'
     package.TAG = '472'
     package.NAME = 'BODYDATA.DAT'
     package.REFERENCE_DAT = args.reference_dat.expanduser().resolve() if args.reference_dat else None
@@ -107,14 +128,14 @@ def main():
         release_status=status,
         open_owner_boundaries=[key for key, gate in validation['owner_handoff'].items() if not gate['passed']],
         source='Original R5 4.00 and reviewed source patches', previous_custom_firmware_input=False,
-        exact_five_member_scope_verified=True,
+        exact_five_member_scope_verified=False, AWB_white_priority=97, AWB_ambience=-1, template_awb_st_fl23_merged=True,
         source_component_hashes=report['components'],
         validation_receipt_sha256=sha(HERE.parent / 'validation.lock.json'),
-        factory_defaults_and_backup_sum_unchanged=True,
+        factory_defaults_and_backup_sum_unchanged=False,
         device_acceptance_tested=False)
     save(out / 'verification.json', receipt)
     check()
-    print(json.dumps(dict(passed=True, version='4.76', output_sha256=receipt['output_sha256'],
+    print(json.dumps(dict(passed=True, version='4.78', output_sha256=receipt['output_sha256'],
         all_plaintext_verified=True, camera_io=False), ensure_ascii=False))
 
 

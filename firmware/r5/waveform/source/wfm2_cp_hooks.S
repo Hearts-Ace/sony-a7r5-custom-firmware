@@ -25,7 +25,8 @@ wfm2_cp_vsync_arm_hook:
     bl      wfm2_cp_override_vsync_arm
     pop     {r1, lr}
     mov     r4, r0
-    b.w     cp_native_vsync_arm_cont
+    ldr     pc, =cp_native_vsync_arm_cont
+    .ltorg
 
 /* 3. VDF histogram divider clamp hook at 0x006a47ec (BL, replaces: ldrb.w r0, [sb, #0x1cd] = 99f8cd01) */
 .section .text.wfm2_cp_vdf_div_hook, "ax", %progbits
@@ -47,7 +48,8 @@ wfm2_cp_vdf_div_hook:
 wfm2_cp_notify_hook:
     mov     r1, fp
     bl      wfm2_cp_pack_notify
-    b.w     cp_native_notify_cont
+    ldr     pc, =cp_native_notify_cont
+    .ltorg
 
 /* 5. CP queue 0x90030001 early AP->CP orientation intercept at 0x00496022 (B.W, replaces: bic r0, r5, #0xf0000000 = 25f07040) */
 .section .text.wfm2_cp_orient_rx_hook, "ax", %progbits
@@ -68,5 +70,5 @@ wfm2_cp_orient_rx_hook:
     ldr     pc, =0x0049606f
 1:
     bic     r0, r5, #0xf0000000
-    b.w     cp_native_orient_rx_cont
+    ldr     pc, =cp_native_orient_rx_cont
     .ltorg

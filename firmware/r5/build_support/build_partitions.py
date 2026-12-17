@@ -15,7 +15,8 @@ import sys
 import tarfile
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE / 'vendor'), str(HERE / 'lib')]
+sys.path[:0] = [str(HERE / 'vendor'), str(HERE / 'lib'), str(HERE.parent)]
+from af_port.af_overlay import patch_adam_partition, patch_cp_dmm
 from a7r5dat.ext2_patch import reader
 from a7r5dat.fat import FatImage
 from partition_support import patch_partition, verify_lut_layout
@@ -66,7 +67,7 @@ def main():
     parser.add_argument('--inputs', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--e2fsck', type=Path, default=Path('/opt/homebrew/opt/e2fsprogs/sbin/e2fsck'))
-    for name in ('ap', 'cp', 'avcam', 'mpr', 'resources'):
+    for name in ('ap', 'cp', 'avcam', 'mpr', 'resources', 'donor-cache'):
         parser.add_argument('--' + name, type=Path, required=True)
     args = parser.parse_args()
     assert __debug__, 'Do not run with python -O'
@@ -88,8 +89,12 @@ def main():
     assert hashlib.sha256(before).hexdigest() == layout_receipt['sha256']
     layout.unlink()  # Reproducible temporary layout, already verified and held in memory.
     fs = reader(before)
+    donor_dir = args.donor_cache.expanduser().resolve()
+    donor_nab = (donor_dir / 'default.nab').read_bytes()
+    donor_adam = (donor_dir / 'adam_app.bin').read_bytes()
     replacements = {path: (fs.read_inode(fs.walk(path)), components[key].read_bytes())
         for path, key in (('/lib/appFw.so', 'AP'), ('/lib/libmpr.so', 'MPR'))}
+    replacements['/data/ai_dict/default/default.nab'] = (fs.read_inode(fs.walk('/data/ai_dict/default/default.nab')), donor_nab)
     for row in resources['files']:
         path = '/share/app/' + row['name']
         original = fs.read_inode(fs.walk(path))
@@ -108,16 +113,18 @@ def main():
     save(evidence / 'nflasha15.json', receipt)
     with tarfile.open(config['original_tar'], 'r:') as archive:
         raw_n3 = archive.extractfile('0700_part_image/dev/nflasha3').read()
+    raw_n3_adam = patch_adam_partition(raw_n3, donor_adam)
+    raw_n8_dmm = patch_cp_dmm(config['stock_nflasha8'].read_bytes())
     for part, raw, name, key in (
-        ('nflasha3', raw_n3, '/av-cam.bin', 'AVCAM'),
-        ('nflasha8', config['stock_nflasha8'].read_bytes(), '/cpapp-b.bin', 'CP')):
+        ('nflasha3', raw_n3_adam, '/av-cam.bin', 'AVCAM'),
+        ('nflasha8', raw_n8_dmm, '/cpapp-b.bin', 'CP')):
         payload, receipt = fat_replace(raw, name, components[key].read_bytes())
         target = parts / part
         target.write_bytes(payload)
         receipt.update(identity(target))
         save(evidence / (part + '.json'), receipt)
     apply_recipe(config['stock_nflasha5'], parts / 'nflasha5', 'nflasha5')
-    report = dict(passed=True, version='4.76', camera_io=False,
+    report = dict(passed=True, version='4.78', camera_io=False,
         source='Original R5 4.00 plus declared component/layout patches',
         previous_custom_firmware_input=False,
         components={key: identity(path) for key, path in components.items()},

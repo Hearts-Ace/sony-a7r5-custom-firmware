@@ -116,10 +116,21 @@ def main():
     delta=(0x5959000//4096)-((wrapper+32)//4096);assert -(1<<20)<=delta<(1<<20)
     adrp=0x90000000|((delta&3)<<29)|(((delta>>2)&0x7ffff)<<5)
     secondary=struct.pack('<8I',0x7100003f|(0x635<<10),0x540000a0,0x7100003f|(0x636<<10),0x54000060,0x7100003f|(0x637<<10),0x54000061,0x2a0103e0,0xd65f03c0)+struct.pack('<I',adrp)+branch(wrapper+36,entry+4)
-    final_rx_size=at+len(secondary);assert final_rx_size<=CAPACITY
-    edit(rxfile+at,secondary,bytes(len(secondary)));edit(off(entry),branch(entry,wrapper),bytes.fromhex('20ec01f0'))
+    # Whitelist private MID 0x635 in Still/Movie Fn BK4 slot validator (apid 0x07ad..0x07c4)
+    # so firmware updates do not reset Custom Filter out of user Fn slots.
+    fn_val_at=align(at+len(secondary),16);fn_val_va=RX+fn_val_at;fn_val_orig=0x2905360
+    fn_slot_val=struct.pack('<2I',0x7100001f|(0x635<<10),0x54000040)+branch(fn_val_va+8,fn_val_orig,False)+struct.pack('<2I',0x52800020,0xd65f03c0)
+    final_rx_size=fn_val_at+len(fn_slot_val);assert final_rx_size<=CAPACITY
+    edit(rxfile+at,secondary,bytes(len(secondary)),'secondary_mid_identity');edit(off(entry),branch(entry,wrapper),bytes.fromhex('20ec01f0'),'secondary_mid_hook')
+    edit(rxfile+fn_val_at,fn_slot_val,bytes(len(fn_slot_val)),'fn_slot_val_0635')
+    for fn_apid in range(0x07ad,0x07c5):
+        fva=0x05557088+fn_apid*0x18;exp_set=0x083f29e0 if fn_apid<0x07b9 else 0x083f29a8
+        assert struct.unpack_from('<Q',image,off(fva+8))[0]==exp_set,hex(fn_apid)
+        ri,rinfo,radd=relindex[fva];assert rinfo==1027 and radd==fn_val_orig,hex(fn_apid)
+        edit(off(fva),struct.pack('<Q',fn_val_va),struct.pack('<Q',fn_val_orig),f'fn_val_ptr_{fn_apid:#x}')
+        edit(rel['sh_offset']+ri*24+16,struct.pack('<q',fn_val_va),struct.pack('<q',fn_val_orig),f'fn_val_rela_{fn_apid:#x}')
     finalelf=ELFFile(io.BytesIO(image));index=next(i for i,s in enumerate(finalelf.iter_segments())if s['p_type']=='PT_LOAD'and s['p_vaddr']==RX)
-    edit(finalelf['e_phoff']+index*56+32,struct.pack('<QQ',at+len(secondary),at+len(secondary)))
+    edit(finalelf['e_phoff']+index*56+32,struct.pack('<QQ',final_rx_size,final_rx_size),None,'rx_phdr_size')
     image,fn_report=apply_fn_patch(image);changes += [dict(offset=r['file_offset'],before=r['before'],after=r['after'])for r in fn_report['patches']]
     reverse=bytearray(image[:len(raw)])
     for row in reversed(changes):
@@ -134,6 +145,6 @@ def main():
     for name in ['.dynsym','.dynstr','.init_array','.fini_array']:assert elf.get_section_by_name(name).data()==finalelf.get_section_by_name(name).data()
     (out/'appFw.so').write_bytes(image);(out/'runtime_rx.bin').write_bytes(code);(out/'runtime_extra_rx.bin').write_bytes(extra['data'])
     save(out/'module_audit.json',dict(**audit,commands=commands,section_gc=gc,extra_rx_bytes=len(extra['data']),sources={str(p.relative_to(HERE)):sha(p)for p in sorted(set(main_sources+[sound_menu]+sound_sources))}))
-    save(out/'ap_build.json',dict(passed=True,version='4.76',sha256=digest(image),bytes=len(image),stock_recipe=baseline_report,reverse_to_baseline_exact=True,patches=changes,menu_parent=menu_report,fn=fn_report,rx_bytes=final_rx_size,bss_bytes=memory,all_features_linked_once=True,legacy_bank_flow_present=False,device_tested=False))
-    print(json.dumps(dict(passed=True,version='4.76',AP_sha256=digest(image),bytes=len(image),rx_bytes=final_rx_size,bss_bytes=memory)))
+    save(out/'ap_build.json',dict(passed=True,version='4.78',sha256=digest(image),bytes=len(image),stock_recipe=baseline_report,reverse_to_baseline_exact=True,patches=changes,menu_parent=menu_report,fn=fn_report,rx_bytes=final_rx_size,bss_bytes=memory,all_features_linked_once=True,legacy_bank_flow_present=False,device_tested=False))
+    print(json.dumps(dict(passed=True,version='4.78',AP_sha256=digest(image),bytes=len(image),rx_bytes=final_rx_size,bss_bytes=memory)))
 if __name__=='__main__':main()

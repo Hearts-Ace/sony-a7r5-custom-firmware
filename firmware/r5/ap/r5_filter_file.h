@@ -4,7 +4,9 @@
 #include <stddef.h>
 #define R5F_HEADER 128u
 #define R5F_RECORD 2452u
-#define R5F_MAX (R5F_HEADER + 12u*R5F_RECORD)
+#define R5F_SLOTS 30u
+#define R5F_MASK 0x3fffffffu
+#define R5F_MAX (R5F_HEADER + R5F_SLOTS*R5F_RECORD)
 #define R5F_COMPACT 2392u
 struct r5f_entry {
     uint32_t offset, crc;
@@ -14,7 +16,7 @@ struct r5f_entry {
 struct r5f_index {
     uint8_t header[R5F_HEADER];
     uint32_t mask;
-    struct r5f_entry entry[12];
+    struct r5f_entry entry[R5F_SLOTS];
 };
 struct r5f_reader {
     void *context;

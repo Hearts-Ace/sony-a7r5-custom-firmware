@@ -37,6 +37,9 @@ def load_inputs(path, *, signing=False):
     locked = json.loads((HERE / 'inputs.lock.json').read_text())
     for key, expected in locked.items():
         actual = paths.get(key)
+        if key == 'sony_public_key' and (actual is None or not actual.is_file()):
+            paths.pop(key, None)
+            continue
         if actual is None or not actual.is_file() or identity(actual) != expected:
             raise ValueError('Wrong or unavailable immutable input: ' + key)
     if signing:

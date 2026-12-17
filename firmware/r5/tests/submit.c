@@ -81,5 +81,16 @@ int main(void)
     r5g_drop(&s.pool,&pending_gamma);
     r5g_drop(&s.pool,&photo);
     assert(r5g_collect(&s.pool,dispose) == 3 && allocs==releases);
-    puts("PASS: prepare/accept, native identity, duplicate, stale, failure, pressure, Off");
+    /* Verify 30-slot boundary: slot 30 accepted, slot 31 rejected */
+    struct r5s_key s30={3,1,30,300}, s31={3,2,31,310};
+    unsigned v30=30; uint32_t c30=0;
+    assert(r5s_prepare(&s,s31,&v30,make,dispose,&test) == R5S_CONFLICT);
+    assert(r5s_prepare(&s,s30,&v30,make,dispose,&c30) == R5S_OK);
+    assert(native(&s,c30,R5S_QUEUE_AP) == R5S_OK);
+    struct r5g_lease l30=read_value(&s,30);
+    r5g_drop(&s.pool,&l30);
+    assert(r5s_prepare(&s,(struct r5s_key){4,1,0,0},0,make,dispose,&cf) == R5S_OK);
+    assert(native(&s,cf,R5S_QUEUE_AP) == R5S_OK);
+    assert(r5g_collect(&s.pool,dispose) == 1 && allocs==releases);
+    puts("PASS: prepare/accept, native identity, duplicate, stale, failure, pressure, Off, 30-slot");
 }
