@@ -40,8 +40,8 @@ test('does not serve a partial tree or silently hide rate limits',async()=>{
 test('does not fetch or expose repository bundles in the page catalog',async()=>{
  const ids=Array.from({length:12},(_,i)=>'F'+i),files={};
  for(const id of ids){files[`filters/A/${id}.json`]=filter(id);files[`filters/A/${id}.bin`]='BIN';}
- files['filter-bundles/常用十二款.bin']='BIN';
- files['filter-bundles/常用十二款.json']={schema:'r5-filter-bundle/1',name:'常用十二款',filters:ids,sha256:hash};
+ files['filter-bundles/常用十五款.bin']='BIN';
+ files['filter-bundles/常用十五款.json']={schema:'r5-filter-bundle/1',name:'常用十五款',filters:ids,sha256:hash};
  const mock=server(files),result=await loadFilterCatalog(mock);assert.equal(result.catalog.length,12);
  assert.equal('bundle' in result,false);
  assert.equal(mock.requests.some(r=>r.url.includes('/filter-bundles/')),false);

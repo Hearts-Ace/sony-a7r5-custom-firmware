@@ -1,0 +1,26 @@
+{
+  "schema": "r5-filter-bundle/1",
+  "id": "standard-15",
+  "name": "常用十五款",
+  "description": "富士十二款（CC、NC、RA、EBB、PV、FC、NH、VN、NS、NN、AS、ET）、理光正片与负片（RP、RN）、柯达金 200（Kodak_Gold200），按此顺序对应相机槽位。",
+  "filters": [
+    "CC",
+    "NC",
+    "RA",
+    "EBB",
+    "PV",
+    "FC",
+    "NH",
+    "VN",
+    "NS",
+    "NN",
+    "AS",
+    "ET",
+    "RP",
+    "RN",
+    "Kodak_Gold200"
+  ],
+  "sha256": "c98db331decd02f78e2760c884971ffa43eab35df9308c9a7c9ef38a7a1eb6b1",
+  "updated": "2026-12-19",
+  "camera_tested": false
+}

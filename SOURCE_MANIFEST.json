@@ -21,5 +21,5 @@
   "filter_source": "https://github.com/Hearts-Ace/sony-a7r5-custom-firmware/tree/main/filters",
   "slot_readback_and_unlock": "tools/r5-slots/README.md",
   "audio_packs": "sounds/README.md",
-  "current_filter_bundle": "filter-bundles/常用十二款.bin"
+  "current_filter_bundle": "filter-bundles/常用十五款.bin"
 }

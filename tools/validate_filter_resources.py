@@ -12,7 +12,7 @@ def decode(blob):
     assert blob[:8] == b'R5CUST4\0', 'Expected filter protocol v4'
     version, header, size, count = struct.unpack_from('<4I', blob, 8)
     assert version == 4 and header == 128 and size == len(blob) == 128 + count * 2452
-    assert 1 <= count <= 12
+    assert 1 <= count <= 30
     check = bytearray(blob)
     checksum = struct.unpack_from('<I', check, 112)[0]
     struct.pack_into('<I', check, 112, 0)
@@ -59,12 +59,12 @@ def validate(root):
             assert not preview.is_absolute() and '..' not in preview.parts and preview.parts[0] == 'filters'
             assert (root / preview).is_file()
         ids[item['id']] = entries[0]; names.add(item['short_name'])
-    path = root / 'filter-bundles/常用十二款.json'
+    path = root / 'filter-bundles/常用十五款.json'
     item = json.loads(path.read_text(encoding='utf-8'))
     blob = path.with_suffix('.bin').read_bytes()
     entries = decode(blob)
-    assert item['schema'] == 'r5-filter-bundle/1' and len(item['filters']) == len(entries) == 12
-    assert len(set(item['filters'])) == 12
+    assert item['schema'] == 'r5-filter-bundle/1' and len(item['filters']) == len(entries) == 15
+    assert len(set(item['filters'])) == 15
     assert hashlib.sha256(blob).hexdigest() == item['sha256'] and baseline == blob[32:112]
     for name, record in zip(item['filters'], entries):
         assert record[4:] == ids[name][4:], f'Bundle differs from current single filter: {name}'
@@ -72,7 +72,7 @@ def validate(root):
     assert info['schema'] == 'r5-simulation-error/1'
     assert all(math.isfinite(info[k]) and info[k] >= 0 for k in ['mean', 'p95', 'maximum', 'samples'])
     assert isinstance(info['scope'], str) and info['scope'].strip()
-    print(f'Validated {len(ids)} current filters and twelve-filter bundle')
+    print(f'Validated {len(ids)} current filters and 15-filter bundle')
 
 
 if __name__ == '__main__':

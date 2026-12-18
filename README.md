@@ -14,7 +14,7 @@
 - 在线资源库支持 R5 选择滤镜并下载整合 BIN，C2/M4 单滤镜下载，以及快门声试听、下载与转换。
 - [当前单滤镜目录](filters/README.md)：按网页分类保存，每款只保留最新 BIN 与描述 JSON
 - [声音安装与文件目录](sounds/README.md) · [全部声音 ZIP](sounds/R5-Sounds-4.55.zip)
-- [常用十二款合并包](filter-bundles/常用十二款.bin) · [槽位说明](filter-bundles/常用十二款.json)
+- [常用十五款合并包](filter-bundles/常用十五款.bin) · [槽位说明](filter-bundles/常用十五款.json)
 
 本项目以魔改线方案为主，不再提供macOS刷写工作台；六槽工具仅用于独立读取和限定设置修复，固件本身不自动补槽。
 
