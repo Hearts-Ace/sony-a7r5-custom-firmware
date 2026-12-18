@@ -1,20 +1,24 @@
-# R5 4.78：AI Auto + A 口 AF、30 槽自定义滤镜与直方图水平线
+# Sony A7R V 4.76：稳定版审计与加固候选
 
-4.78 是本仓库唯一构建版本。构建从官方 R5 4.00 与 A7CR 2.01 供体输入开始，基础配方和当前补丁均随源码提供。在 4.76 基础上集成 A7CR 2.01 AI Auto 主体识别与 A 口 LA-EA5 自动对焦、30 槽自定义滤镜（含 `\ue662` 相机+录像叠标与 Fn 24 槽跨版本保持）、全 12 区域 GL 模板 R6 ST 三光源（B+A1+A2）、实时曝光波形图 V2（迁至 `0x01af9000..0x01afb000`，统一早启加载器位于 `0x00108f20..0x00108fe8` 避开 Core 0 早启栈）及位于「显示选项 → 波形图显示」正下方的「直方图水平线」开关。纵横比与双格式存储继续采用参考 R5 的 `audit-fixes-20261123` 方案，保留自定义滤镜、FL2/FL3、快门声音、Fn、取景与回放功能。
+基于 `flicker-fix-473`（4.73）派生，以官方 R5 4.00 原始固件为唯一二进制输入，不以任何历史定制固件作为构建输入。
 
-从仓库根目录运行以下命令。使用 Python 3.9 或更新版本、Clang 和 e2fsck，并根据 [输入示例](inputs.example.json) 准备与 [输入锁](build_support/inputs.lock.json) 匹配的原厂资料、A7CR 2.01 供体与外部签名材料。构建输出须位于源码目录之外的新目录。
+## 相对 4.73 的全部实证修复与清理
 
-```sh
-python3 -m pip install -r firmware/r5/requirements.txt
-A7R5_TOOLBOX_CORE=/path/to/A7R5-Toolbox/core \
-python3 -B firmware/r5/build.py \
-  --inputs /absolute/inputs.local.json \
-  --a7cr-dat /absolute/BODYDATA-a7cr.DAT \
-  --donor-cache /absolute/a7cr_201_donor \
-  --output /absolute/new-output \
-  --stage all
-```
-
-[构建与封装说明](build_support/README.md)包含 `--stage components` 和可选的 `--reference-dat` 用法。正常构建直接生成 `package/BODYDATA.DAT`。源码、输入和组件由各自的锁文件核验。
-
-离线回放、封包核验及独立重建见 [4.78 验证摘要](../../publication/4.78/validation.json)。离线回放未覆盖真实的显示时序和物理双卡。
+1. **自定义滤镜（CP）**
+   - `cp/grid_owners.c`：修复 `replace()` 多核并发首次插槽时的重复槽位 TOCTOU 竞态（改为单次遍历 `find(addr, &empty)` + 单次 CAS 失败重查）。
+   - `cp/grid_owners.c`：修复 `od_grid_forget_range()` 跳过 `BUSY` 瞬态槽位导致的野地址与代际引用泄漏。
+   - `cp/grid_owners.h`：移除未使用的 `reserved` 字段（BSS 192 B → 128 B）。
+   - `cp/control.h`、`cp/grid.c`：按官方 4.00 `0x2312f4..0x23134c` 语义将 `OD_STATE->grid_built` 扩展为 `[4][3]`（按 `camera` 与 `index = 0..2` 分别跟踪 3 块 1,620 B 缓冲区），补齐 `index < 3` 校验，并全面原子化读写与释放屏障。
+   - `cp/receive.c`：精简与 AP `r5_filter_file.c` 重复的 `name_valid()` UTF-8 码点解码（保留非空、无控制字符、NUL 结尾、尾部清零及全部参数/CRC32 校验）；叠加 `aspect_resident.S` 与 `r5_sound_guard_hooks.S` 死代码清理，CP 常驻区占用降至 **7,952 / 8,064 B**（裕量 112 B）。
+2. **扩展裁切比例（AP / AVCAM / MPR）**
+   - `ap/shared/r5_aspect_persist.c`：修复 `r5_aspect_save()` 并发保存直接返回 `-7` 丢弃最新选择的隐患，改为原子暂存最新值由持锁线程补写落盘。
+   - `ap/shared/r5_aspect_menu.c`：将 `initialized` 标志改为原子 acquire/release。
+   - `ap/shared/ap_playback_zoom.S`：为 `aspect_playback_zoom_eligible` 入口增加 `cbz x0, .Lineligible` 空指针保护。
+   - `build_support/nonfilter/source/avcam_heif.c`、`mpr_jpeg_metadata.c`、`mpr_raw_metadata.c` 与 `ap/shared/ap_playback_zoom.S`、`ap_still_size.S`、`ap_playback_badge.S`：统一补齐 APS-C S 档（`3120×2080`）对应的 4 组精确裁切尺寸（`3120×1928`、`3120×1304`、`2608×2080`、`3120×1688`）。
+3. **自定义音频（AP）**
+   - `ap/shared/r5sound_runtime.c`：`run.fault` 与 `run.token` 跨线程读写原子化；清理恒 0 死三目分支与重复 `r5ss_configure()`。
+   - `ap/shared/r5sound_store.c`：`read_file()` / `remove_file()` 补齐 `d->api.error_number()` 空指针保护。
+   - `ap/shared/r5_shutter_scheduler.c`：`r5ss_expose()` 对 `s->fault` 改为原子 acquire 加载。
+   - `ap/shared/r5_shutter_ap.c`：删除未使用的死变量 `exposure_serial`。
+4. **验证管线**
+   - `run_checks.py`：纳入 CP 侧 `tests/generation.c` 与 `tests/submit.c`（ASan + UBSan）。

@@ -2,6 +2,7 @@
  * global resources or changes to the factory Creative Look model. */
 #include "r5_filter_menu423.h"
 #include "r5_sound_menu437.h"
+#include "r5_lenswb.h"
 #include <stdint.h>
 #include <stddef.h>
 extern char r5_filter_page_anchor[];
@@ -290,13 +291,19 @@ static uint64_t sound_menu_event(uint64_t controller,uint64_t message,uint64_t c
  uint64_t result=((F3)A(original))(controller,message,code);
  if(code==0x20f0000u&&controller&&r32(controller+0x178)==scene){
   unsigned id=mid();
-  uintptr_t presenter=(id==R5SOUND_MENU_ID||id==R5SOUND_VOLUME_MENU_ID)?sound_parent_presenter(controller,scene,table,update):0;
-  if(presenter&&r5sound_menu_gui_changed()){
-   ((F2)A(0x1bdfb0c))(controller,R5SOUND_MENU_ID);
-   ((F2)A(0x1bdfb0c))(controller,R5SOUND_VOLUME_MENU_ID);
-   /* This scene's original update projects both committed text and blocked
-    * state through its existing native widgets and current visible window. */
-   ((F2)A(update))(presenter,1);
+  uintptr_t presenter=sound_parent_presenter(controller,scene,table,update);
+  if(presenter){
+   unsigned dirty=0;
+   if((id==R5SOUND_MENU_ID||id==R5SOUND_VOLUME_MENU_ID)&&r5sound_menu_gui_changed()){
+    ((F2)A(0x1bdfb0c))(controller,R5SOUND_MENU_ID);
+    ((F2)A(0x1bdfb0c))(controller,R5SOUND_VOLUME_MENU_ID);
+    dirty=1;
+   }
+   if(r5_lenswb_menu_gui_changed()){
+    ((F2)A(0x1bdfb0c))(controller,R5_LENSWB_MENU_ID);
+    dirty=1;
+   }
+   if(dirty)((F2)A(update))(presenter,1);
   }
  }
  return result;

@@ -1,0 +1,81 @@
+{
+  "version": "4.80",
+  "release_status": "unverified_candidate",
+  "base_firmware": "Original R5 4.00",
+  "build_entry": "firmware/r5/build.py",
+  "source_files": 226,
+  "source_lock_sha256": "1faa4fb9852af07ca7d90917571ba6778af7a1ce01d7c7c1af02f8225c9db1ca",
+  "validation_receipt_sha256": "87582348c8d8713ada615ef819cad4ee86de9c5ba6c99dccd7e448c594151c81",
+  "previous_custom_firmware_input": false,
+  "aspect_reference": {
+    "name": "custom-aspect-ratios.zip",
+    "revision": "audit-fixes-20261123",
+    "sha256": "cc79fcb6d320172978770135449da7f93a13c9e488d2b0847eea9b6facb9d698"
+  },
+  "output_sha256": "60dc5dd98de78f5ac7f84c80b039924b31f191ae0529bb98c634e41021566c96",
+  "output_bytes": 754525608,
+  "saved_signature_valid": true,
+  "tampered_signature_rejected": true,
+  "outer_crc_valid": true,
+  "plaintext_verification": {
+    "independent_library": "PyCryptodome AES; encryption uses cryptography",
+    "plaintext_bytes": 751577088,
+    "decrypted_blocks": 736841,
+    "plaintext_sha256": "792b10658cf25cf63e1528c933264743d3bce36552e0f5e61cb90f6a922279ff",
+    "every_plaintext_byte_matches": true,
+    "all_block_checksums_lengths_flags_and_padding_valid": true
+  },
+  "components": {
+    "AP": {
+      "bytes": 97583104,
+      "sha256": "3e8214576753f15d111909dc9661614e883d3f869d00464b56944e4c1001877f"
+    },
+    "CP": {
+      "bytes": 17617008,
+      "sha256": "ffaba1a57ff7a8af280507f771c3a437665801817692e075107fb82e96332d28"
+    },
+    "AVCAM": {
+      "bytes": 12959384,
+      "sha256": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594"
+    },
+    "MPR": {
+      "bytes": 3607404,
+      "sha256": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
+    }
+  },
+  "partitions": {
+    "nflasha8": {
+      "bytes": 24531968,
+      "sha256": "aaa00a48228b8fdeeb5b62a90410de17e69440e59e71b22ff2104d7587d3d757"
+    },
+    "nflasha15": {
+      "bytes": 410652672,
+      "sha256": "c3eaf38fc1b08bd4141d366fc1702961a881e399d41062e65eeb486e8ee1b781"
+    },
+    "nflasha3": {
+      "bytes": 31803392,
+      "sha256": "4ac4d8946f2ba7def10e87039a238fda004c2e16b60b3fff9de5b33e6f5a1610"
+    },
+    "nflasha5": {
+      "bytes": 243789184,
+      "sha256": "eac727efd7af2142ddd9b8ae22387614eaaaba9dc9f04ce0434bf8e7c766d693"
+    }
+  },
+  "lens_wb_calibration": {
+    "chart_png": "lenswb/lenswb_chart_4patch_a4_300dpi.png",
+    "chart_svg": "lenswb/lenswb_chart_4patch_a4.svg",
+    "sample_bin": "lenswb/LENSWB.BIN",
+    "sample_lens": "Viltrox AF 35/1.2 LAB FE",
+    "sample_r_q8": 250,
+    "sample_b_q8": 270,
+    "sample_crc32": "0xf703bbef"
+  },
+  "limits": [
+    "4.79 fix1 审查修复：将镜头白平衡菜单行 ID 从 0x1660 迁移至 0x1680 并增加编译期区间互斥静态断言；AP 侧增加收包溢出补查标志、发包失败重试、双卡冷启动未就绪卡槽有界等待与 3 次 open 重试，并在置灰时强制将开关设为关闭且持久化；CP 侧 0x00a569bc 出口钩子保存/恢复 r0/r1，将 lwb_active_r/b 合并为原子 uint32_t lwb_active_rb，将 WB 快路径改为零 OSAL 纯内存校验并把 IPC 发包收口至 IPC 线程。",
+    "4.79 fix2 双子智能体独立审计修复：CP 侧修复 wfm2_cp_orient_rx_hook 24B 8字节栈对齐、wfm2_cp_on_lens_wb 严格只读（消除写-写竞态）、LWB_OP_SET_WB 校验 pkt_crc 后再清零 override、lwb_send_notify 返回状态且失败不提交 lwb_last_crc；AP 侧修复冷启动中断后补完初始化 (if cold || !g_boot_done)、丢弃预启动与溢出过期帧避免误清用户「开」设置、以及 commit 复查与 service 落盘前置灰关机不变量兜底。",
+    "4.79 fix3 终审回归修复（CP 逐字节不变）：AP 新增 g_lens_known 标志，仅在收到首次有效 LWB_OP_LENS_NOTIFY 后才允许 service() 自动清零已保存的开状态并写回 eMMC，防止冷启动首个 tick 永久抹除 LENSWB_CFG.BIN=1；仅在 lwb_store_begin() 成功后置 g_boot_done=1；移除 boot() 中跨线程非原子写 g_query_ticks=0。",
+    "4.79 fix4 over-defense cleanup: single-open boot + 2.5s media wait cap, zero-stack wfm2_cp_on_lens_wb (removed lwb_active_crc & per-frame FNV), removed page-cache readback verify, removed g_lens_known/after_rx fallback, collapsed menu_commit & single rx_overflow requery.",
+    "4.80: fix r5_lenswb_boot SD open (direct r5_native_fsys_open A:/LENSWB.BIN instead of R5NATIVE.BIN-only adapter), rename menu to 副厂矫正, and move 0x638 into 镜头补偿 submenu (0x0585ad88) right below 失真补偿 (0xba)."
+  ],
+  "device_acceptance_tested": true
+}

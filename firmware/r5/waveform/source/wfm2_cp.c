@@ -32,7 +32,10 @@ struct wfm2_cp_state {
     uint32_t stale_ticks;                /* Consumer-side consecutive unchanged ticks */
     uint8_t  last_aspect;                /* Producer-side cached ASP2 aspect id */
     uint8_t  screen_orient;              /* AP-synced UI screen orientation (WFM2_ORIENT_*) */
-    uint8_t  pad[2];
+    uint8_t  lwb_active_override;        /* 1 when AP-matched lens WB gain override is active */
+    uint8_t  lwb_has_lens;               /* 1 when E-mount lens has valid ASCII LensModel */
+    uint32_t lwb_last_crc;               /* FNV-1a of last observed BL_LENS_DATA+0x17b (IPC thread) */
+    uint32_t lwb_active_rb;              /* Packed Q8 (b << 16) | r transmittance override (180..350) */
     struct wfm2_wire_frame slots[2] __attribute__((aligned(4)));
 };
 
@@ -175,25 +178,166 @@ static void zero_u16(uint8_t *dst, uint32_t count_u16) {
     }
 }
 
+static uint32_t lwb_get32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8)
+         | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static void lwb_put32(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8);
+    p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24);
+}
+
+static uint32_t lwb_fnv(const uint8_t *p, uint32_t n, uint32_t skip_chk) {
+    uint32_t h = 2166136261u;
+    for (uint32_t i = 0u; i < n; ++i) {
+        uint8_t b = (skip_chk != 0u && i >= 12u && i < 16u) ? 0u : p[i];
+        h ^= b;
+        h *= 16777619u;
+    }
+    return h;
+}
+
+static int lwb_send_notify(uint8_t has_lens, uint32_t lens_crc, const uint8_t name[LWB_NAME_LEN]) {
+    typedef int (*fn_alloc_t)(uint32_t, void **, uint32_t, uint32_t);
+    typedef void (*fn_set_src_t)(void *, uint32_t);
+    typedef int (*fn_send_t)(uint32_t, void *);
+    typedef int (*fn_free_t)(uint32_t, void *);
+    void *allocation = 0;
+    if (((fn_alloc_t)(uintptr_t)0x0053c221u)(WFM2_IPC_AP_SRC, &allocation, LWB_NOTIFY_LEN, 0u) != 0
+        || allocation == 0) {
+        return 0;
+    }
+    uint8_t *q = (uint8_t *)allocation;
+    ((fn_set_src_t)(uintptr_t)0x00baaaa1u)(q, WFM2_IPC_CP_QUEUE);
+    for (uint32_t i = 0u; i < LWB_NOTIFY_LEN; ++i) {
+        q[i] = 0u;
+    }
+    q[0] = LWB_IPC_TAG;
+    q[1] = LWB_IPC_VER;
+    q[2] = LWB_OP_LENS_NOTIFY;
+    q[3] = has_lens;
+    lwb_put32(q + 4u, LWB_MAGIC);
+    lwb_put32(q + 8u, lens_crc);
+    for (uint32_t i = 0u; i < LWB_NAME_LEN; ++i) {
+        q[16u + i] = name[i];
+    }
+    lwb_put32(q + 12u, lwb_fnv(q, LWB_NOTIFY_LEN, 1u));
+    if (((fn_send_t)(uintptr_t)0x0053bb55u)(WFM2_IPC_AP_SRC, q) != 0) {
+        (void)((fn_free_t)(uintptr_t)0x0053c31du)(WFM2_IPC_AP_SRC, q);
+        return 0;
+    }
+    return 1;
+}
+
+static uint32_t lwb_read_lens(uint8_t *out_has_lens, uint8_t name[LWB_NAME_LEN]) {
+    for (uint32_t i = 0u; i < LWB_NAME_LEN; ++i) {
+        name[i] = 0u;
+    }
+    uint8_t has_lens = 0u;
+    uint32_t cur_crc = 0u;
+    uint32_t is_emount = *(const volatile uint32_t *)(uintptr_t)0x0110b420u;
+    uint32_t handshake = *(const volatile uint32_t *)(uintptr_t)0x018c94d0u;
+    const uint8_t *bl = *(const uint8_t * const volatile *)(uintptr_t)0x018c96ecu;
+    if (is_emount == 1u && handshake >= 2u && bl != 0) {
+        const volatile uint8_t *raw = (const volatile uint8_t *)(bl + 0x17bu);
+        uint32_t len = 0u;
+        uint32_t bad = 0u;
+        while (len < LWB_NAME_LEN) {
+            uint8_t c = raw[len];
+            if (c == 0u) break;
+            if (c < 0x20u || c >= 0x7fu) { bad = 1u; break; }
+            name[len++] = c;
+        }
+        if (bad == 0u) {
+            while (len > 0u && name[len - 1u] == (uint8_t)' ') {
+                name[--len] = 0u;
+            }
+            if (len > 0u) {
+                has_lens = 1u;
+                cur_crc = lwb_fnv(name, LWB_NAME_LEN, 0u);
+                if (cur_crc == 0u) cur_crc = 1u;
+            }
+        } else {
+            for (uint32_t i = 0u; i < LWB_NAME_LEN; ++i) name[i] = 0u;
+        }
+    }
+    if (out_has_lens != 0) {
+        *out_has_lens = has_lens;
+    }
+    return cur_crc;
+}
+
+static void lwb_check_and_notify(uint32_t force_notify) {
+    struct wfm2_cp_state *s = &g_wfm2_cp_state;
+    uint8_t name[LWB_NAME_LEN];
+    uint8_t has_lens = 0u;
+    uint32_t cur_crc = lwb_read_lens(&has_lens, name);
+    uint32_t prev_crc = __atomic_load_n(&s->lwb_last_crc, __ATOMIC_ACQUIRE);
+    if (cur_crc != prev_crc) {
+        __atomic_store_n(&s->lwb_active_override, 0u, __ATOMIC_RELEASE);
+        if (lwb_send_notify(has_lens, cur_crc, name) != 0) {
+            __atomic_store_n(&s->lwb_last_crc, cur_crc, __ATOMIC_RELEASE);
+            s->lwb_has_lens = has_lens;
+        }
+    } else if (force_notify != 0u) {
+        (void)lwb_send_notify(has_lens, cur_crc, name);
+    }
+}
+
+void wfm2_cp_on_lens_wb(uint16_t *out_r, uint16_t *out_b) {
+    /* Zero-stack, zero-OSAL read-only fast path; bounds and lens CRC validated on SET_WB. */
+    struct wfm2_cp_state *s = &g_wfm2_cp_state;
+    if (__atomic_load_n(&s->lwb_active_override, __ATOMIC_ACQUIRE) == 0u) {
+        return;
+    }
+    uint32_t rb = __atomic_load_n(&s->lwb_active_rb, __ATOMIC_ACQUIRE);
+    *out_r = (uint16_t)(rb & 0xffffu);
+    *out_b = (uint16_t)(rb >> 16);
+}
+
 uint32_t wfm2_cp_on_orient_msg(const uint8_t *p, uint32_t source) {
     if (source != WFM2_IPC_AP_SRC || p == 0) {
         return 0u;
     }
     typedef uint32_t (*fn_msg_size_t)(const void *);
     uint32_t n = ((fn_msg_size_t)(uintptr_t)0x00baad0du)(p);
+    if (p[0] == LWB_IPC_TAG && n >= LWB_QUERY_LEN && lwb_get32(p + 4u) == LWB_MAGIC) {
+        if (p[1] == LWB_IPC_VER && lwb_get32(p + 12u) == lwb_fnv(p, n, 1u)) {
+            struct wfm2_cp_state *s = &g_wfm2_cp_state;
+            if (p[2] == LWB_OP_SET_WB && n == LWB_SET_WB_LEN) {
+                uint32_t pkt_crc = lwb_get32(p + 8u);
+                uint32_t cur_crc = __atomic_load_n(&s->lwb_last_crc, __ATOMIC_ACQUIRE);
+                if (p[3] == 0u) {
+                    if (pkt_crc == 0u || pkt_crc == cur_crc) {
+                        __atomic_store_n(&s->lwb_active_override, 0u, __ATOMIC_RELEASE);
+                    }
+                } else if (p[3] == 1u && cur_crc != 0u && pkt_crc == cur_crc) {
+                    uint16_t r = (uint16_t)((uint16_t)p[16] | ((uint16_t)p[17] << 8));
+                    uint16_t b = (uint16_t)((uint16_t)p[18] | ((uint16_t)p[19] << 8));
+                    if (r >= LWB_GAIN_MIN && r <= LWB_GAIN_MAX
+                        && b >= LWB_GAIN_MIN && b <= LWB_GAIN_MAX) {
+                        __atomic_store_n(&s->lwb_active_rb, ((uint32_t)b << 16) | (uint32_t)r, __ATOMIC_RELEASE);
+                        __atomic_store_n(&s->lwb_active_override, 1u, __ATOMIC_RELEASE);
+                    }
+                }
+            } else if (p[2] == LWB_OP_QUERY_LENS && n == LWB_QUERY_LEN) {
+                lwb_check_and_notify(p[3]);
+            }
+        }
+        return 1u;
+    }
     if (n != WFM2_IPC_ORIENT_LEN || p[0] != WFM2_IPC_ORIENT_TAG) {
         return 0u;
     }
-    uint32_t magic = (uint32_t)p[4] | ((uint32_t)p[5] << 8)
-                   | ((uint32_t)p[6] << 16) | ((uint32_t)p[7] << 24);
+    uint32_t magic = lwb_get32(p + 4u);
     if (magic != WFM2_IPC_ORIENT_MAGIC) {
         return 0u;
     }
     uint8_t ver = p[1];
     uint8_t orient = p[2];
     uint8_t chk = p[3];
-    uint32_t token = (uint32_t)p[8] | ((uint32_t)p[9] << 8)
-                   | ((uint32_t)p[10] << 16) | ((uint32_t)p[11] << 24);
+    uint32_t token = lwb_get32(p + 8u);
     if (ver == WFM2_IPC_ORIENT_VER && orient < WFM2_ORIENT_COUNT
         && chk == (uint8_t)(orient ^ WFM2_IPC_ORIENT_XOR)
         && token == (WFM2_IPC_ORIENT_MAGIC ^ (uint32_t)orient)) {

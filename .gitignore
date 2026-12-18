@@ -51,3 +51,6 @@ publication/colorlab-*/
 !filters/**/*.jpg
 !filters/**/*.JPG
 !filter-bundles/*.bin
+
+!lenswb/*.BIN
+!lenswb/**/*.BIN

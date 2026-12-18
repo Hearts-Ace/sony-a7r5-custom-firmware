@@ -8,6 +8,7 @@
 #include "r5_filter_runtime.h"
 #include "r5_filter_store.h"
 #include "r5sound_runtime.h"
+#include "r5_lenswb.h"
 extern void *r5_stage411_dlsym(void *,const char *);
 extern int r5_native_fsys_open(const char *,uint32_t,uint64_t *);
 extern int r5_native_fsys_read(uint64_t,void *,uint64_t,uint64_t *);
@@ -180,6 +181,7 @@ done:
         }
         /* No complete package survives into selection/transport/E4 waits. */
         if(bytes){release(bytes);bytes=0;}
+        {uint32_t lwb_req=0u;for(slot=0;slot<2u;slot++){uint32_t st=LOAD(&s->scan.initial_status[slot]);if(st-1u<2u)lwb_req|=1u<<slot;}r5_lenswb_boot(s->media,lwb_req,cold);}
         persisted=r5_filter_store_selection(&selected_filter,0)==R5_IMPORTED;
         if(!persisted)selected_filter=0;
         if(r5_session_current()&&!r5_filter_catalog_ready(&index,selected_filter,persisted))r5_filter_service();

@@ -49,6 +49,9 @@ CP_SOURCE = 0x011c8000
 CP_ASPECT_DESC_VA = 0x00bef218
 CP_ASPECT_DESC_MAGIC = 0x31505341
 CP_ASPECT_DESC_MAGIC_V2 = 0x32505341
+CP_LENSWB_VENEER_VA = 0x00bef200
+CP_LENSWB_HOOK_VA = 0x00a569bc
+CP_LENSWB_HOOK_PREIMAGE = '2080b0bd'
 
 AP_SOURCES = ('wfm2_ap_hooks.S', 'wfm2_ap.c')
 CP_SOURCES = ('wfm2_cp_hooks.S', 'wfm2_cp.c')
@@ -676,7 +679,8 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
             (CP_SOURCE, CP_SOURCE + 4096, '文件载荷'),
             (CP_EARLY_LOADER_FILE_VA, CP_EARLY_LOADER_FILE_VA + CP_EARLY_LOADER_MAX, 'ASPECT 尾部早期加载器空隙'),
             (CP_EARLY_STACK_LO, CP_EARLY_STACK_HI, 'CP 早期启动栈保护区'),
-            (CP_ASPECT_DESC_VA, CP_ASPECT_DESC_VA + 8, '裁切状态只读描述符槽')):
+            (CP_ASPECT_DESC_VA, CP_ASPECT_DESC_VA + 8, '裁切状态只读描述符槽'),
+            (CP_LENSWB_VENEER_VA, CP_LENSWB_VENEER_VA + 8, '镜头白平衡跳板槽')):
         if current[start - CP_BASE:end - CP_BASE] != bytes(end - start):
             raise ValueError(f'波形图 V2 CP {label}已被占用：{start:#x}..{end:#x}')
 
@@ -684,6 +688,8 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
         off = address - CP_BASE
         if current[off:off + 4] != bytes.fromhex(before):
             raise ValueError(f'波形图 V2 CP 钩子前像不符：{address:#x}')
+    if current[CP_LENSWB_HOOK_VA - CP_BASE:CP_LENSWB_HOOK_VA - CP_BASE + 4] != bytes.fromhex(CP_LENSWB_HOOK_PREIMAGE):
+        raise ValueError(f'镜头白平衡 CP 钩子前像不符：{CP_LENSWB_HOOK_VA:#x}')
 
     code, symbols, commands = compile_cp(assembly, CP_RX_START)
     payload = code + bytes(4096 - len(code))
@@ -743,6 +749,11 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
         put(clean_veneer + 4, bytes(4), struct.pack('<I', target_thumb))
         # Branch from native hook site to veneer in 0x01195080..0x01197000
         put(address, bytes.fromhex(before), thumb_branch(address, clean_veneer | 1, link))
+    # 4.79 Lens WB transmittance hook at 0x00a569bc via 8B veneer at 0x00bef200
+    lenswb_target = symbols['wfm2_cp_lenswb_hook'] | 1
+    put(CP_LENSWB_VENEER_VA, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', lenswb_target))
+    put(CP_LENSWB_HOOK_VA, bytes.fromhex(CP_LENSWB_HOOK_PREIMAGE),
+        thumb_branch(CP_LENSWB_HOOK_VA, CP_LENSWB_VENEER_VA | 1, link=False))
 
     reverse = bytearray(candidate)
     for row in reversed(patches):

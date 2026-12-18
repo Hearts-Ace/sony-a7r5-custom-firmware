@@ -1,12 +1,12 @@
 {
-  "version": "4.78",
+  "version": "4.80",
   "release_status": "unverified_candidate",
   "passed": false,
   "offline_only": true,
   "device_acceptance_tested": false,
   "components": {
-    "AP": "04166af18546bae07fcb8041c598f22400bcdd6fa8c4f5ffe954e9d9e14af599",
-    "CP": "028b659f6d74ef820cbf3f677c594b961c7ec0e1c7af7635f1797c20a5f9a4d7",
+    "AP": "3e8214576753f15d111909dc9661614e883d3f869d00464b56944e4c1001877f",
+    "CP": "ffaba1a57ff7a8af280507f771c3a437665801817692e075107fb82e96332d28",
     "AVCAM": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594",
     "MPR": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
   },
@@ -220,6 +220,11 @@
     "4.74 集成 waveform-display-v2 曝光波形图（已通过 ASP2 0x00bef218->0x01a39498 绑定 4.74 自定义裁切测光并移除 ASP1 死分支）；离线回放全通过，实机 EVF/LCD 流畅度、曝光标定及原生 16:9 网格读出仍需机身验收。",
     "4.76 基于 4.74 修复竖拍 UI 下曝光波形图左右投影方向（AP 通过 0xe8 WFMO 单向 IPC 将屏幕方向同步至 CP 0x00496022，支持横屏、竖拍 CW90/CCW90、自拍屏 mapping=4 翻转与全画幅/裁切画幅）；离线 Unicorn 端到端验证（波形图 9 项 + AP 690 项 + Filter/Fn/UI 全量回归 + CP 0 UDIV/SDIV）全部通过，实机验收仍待机身测试。",
     "4.77 在 4.76 基础上集成 A7CR 2.01 AI Auto 主体识别与 A 口 LA-EA5 AF、30 槽自定义滤镜（AP+CP 全链路放开至 1..30 槽）、全 12 区域 GL 模板 R6 ST 三光源（B+A1+A2）及直方图/波形图电子水平线开关（mkey=0x446 / apid=0x081d，默认关闭，row_count=2，覆盖 LCD/EVF Still+Movie+Fallback）；CP 侧 0x0012814c=0x0090d000 保住 0x01aa3000，波形图 V2 迁至 0x01af9000..0x01afb000（栈顶 0x01af8000 留 4 KiB 保护页）；v7 修复早启栈碰撞（统一早启加载器迁至 0x00108f20..0x00108fe8，wfm2_cp_early_loader 迁至 ASPECT 页尾 0x01aa3900，彻底清空 Core 0 早启栈区 [0x00109d5c, 0x00109f28)）。用户已确认 4.77 v7 实机开机及功能正常。",
-    "4.78 在 4.77 v7 基础上保持 CP/AVCAM/MPR 逐字节不变，仅落 3 项 AP 侧菜单与体验修复：（1）将「直方图水平线」(mkey=0x446 / apid=0x081d) 由「电源设置选项」(0x3b[1]) 与「显示选项」(0x3a[12]) 休眠槽 0x444 互换并同步更新逆向分组/子页映射及清空静态限定标志，使其紧邻「波形图显示」(0x443) 正下方且静态/视频全可见；（2）给「自定义滤镜」主菜单标题补上 Sony PUA 静态+动态叠标 \\ue662（UTF-8 \\xee\\x99\\xa2），D9 内页标题保持纯文本；（3）为 24 路静态/动态 Fn BK4 槽位校验器（apid 0x07ad..0x07c4）增加 20 B 包装函数放行私有 MID 0x635，防止后续刷机迁移重置 Fn 槽位。离线构建、反汇编与封装签名明文校验全通过，实机验收仍待机身刷入复测。"
+    "4.78 在 4.77 v7 基础上保持 CP/AVCAM/MPR 逐字节不变，仅落 3 项 AP 侧菜单与体验修复：（1）将「直方图水平线」(mkey=0x446 / apid=0x081d) 由「电源设置选项」(0x3b[1]) 与「显示选项」(0x3a[12]) 休眠槽 0x444 互换并同步更新逆向分组/子页映射及清空静态限定标志，使其紧邻「波形图显示」(0x443) 正下方且静态/视频全可见；（2）给「自定义滤镜」主菜单标题补上 Sony PUA 静态+动态叠标 \\ue662（UTF-8 \\xee\\x99\\xa2），D9 内页标题保持纯文本；（3）为 24 路静态/动态 Fn BK4 槽位校验器（apid 0x07ad..0x07c4）增加 20 B 包装函数放行私有 MID 0x635，防止后续刷机迁移重置 Fn 槽位。离线构建、反汇编与封装签名明文校验全通过，实机验收仍待机身刷入复测。",
+    "4.79 fix1 审查修复：将镜头白平衡菜单行 ID 从 0x1660 迁移至 0x1680 并增加编译期区间互斥静态断言；AP 侧增加收包溢出补查标志、发包失败重试、双卡冷启动未就绪卡槽有界等待与 3 次 open 重试，并在置灰时强制将开关设为关闭且持久化；CP 侧 0x00a569bc 出口钩子保存/恢复 r0/r1，将 lwb_active_r/b 合并为原子 uint32_t lwb_active_rb，将 WB 快路径改为零 OSAL 纯内存校验并把 IPC 发包收口至 IPC 线程。",
+    "4.79 fix2 双子智能体独立审计修复：CP 侧修复 wfm2_cp_orient_rx_hook 24B 8字节栈对齐、wfm2_cp_on_lens_wb 严格只读（消除写-写竞态）、LWB_OP_SET_WB 校验 pkt_crc 后再清零 override、lwb_send_notify 返回状态且失败不提交 lwb_last_crc；AP 侧修复冷启动中断后补完初始化 (if cold || !g_boot_done)、丢弃预启动与溢出过期帧避免误清用户「开」设置、以及 commit 复查与 service 落盘前置灰关机不变量兜底。",
+    "4.79 fix3 终审回归修复（CP 逐字节不变）：AP 新增 g_lens_known 标志，仅在收到首次有效 LWB_OP_LENS_NOTIFY 后才允许 service() 自动清零已保存的开状态并写回 eMMC，防止冷启动首个 tick 永久抹除 LENSWB_CFG.BIN=1；仅在 lwb_store_begin() 成功后置 g_boot_done=1；移除 boot() 中跨线程非原子写 g_query_ticks=0。",
+    "4.79 fix4 over-defense cleanup: single-open boot + 2.5s media wait cap, zero-stack wfm2_cp_on_lens_wb (removed lwb_active_crc & per-frame FNV), removed page-cache readback verify, removed g_lens_known/after_rx fallback, collapsed menu_commit & single rx_overflow requery.",
+    "4.80: fix r5_lenswb_boot SD open (direct r5_native_fsys_open A:/LENSWB.BIN instead of R5NATIVE.BIN-only adapter), rename menu to 副厂矫正, and move 0x638 into 镜头补偿 submenu (0x0585ad88) right below 失真补偿 (0xba)."
   ]
 }

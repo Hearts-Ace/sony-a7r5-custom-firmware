@@ -44,6 +44,20 @@
 #define WFM2_IPC_ORIENT_XOR        0x5au
 #define WFM2_IPC_ORIENT_LEN        12u
 
+/* 4.79 Per-Lens WB Calibration 0xE7 IPC constants (mirrors common/r5_lenswb_proto.h) */
+#define LWB_MAGIC                  0x4342574Cu /* "LWBC" little-endian */
+#define LWB_IPC_TAG                0xe7u
+#define LWB_IPC_VER                1u
+#define LWB_OP_LENS_NOTIFY         1u
+#define LWB_OP_SET_WB              2u
+#define LWB_OP_QUERY_LENS          3u
+#define LWB_NOTIFY_LEN             80u
+#define LWB_SET_WB_LEN             24u
+#define LWB_QUERY_LEN              16u
+#define LWB_NAME_LEN               64u
+#define LWB_GAIN_MIN               180u
+#define LWB_GAIN_MAX               350u
+
 /* Packed in 0x210c200d tail starting at +0x10a (only 2-byte alignment guaranteed). */
 struct __attribute__((packed)) wfm2_wire_frame {
     uint32_t magic;                                 /* 0x000: WFM2_MAGIC ("WFM3") */
