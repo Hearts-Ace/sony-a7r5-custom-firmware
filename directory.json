@@ -1,7 +1,7 @@
 {
   "schema": "r5-resource-directory/1",
-  "revision": "e395a5b2e1fcfc2e86464ecd3f2231247e6347b4",
-  "revision_time": 1797561611,
+  "revision": "fb349687da8e98cee4d55d5b9d4c3536dbea94e3",
+  "revision_time": 1797614601,
   "paths": [
     "c2-filters/Canon/CAH.a7look",
     "c2-filters/Canon/CAH.meta.json",
@@ -336,8 +336,8 @@
     "c2-filters/理光/RSTD.meta.json",
     "c2-filters/理光/RVIV.a7look",
     "c2-filters/理光/RVIV.meta.json",
-    "filter-bundles/常用十二款.bin",
-    "filter-bundles/常用十二款.json",
+    "filter-bundles/常用十五款.bin",
+    "filter-bundles/常用十五款.json",
     "filters/Canon/CAH.bin",
     "filters/Canon/CAH.json",
     "filters/Canon/CCLR.bin",
