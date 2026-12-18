@@ -2,26 +2,59 @@
   "schema": "sony-single-filter-download/1",
   "model": "m4",
   "short_name": "VN-XE5",
-  "name": "Velvia (X-E5)",
+  "name": "Velvia",
   "format": "camera-look v2",
-  "sha256": "d6542b3a6ccd9a1502c8a978ff7fa91a985336b7c8a4125f5f38457eb6a585ac",
-  "updated": "2026-12-10",
+  "sha256": "bc430c94daf9eaab23e7328912b4994dbd7c2bf008ab296a77abfdbb7703e26f",
+  "updated": "2026-12-12",
   "order": 8,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.1393094094135265,
-    "p95": 2.593104036130745,
-    "maximum": 6.219169804473876,
-    "samples": 63453,
+    "mean": 1.0299894043026019,
+    "p95": 2.677114303064581,
+    "maximum": 10.16484402292004,
+    "samples": 18006,
     "split": "test",
-    "protocol": "pure-algorithm-63453",
-    "label": "纯算法评测集 (Fujifilm X-E5 Film Simulation)",
-    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+    "protocol": "v5-fuji-dual-4cct-20261212",
+    "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm X-E5 Film Simulation)",
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+    "by_illuminant": {
+      "B_3548K": {
+        "kelvin": 3548,
+        "samples": 18040,
+        "mean": 1.033357001826599,
+        "p95": 2.657381912652269,
+        "p99": 4.210370722681909,
+        "maximum": 8.67628709056484
+      },
+      "A1_5419K": {
+        "kelvin": 5419,
+        "samples": 18006,
+        "mean": 1.0299894043026019,
+        "p95": 2.677114303064581,
+        "p99": 4.1102364649790095,
+        "maximum": 10.16484402292004
+      },
+      "High_6504K": {
+        "kelvin": 6504,
+        "samples": 18042,
+        "mean": 1.0288174540957877,
+        "p95": 2.6691778085226385,
+        "p99": 4.032469920517889,
+        "maximum": 8.781255372821622
+      },
+      "B_2856K": {
+        "kelvin": 2856,
+        "samples": 17938,
+        "mean": 1.0534749622327306,
+        "p95": 2.65533116594501,
+        "p99": 4.065862163386157,
+        "maximum": 11.292371168289527
+      }
+    }
   },
   "metric_source_model": "r5",
-  "description": "保留 2026-12-10 单光源版本；未同步 R5 的 v5 双色温参数。",
-  "source_bin_sha256": "8488513ef2d8d6ed772f9da5ed8c68aa458d1237f981497b6f14f228ef529eb1",
-  "source_revision": "84a5424f72b58ad1b4a0c71a30902e98b217b8b4"
+  "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+  "source_bin_sha256": "831a41a76da43a11ec0a7c5da9b02e5247fb65ed2c06c5a9a160ee7e0204ede1"
 }

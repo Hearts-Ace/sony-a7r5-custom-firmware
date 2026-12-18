@@ -2,7 +2,7 @@ name: Publish resource library
 on:
   push:
     branches: [main]
-    paths: ['filters/**', 'sounds/**', 'docs/resource-library/**', '.github/workflows/resource-pages.yml']
+    paths: ['filters/**', 'm4-filters/**', 'c2-filters/**', 'sounds/**', 'docs/resource-library/**', '.github/workflows/resource-pages.yml']
   workflow_dispatch:
 permissions:
   contents: read

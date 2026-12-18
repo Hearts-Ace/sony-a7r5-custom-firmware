@@ -4,25 +4,50 @@
   "short_name": "NSIL",
   "name": "Nikon Silence",
   "format": "camera-look v2",
-  "sha256": "58d412afd3d8803f7eb5a42e192fb24a996a5ece742c9ab683b90546a3a73a4e",
-  "updated": "2026-12-09",
+  "sha256": "c15ab333d219fd97c8ca9d2a8cfc87c0f53a44a572575732760567e1d8dcd9dd",
+  "updated": "2026-12-14",
   "order": 0,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.8880734254952257,
-    "p95": 1.929489989975691,
-    "maximum": 4.332473154623785,
-    "samples": 17343,
+    "mean": 0.6321567014796861,
+    "p95": 1.463822792402112,
+    "maximum": 5.180659668538782,
+    "samples": 18006,
     "split": "test",
-    "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-    "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+    "protocol": "v5-chart-3cct-center5-20261214",
+    "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+    "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+    "by_illuminant": {
+      "B_3548K": {
+        "kelvin": 3548,
+        "samples": 18040,
+        "mean": 0.6400502981552759,
+        "p95": 1.4570836152986195,
+        "p99": 2.2638250633234174,
+        "maximum": 6.937411103112619
+      },
+      "A1_5419K": {
+        "kelvin": 5419,
+        "samples": 18006,
+        "mean": 0.6321567014796861,
+        "p95": 1.463822792402112,
+        "p99": 2.259605494787368,
+        "maximum": 5.180659668538782
+      },
+      "High_6504K": {
+        "kelvin": 6504,
+        "samples": 18042,
+        "mean": 0.645728086285206,
+        "p95": 1.4801983144370028,
+        "p99": 2.2422406395987804,
+        "maximum": 5.2623445948905525
+      }
+    }
   },
   "metric_source_model": "r5",
-  "description": "保留 2026-12-09 单光源版本；未同步 R5 的 v5 三色温参数。",
-  "source_bin_sha256": "c318205b95b9410f7c17e03b8ded36a4c80879942ecb79e1cd9c199b301178d4",
-  "source_revision": "f45246b9dabe8bf0fecc8f75a1c40413cecdf677"
+  "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+  "source_bin_sha256": "ac099ac97593a67c949bbdaaba031bc7c63cc0859417b83c442a44aeb2a01a28"
 }

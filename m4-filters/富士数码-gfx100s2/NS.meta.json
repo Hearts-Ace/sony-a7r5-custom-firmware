@@ -4,24 +4,57 @@
   "short_name": "NS",
   "name": "PRO Neg. Std",
   "format": "camera-look v2",
-  "sha256": "c2cf419971f3755de3131570835d6fb685d9a3baaf21de15cf745164e34bbe41",
-  "updated": "2026-12-10",
+  "sha256": "ae6ef29f3dc8ca9222d40f29e3df1c33d9e547bad0642b7b1440145217c17f6d",
+  "updated": "2026-12-12",
   "order": 9,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 0.9709666786035317,
-    "p95": 2.2603589556033366,
-    "maximum": 5.4028407004228045,
-    "samples": 63453,
+    "mean": 0.8639892314948725,
+    "p95": 2.4154828732093736,
+    "maximum": 7.335766419170128,
+    "samples": 18006,
     "split": "test",
-    "protocol": "pure-algorithm-63453",
-    "label": "纯算法评测集 (Fujifilm GFX100S II Film Simulation)",
-    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+    "protocol": "v5-fuji-dual-4cct-20261212",
+    "label": "v5 四色温测试集 · 5419K 主锚独立测试 (Fujifilm GFX100S II Film Simulation)",
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+    "by_illuminant": {
+      "B_3548K": {
+        "kelvin": 3548,
+        "samples": 18040,
+        "mean": 0.8907295078587515,
+        "p95": 2.423625382003873,
+        "p99": 3.7752291012953205,
+        "maximum": 9.295580614551133
+      },
+      "A1_5419K": {
+        "kelvin": 5419,
+        "samples": 18006,
+        "mean": 0.8639892314948725,
+        "p95": 2.4154828732093736,
+        "p99": 3.7558523712507146,
+        "maximum": 7.335766419170128
+      },
+      "High_6504K": {
+        "kelvin": 6504,
+        "samples": 18042,
+        "mean": 0.8464625553451431,
+        "p95": 2.302542521946965,
+        "p99": 3.5952813296123574,
+        "maximum": 7.177505238937948
+      },
+      "B_2856K": {
+        "kelvin": 2856,
+        "samples": 17938,
+        "mean": 0.8919250843320583,
+        "p95": 2.392041614187682,
+        "p99": 3.781298407997797,
+        "maximum": 10.724923159504783
+      }
+    }
   },
   "metric_source_model": "r5",
-  "description": "保留 2026-12-10 单光源版本；未同步 R5 的 v5 双色温参数。",
-  "source_bin_sha256": "d2b7aa7f7225bcf27daa293abbfcbf0ff8c394af51579355dd78e36f8e0aad92",
-  "source_revision": "84a5424f72b58ad1b4a0c71a30902e98b217b8b4"
+  "description": "v5 双色温版本：3548K / 5419K / 6504K / 2856K；日光主锚 + 3548K 低温联合精调。",
+  "source_bin_sha256": "50db47cba5ca631c53d9fd86569a1598246e49972262d75566f4ea08827728a2"
 }

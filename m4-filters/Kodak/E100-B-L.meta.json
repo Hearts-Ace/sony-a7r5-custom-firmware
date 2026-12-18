@@ -4,25 +4,50 @@
   "short_name": "E100-B-L",
   "name": "Elite Kodak EktachromeE100 B (linear)",
   "format": "camera-look v2",
-  "sha256": "b202967e30d8e87f0f6aa529eaa142457e4d9e5b0d473e60767ec2d8a1b7cd95",
-  "updated": "2026-12-09",
+  "sha256": "6df890eaf15a2d5141ff2810dc207b7ac346c88a3a2e5522a42f60b54e8b2e03",
+  "updated": "2026-12-14",
   "order": 81,
   "camera_tested": false,
   "training_error": {
     "status": "available",
     "metric": "ΔE00",
-    "mean": 1.6524702233400859,
-    "p95": 3.446171653466029,
-    "maximum": 8.32921898702799,
-    "samples": 17343,
+    "mean": 1.6357053357103233,
+    "p95": 3.539789016438873,
+    "maximum": 14.51219292783436,
+    "samples": 18006,
     "split": "test",
-    "protocol": "v45-workbench-test-17343",
-    "label": "v4.5 训练台测试集 (v3.3 5x9x9 Exact HW)",
-    "dataset_id": "v4.5-sony100mp-5300k-sim-center5-20261029",
-    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3"
+    "protocol": "v5-chart-3cct-center5-20261214",
+    "label": "v5 三色温色卡 · 5419K 主锚独立测试",
+    "dataset_id": "v5-sony100mp-a1_5419k-center5-20261211",
+    "operator_sha256": "cc6579ebb3c5822417354a662ebbcc3958bf2b896984ae59945bed0488e3f2b3",
+    "by_illuminant": {
+      "B_3548K": {
+        "kelvin": 3548,
+        "samples": 18040,
+        "mean": 1.6825677138711448,
+        "p95": 3.6798972767499825,
+        "p99": 5.704369754253969,
+        "maximum": 12.256691872248169
+      },
+      "A1_5419K": {
+        "kelvin": 5419,
+        "samples": 18006,
+        "mean": 1.6357053357103233,
+        "p95": 3.539789016438873,
+        "p99": 5.426888189904973,
+        "maximum": 14.51219292783436
+      },
+      "High_6504K": {
+        "kelvin": 6504,
+        "samples": 18042,
+        "mean": 1.6434779026265611,
+        "p95": 3.5070726442765903,
+        "p99": 5.217266914645491,
+        "maximum": 14.45694450670449
+      }
+    }
   },
   "metric_source_model": "r5",
-  "description": "保留 2026-12-09 单光源版本；未同步 R5 的 v5 三色温参数。",
-  "source_bin_sha256": "20ec80d1e0d9b8d886bafa7a7dbc1e60ad52e43c7f2c97a40517cbb4eb2c76fa",
-  "source_revision": "f45246b9dabe8bf0fecc8f75a1c40413cecdf677"
+  "description": "v5 三色温版本：3548K / 5419K / 6504K；保留日光主锚并加入暖光与高色温外推约束。",
+  "source_bin_sha256": "7b49ef2ec8e9f38f8bb951bdcc8d130a4f3f361c8e71efb1efbf758c6478bc18"
 }
