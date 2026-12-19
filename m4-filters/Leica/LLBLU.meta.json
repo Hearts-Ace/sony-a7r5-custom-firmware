@@ -4,8 +4,8 @@
   "short_name": "LLBLU",
   "name": "LL Blue",
   "format": "camera-look v2",
-  "sha256": "7a7decea0f2b3dd7149b4be3731c03d680294f370b1cebf7d2f4469493c5179c",
-  "updated": "2026-12-09",
+  "sha256": "c6d542d811dfbc3e6cb9779f5817230d77253e6d711ce089df2d6d0589d91940",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

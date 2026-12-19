@@ -4,8 +4,8 @@
   "short_name": "FC",
   "name": "FORTE CHROME",
   "format": "camera-look v2",
-  "sha256": "c329f8b8d54a33b542f44f117b9cf4cf8f161e316aa585b23b4e48857a5d806a",
-  "updated": "2026-12-16",
+  "sha256": "7c849384a7f3ef1781655641fabe8cb35461b90ca41f048c4d7f5d0a8caf820a",
+  "updated": "2026-12-19",
   "order": 13,
   "camera_tested": false,
   "training_error": {

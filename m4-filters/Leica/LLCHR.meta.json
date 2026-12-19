@@ -4,8 +4,8 @@
   "short_name": "LLCHR",
   "name": "LL Chrome",
   "format": "camera-look v2",
-  "sha256": "9eb190d4e2c9a7c0e2f6f75fc4e99bbffb03187c0f98dd29108dae9dd79972d5",
-  "updated": "2026-12-14",
+  "sha256": "c1984fc34a1723accdedd78e18d3f5bd3e1fff22ac6cec1cc72ca324c35849d3",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

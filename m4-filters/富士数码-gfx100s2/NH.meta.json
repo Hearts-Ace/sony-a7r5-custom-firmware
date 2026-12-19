@@ -4,8 +4,8 @@
   "short_name": "NH",
   "name": "PRO Neg. Hi",
   "format": "camera-look v2",
-  "sha256": "56c3e2652c6648e3fa021c15fafcb4db74768f4d02f8da2a6370d294a35d5207",
-  "updated": "2026-12-12",
+  "sha256": "3004dec7a14c6e14366214557782cb2ba1c88cde5302ef5d3656505bd38ed337",
+  "updated": "2026-12-19",
   "order": 5,
   "camera_tested": false,
   "training_error": {

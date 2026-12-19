@@ -4,8 +4,8 @@
   "short_name": "LLGW",
   "name": "LL GW",
   "format": "camera-look v2",
-  "sha256": "54837e66017274c76bb783ba61a1666d9f718c7b25a0c29e36f230b9b107fa51",
-  "updated": "2026-12-09",
+  "sha256": "d31e9c65130c0948c13a67ea61a85f74778ce5110934bd3af6b4052b127dbb89",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

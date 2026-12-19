@@ -4,8 +4,8 @@
   "short_name": "NGRAPH",
   "name": "Nikon Graphite",
   "format": "camera-look v2",
-  "sha256": "392b4efc9ba3acc17c359a07e992b46f82b040a29e35d639a94a57456eb10491",
-  "updated": "2026-12-09",
+  "sha256": "7f7d628b1e29168703c9b9b336fa2b4c6a6f6705ed54b770d22549672d880a01",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

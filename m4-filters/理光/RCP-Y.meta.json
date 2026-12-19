@@ -4,8 +4,8 @@
   "short_name": "RCP-Y",
   "name": "Ricoh Cross processing Yellow",
   "format": "camera-look v2",
-  "sha256": "762d464a519a135c8892cbf3b3f6c91d1aec889cf3519fdc7141bdd11e4d2e6b",
-  "updated": "2026-12-14",
+  "sha256": "c071181237a018eab4f2f1f1314176f627705e520ce21d336374dc36c4bf534a",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

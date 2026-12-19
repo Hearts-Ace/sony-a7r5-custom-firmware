@@ -4,8 +4,8 @@
   "short_name": "NC-XE5",
   "name": "CLASSIC Neg.",
   "format": "camera-look v2",
-  "sha256": "692dd2236097130518239a92e83df7ef0c9ce2cc6e87ed9265fdbcda86246d1b",
-  "updated": "2026-12-12",
+  "sha256": "50f29b3f7db2cd28235d7506e5e1ad2f5cda1735625c9f0c91ec4a9527bc5631",
+  "updated": "2026-12-19",
   "order": 4,
   "camera_tested": false,
   "training_error": {

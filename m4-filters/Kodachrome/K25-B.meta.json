@@ -4,8 +4,8 @@
   "short_name": "K25-B",
   "name": "Kodachrome 25 B",
   "format": "camera-look v2",
-  "sha256": "148e27ab005bc04eeca4fcb2adf91a16ac444bce6342747396481bc19332a5f1",
-  "updated": "2026-12-14",
+  "sha256": "a7c9fba9bf2d54b42012bd0220fb01d064420d828ff29115b4d2ad08601904e8",
+  "updated": "2026-12-19",
   "order": 71,
   "camera_tested": false,
   "training_error": {

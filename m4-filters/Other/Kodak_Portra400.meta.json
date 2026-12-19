@@ -4,8 +4,8 @@
   "short_name": "Kodak_Portra400",
   "name": "Kodak_Portra400",
   "format": "camera-look v2",
-  "sha256": "d5692399156246ef19f193a2fc9b09b0123ce9b8b8aabae007725e04a8a39416",
-  "updated": "2026-12-14",
+  "sha256": "ed975ca8f34cfd1d560e57715c661b8ab66f7a72014757f4d0f73a38a51a0584",
+  "updated": "2026-12-19",
   "order": 10,
   "camera_tested": false,
   "training_error": {

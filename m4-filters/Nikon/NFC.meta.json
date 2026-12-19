@@ -4,8 +4,8 @@
   "short_name": "NFC",
   "name": "Nikon Flexible Color",
   "format": "camera-look v2",
-  "sha256": "c60ff8aa6cdf37d471103e08821edeb92bac337bbcde21dbf6606b02ff0c9eac",
-  "updated": "2026-12-14",
+  "sha256": "36859219e5965c79356c5dc1c810264ea8c3e80b4db1ab62f1b2ee871d6ea49a",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

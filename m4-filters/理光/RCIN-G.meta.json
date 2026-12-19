@@ -4,8 +4,8 @@
   "short_name": "RCIN-G",
   "name": "Ricoh Cinema Green",
   "format": "camera-look v2",
-  "sha256": "ac85eb25908a6fa5f18cb7bb9f0eeba0984be5a3efdf28ff241d32d90bc5bbd7",
-  "updated": "2026-12-14",
+  "sha256": "95b72b6703bb39a4fe3be4cc2fa125c4ca46f1e0c53ccf22892d363571312173",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

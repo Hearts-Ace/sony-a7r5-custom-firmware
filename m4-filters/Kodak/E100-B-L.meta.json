@@ -4,8 +4,8 @@
   "short_name": "E100-B-L",
   "name": "Elite Kodak EktachromeE100 B (linear)",
   "format": "camera-look v2",
-  "sha256": "6df890eaf15a2d5141ff2810dc207b7ac346c88a3a2e5522a42f60b54e8b2e03",
-  "updated": "2026-12-14",
+  "sha256": "9a11448c5f810b67f11434625fdee716424df59ea0b7f4e96dc16418f2d514ff",
+  "updated": "2026-12-19",
   "order": 81,
   "camera_tested": false,
   "training_error": {

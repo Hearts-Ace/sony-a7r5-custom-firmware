@@ -4,8 +4,8 @@
   "short_name": "NRED",
   "name": "Nikon Red",
   "format": "camera-look v2",
-  "sha256": "a7972b10f5151d8d623312d70435429ff21f29b5b4aa5053b258b3e0d19de575",
-  "updated": "2026-12-14",
+  "sha256": "d637b0c585dedb2ad286be526ffe765be2543b3703a7db95182e39eb34c6951e",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

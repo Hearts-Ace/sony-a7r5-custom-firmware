@@ -4,8 +4,8 @@
   "short_name": "LLVIV",
   "name": "LL Vivid",
   "format": "camera-look v2",
-  "sha256": "fff81f227e29cdac476752f8fb96a365118a91c4cca7cca4867fe575d208a8d3",
-  "updated": "2026-12-14",
+  "sha256": "ecaabd124b0363b82dc12ded069ff359d49aafcae0b3c6f6ef0c5fe168275c7e",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "RVP50-B-L",
   "name": "Elite Fuji Velvia50 B (linear)",
   "format": "camera-look v2",
-  "sha256": "46a80574d18c3f0c89fefba9a163d9f9a6d297a918de78523a9a4cef6e728f5d",
-  "updated": "2026-12-14",
+  "sha256": "d33725e3473b493821450c86965ee00ac16e320221ea1621c81cb3939fe90b72",
+  "updated": "2026-12-19",
   "order": 68,
   "camera_tested": false,
   "training_error": {

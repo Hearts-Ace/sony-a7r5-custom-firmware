@@ -4,8 +4,8 @@
   "short_name": "K64-09-NB",
   "name": "Kodachrome 64 2009 NB",
   "format": "camera-look v2",
-  "sha256": "a3d98cc0d842a1f440d09d6756c05cbe5bb005d1896cb385ba9d59b8afef9a9f",
-  "updated": "2026-12-14",
+  "sha256": "5fd9c5a696eea4511e4e94ee5c84585e4da4e7dbf09ae0173b75c1c84ddff062",
+  "updated": "2026-12-19",
   "order": 78,
   "camera_tested": false,
   "training_error": {

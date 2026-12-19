@@ -4,8 +4,8 @@
   "short_name": "NDRA",
   "name": "Nikon Dramatic",
   "format": "camera-look v2",
-  "sha256": "d0561005eae1a05806070b697a3758f9dbd7d7b59bce3d097ecbe029913afac5",
-  "updated": "2026-12-14",
+  "sha256": "4259612a5d78edbac47e575a272871e84c9e29a7d77db855bc64602d7f0430db",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

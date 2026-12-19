@@ -4,8 +4,8 @@
   "short_name": "K64-87-B",
   "name": "Kodachrome 64 1987 B",
   "format": "camera-look v2",
-  "sha256": "920c558b4501e1b6238e3d93eaec51db9ca30ee4628b0324576b4cc1a183a303",
-  "updated": "2026-12-14",
+  "sha256": "da4615a376ff6bc678988426011c1d30b17acaea3009be25c6af65c0981907e0",
+  "updated": "2026-12-19",
   "order": 74,
   "camera_tested": false,
   "training_error": {

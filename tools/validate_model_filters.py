@@ -97,11 +97,10 @@ def validate_library(model, extension, fmt, template):
                 assert params['coefficients']['values'] == entry['cc1_delta']
                 assert params['matrices']['values'] == entry['block13']
                 assert doc['parameters']['grid'][branch] == grid
-                # M4 keeps its own endpoint: the 128 fitted nodes are clipped to
-                # 130944 and the 129th point is pinned to it, so the record is not
-                # a verbatim copy of the R5 table (which repeats g[127] at 128).
-                source_points = [min(v, 130944) for v in entry['gamma_native_129'][:128]] + [130944]
-                expected = struct.pack('<129I', *source_points)
+                # M4 copies all 129 native R5 Gamma points verbatim without
+                # 130944 highlight clipping or endpoint pinning (and duplicates
+                # the final point at byte 544 via validate_m4).
+                expected = struct.pack('<129I', *entry['gamma_native_129'])
                 assert all(bytes(record[:516]) == expected for record in params['gamma']['records'])
     print(model.upper(), len(metadata_paths), 'single-filter files verified',
           f'({len(source_less)} without an R5 source: {",".join(sorted(source_less)[:4])}...)')

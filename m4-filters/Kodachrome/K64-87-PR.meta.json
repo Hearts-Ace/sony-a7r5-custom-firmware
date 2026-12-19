@@ -4,8 +4,8 @@
   "short_name": "K64-87-PR",
   "name": "Kodachrome 64 1987 PR",
   "format": "camera-look v2",
-  "sha256": "9b95f476a202bbe3b13ae72e1a7c8279c971fa17745318458808dca2e14d1235",
-  "updated": "2026-12-14",
+  "sha256": "db4cfffb691f34a788ee959119b22105eee5e116fbbd9268b348050401551254",
+  "updated": "2026-12-19",
   "order": 76,
   "camera_tested": false,
   "training_error": {

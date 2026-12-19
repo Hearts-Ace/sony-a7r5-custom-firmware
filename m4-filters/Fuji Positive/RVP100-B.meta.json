@@ -4,8 +4,8 @@
   "short_name": "RVP100-B",
   "name": "Elite Fuji Velvia100 B",
   "format": "camera-look v2",
-  "sha256": "416f71912e45938aa996d8de62fb65353104d2edafa188f892f9026ec3d276c8",
-  "updated": "2026-12-14",
+  "sha256": "1b1449aff14845b8e1c5f63da62dbe576c3eb587867203fec0eb52ce518d0470",
+  "updated": "2026-12-19",
   "order": 63,
   "camera_tested": false,
   "training_error": {

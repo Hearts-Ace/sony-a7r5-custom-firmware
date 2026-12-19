@@ -4,8 +4,8 @@
   "short_name": "CLS",
   "name": "Canon Landscape",
   "format": "camera-look v2",
-  "sha256": "2fb4870c00c9e0aefd2b686072ee327d583b7ca7a9f0a36a40a0e25d002a0e76",
-  "updated": "2026-12-14",
+  "sha256": "929b350643ec095832ff680bad00259e248f7e0e8dd379eab4d6b584406c88de",
+  "updated": "2026-12-19",
   "order": 19,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "NRTP",
   "name": "Nikon Rich Tone Portrait",
   "format": "camera-look v2",
-  "sha256": "5115b243ecf09ab3ce8485d98304820d0b4bdba37f73dec523c3ffbf63d48d0d",
-  "updated": "2026-12-14",
+  "sha256": "5322bb4912129c813b7c8859caa458834c13ef59501adcb44d98fe70758fe8f6",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

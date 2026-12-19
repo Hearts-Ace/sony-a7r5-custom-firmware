@@ -4,8 +4,8 @@
   "short_name": "Kodak_Gold200",
   "name": "Kodak_Gold200",
   "format": "camera-look v2",
-  "sha256": "c55755222220a07a08ab3fb22c2016018fecf83c133eb5b545ce1a110db23086",
-  "updated": "2026-12-14",
+  "sha256": "fc4167bec3f2ddf0833c7d2a22165fd73ce61611b95f988adbf99697e31e538e",
+  "updated": "2026-12-19",
   "order": 9,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "LLSTD",
   "name": "LL Standard",
   "format": "camera-look v2",
-  "sha256": "3ff385fa6681dff36ed17a8e0630a308dc9fff46ee12d2df807f6b9633a4a34e",
-  "updated": "2026-12-14",
+  "sha256": "eaec2613f7ab4d9a922a0a56ef4d3150af7f4635418d2298adc2f690c890227d",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

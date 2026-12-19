@@ -4,8 +4,8 @@
   "short_name": "GR_1996",
   "name": "GR_1996",
   "format": "camera-look v2",
-  "sha256": "449dc4de89b160aad0bbea32a8c84c8185d64173c4b72adc3371319db4194ac2",
-  "updated": "2026-12-14",
+  "sha256": "4f3defcf48d943c1a7e770b88b73babc74072b129b88a54d7bfee7faf7b9e587",
+  "updated": "2026-12-19",
   "order": 3,
   "camera_tested": false,
   "training_error": {

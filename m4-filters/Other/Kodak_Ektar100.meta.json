@@ -4,8 +4,8 @@
   "short_name": "Kodak_Ektar100",
   "name": "Kodak_Ektar100",
   "format": "camera-look v2",
-  "sha256": "0f588e9a4f4005019f2172b6c286403a805d310a3412d929d846be7d3448a67f",
-  "updated": "2026-12-14",
+  "sha256": "7a3a9f317e49fb90cee4fd771816b5352a863b742f9966a2e3d2772971b50e61",
+  "updated": "2026-12-19",
   "order": 8,
   "camera_tested": false,
   "training_error": {

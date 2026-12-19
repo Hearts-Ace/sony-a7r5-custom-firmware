@@ -4,8 +4,8 @@
   "short_name": "K25-PR",
   "name": "Kodachrome 25 PR",
   "format": "camera-look v2",
-  "sha256": "e5e52fb8ed3465e103a83eab1af65b50a19df2fdef2a86b47bcdd1a29679bb63",
-  "updated": "2026-12-14",
+  "sha256": "8ffad93f34c6ec6d1b243ffd17aa39277ea84f652c5e95684fc3df155e90c2dd",
+  "updated": "2026-12-19",
   "order": 73,
   "camera_tested": false,
   "training_error": {

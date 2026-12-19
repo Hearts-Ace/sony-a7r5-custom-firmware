@@ -4,8 +4,8 @@
   "short_name": "NS-XE5",
   "name": "PRO Neg. Std",
   "format": "camera-look v2",
-  "sha256": "bb0a2075c8c648d5722e311ab26d17d2aa2c37c13293b498cf0cb67dee4e50c0",
-  "updated": "2026-12-12",
+  "sha256": "2c70a3411cd0337418651b5f77c876e53a6b1a791f6656daa35356dd21f4c852",
+  "updated": "2026-12-19",
   "order": 9,
   "camera_tested": false,
   "training_error": {

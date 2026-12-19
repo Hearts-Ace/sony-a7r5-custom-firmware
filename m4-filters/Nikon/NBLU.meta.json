@@ -4,8 +4,8 @@
   "short_name": "NBLU",
   "name": "Nikon Blue",
   "format": "camera-look v2",
-  "sha256": "ac91683cba822587111833400a2fc06b3577d2d7b9f8fb1d30bce4c6d1172ebf",
-  "updated": "2026-12-14",
+  "sha256": "d9d5fd6bf8911cfc6a57b47201eb544498db05b54d2f65c5c0545352140c38c1",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "PV",
   "name": "PROVIA",
   "format": "camera-look v2",
-  "sha256": "c3b12b3669659a24d49057ff805bb36850a99f539f843ab120bf6d3490d7442f",
-  "updated": "2026-12-12",
+  "sha256": "fdb17f76c2478b9d279ea1ac169d0c1a12564f6d3947fc4f6f19bd25dd84e698",
+  "updated": "2026-12-19",
   "order": 6,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "RCIN-Y",
   "name": "Ricoh Cinema Yellow",
   "format": "camera-look v2",
-  "sha256": "14bbafb711f0ef7d102cb6600547e6bd4a645aa31ba65365c456537250ca4cf0",
-  "updated": "2026-12-14",
+  "sha256": "46a87908a05712db1e67a77a69ab9740e42a1438c55c92eb970cef6989455f24",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

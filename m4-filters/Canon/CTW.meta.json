@@ -4,8 +4,8 @@
   "short_name": "CTW",
   "name": "Canon Twilight",
   "format": "camera-look v2",
-  "sha256": "7b7746774643cec7166a6f3de8efe9370815b72027248ce036e098c9ecc0cb2d",
-  "updated": "2026-12-14",
+  "sha256": "8f0bd8df796def92df1aebf59f01af02367c4260db76f2e33472a3ba1146d0c8",
+  "updated": "2026-12-19",
   "order": 27,
   "camera_tested": false,
   "training_error": {

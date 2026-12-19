@@ -4,8 +4,8 @@
   "short_name": "NPOP",
   "name": "Nikon Pop",
   "format": "camera-look v2",
-  "sha256": "36b516ecd00794a1aed29854716642404ac0142e1d96a0e9280a9c8558604c22",
-  "updated": "2026-12-14",
+  "sha256": "c3e1af7729214586cbf1edb05d512e5de4c69b24c84fd1e03e57e5e0cc67a5ff",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

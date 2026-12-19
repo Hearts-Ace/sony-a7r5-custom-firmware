@@ -4,8 +4,8 @@
   "short_name": "NH-XE5",
   "name": "PRO Neg. Hi",
   "format": "camera-look v2",
-  "sha256": "49332190a5c96e5589dcfc54ff26cae006da7f74777d523062718b87ebb75254",
-  "updated": "2026-12-12",
+  "sha256": "2f486bcf989145a31d3c04cb212721e482caf7de22940b4caabce18b77817e1c",
+  "updated": "2026-12-19",
   "order": 5,
   "camera_tested": false,
   "training_error": {

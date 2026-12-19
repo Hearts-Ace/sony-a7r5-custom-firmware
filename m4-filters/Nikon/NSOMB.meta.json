@@ -4,8 +4,8 @@
   "short_name": "NSOMB",
   "name": "Nikon Somber",
   "format": "camera-look v2",
-  "sha256": "6c0eadaa73132292c2665c3e90a86dc532d0a443790d9ab95a9314ca89791ef0",
-  "updated": "2026-12-14",
+  "sha256": "a7f0a32348bc814d8dcc66d7a18ecf7ac1db1e7efa30fbf80ba6d27377ee4276",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

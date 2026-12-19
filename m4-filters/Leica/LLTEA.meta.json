@@ -4,8 +4,8 @@
   "short_name": "LLTEA",
   "name": "LL Teal",
   "format": "camera-look v2",
-  "sha256": "fcda9cbd9f358c801bb603b3ed4c823a1550a95924ce2ba7f1bdb7689faaf06c",
-  "updated": "2026-12-14",
+  "sha256": "a2944913cb686d55db2089f75f54bdbcbf9c32acdfc5efd551f57f8a0735fa3f",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

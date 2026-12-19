@@ -4,8 +4,8 @@
   "short_name": "RA-XE5",
   "name": "REALA ACE",
   "format": "camera-look v2",
-  "sha256": "a3429e3ec33d7efa70679dd7c5aa889b8f31b6b6346c09b9d7dc8a643f911a26",
-  "updated": "2026-12-12",
+  "sha256": "abff51e9089ad010ea59ae90720d1f532832cbddbedc78da807527049a448287",
+  "updated": "2026-12-19",
   "order": 7,
   "camera_tested": false,
   "training_error": {

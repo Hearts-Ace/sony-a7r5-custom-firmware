@@ -4,8 +4,8 @@
   "short_name": "NPURE",
   "name": "Nikon Pure",
   "format": "camera-look v2",
-  "sha256": "54241ff9464de5b5d5da0902e9eea22539dbaab7234608a0d500a67ffbfb78e3",
-  "updated": "2026-12-14",
+  "sha256": "7ea2201e0e9d4aa2f9f826bbeb1786e159346ad543a944d5bb6c9ca4b62e7c0c",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

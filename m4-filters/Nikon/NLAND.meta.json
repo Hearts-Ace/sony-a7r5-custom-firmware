@@ -4,8 +4,8 @@
   "short_name": "NLAND",
   "name": "Nikon Landscape",
   "format": "camera-look v2",
-  "sha256": "330508caf72bcc5d5ab336776850e5923260e974784b657e0cc691398cbe6684",
-  "updated": "2026-12-14",
+  "sha256": "60f22a80327fb8b8c51d9ec534d888ea7e0583ebb69d23907ca3aa74701005f1",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

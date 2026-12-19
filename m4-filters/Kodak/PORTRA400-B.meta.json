@@ -4,8 +4,8 @@
   "short_name": "PORTRA400-B",
   "name": "Elite Kodak Portra400 B",
   "format": "camera-look v2",
-  "sha256": "8f8629246a4c6f80071b81cd68ce77deb9ecc68e3b4c826a63d8048ea9be30a4",
-  "updated": "2026-12-14",
+  "sha256": "ea9a2fe5c801df4e4ee3a44465a63e6aad85db5f6b07a92e4c8b36a3364f7242",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "LLBL",
   "name": "LL Bleach",
   "format": "camera-look v2",
-  "sha256": "cc3427a5a5c19ecd76b71e42f23c67d3249990300b1dae4e2154f100fbcdbf4a",
-  "updated": "2026-12-14",
+  "sha256": "7880360febd5b24ad6831fa13cfd92647b8bc3ff14da3dae976c65043da4dc68",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

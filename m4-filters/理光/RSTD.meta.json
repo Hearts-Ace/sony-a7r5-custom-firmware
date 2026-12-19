@@ -4,8 +4,8 @@
   "short_name": "RSTD",
   "name": "Ricoh Standard",
   "format": "camera-look v2",
-  "sha256": "a7ea6ce79fd7b9753a0940a957415bccf0c3929f914df1c33714ae39e753ab54",
-  "updated": "2026-12-14",
+  "sha256": "cd5931aaffc9522c2c77617710d000c32a1024da94fd5f1bec5bbb14edbfcb4e",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

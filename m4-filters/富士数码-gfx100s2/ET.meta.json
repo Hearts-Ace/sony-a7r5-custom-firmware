@@ -4,8 +4,8 @@
   "short_name": "ET",
   "name": "ETERNA",
   "format": "camera-look v2",
-  "sha256": "06f9fb08be39f6c61679a6d60bb452acb0ea9ff444115231332d27931ad1491d",
-  "updated": "2026-12-12",
+  "sha256": "020e1d88b9cb262f9e2674e36fdc4f973214a661c3b7ed1377435a88ea4d2c61",
+  "updated": "2026-12-19",
   "order": 3,
   "camera_tested": false,
   "training_error": {

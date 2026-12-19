@@ -4,8 +4,8 @@
   "short_name": "LLNAT",
   "name": "LL Natural",
   "format": "camera-look v2",
-  "sha256": "17ad86a2e565416ed470f2375118977b2e72aa1e18f5b851fdcc84cd67668fc3",
-  "updated": "2026-12-14",
+  "sha256": "0c3da20631406cb985aaaaea34ab4a6fa8bf83f513e9b3757bc2df279a1b50d2",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "RCP-B",
   "name": "Ricoh Cross Processing Blue",
   "format": "camera-look v2",
-  "sha256": "3dedb7af540b18e87133b513ab827e62a325595de4fff2a0cfb016d4fa1cc054",
-  "updated": "2026-12-14",
+  "sha256": "5cadec8acb9a666027e80536fc07c0eca362a5df4cf4584d1e8f80334f3f1f13",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

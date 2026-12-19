@@ -4,8 +4,8 @@
   "short_name": "RRETRO",
   "name": "Ricoh Retro",
   "format": "camera-look v2",
-  "sha256": "960714c34586eb28abb8faa8ad2a0cf4ad5dd86f7682df1e39575d9f5833259e",
-  "updated": "2026-12-14",
+  "sha256": "56c67d34c95734a64e45f285b550968aae703581155e1f7f177300d719c8a514",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

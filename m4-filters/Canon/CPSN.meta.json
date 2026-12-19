@@ -4,8 +4,8 @@
   "short_name": "CPSN",
   "name": "Canon Portrait Snapshot",
   "format": "camera-look v2",
-  "sha256": "4b473fcfa7667f0761b8ad8b487cb91bc7d7f8948d596cfa0bd994e6b3bda788",
-  "updated": "2026-12-14",
+  "sha256": "648ffc09e0f7bac5fad0245e9b92a1c889a4c2d062e2c1b2d20e0a8ec073116e",
+  "updated": "2026-12-19",
   "order": 23,
   "camera_tested": false,
   "training_error": {

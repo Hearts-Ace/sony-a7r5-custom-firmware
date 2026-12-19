@@ -4,8 +4,8 @@
   "short_name": "400H-B-L",
   "name": "Elite Fuji Pro400H B (linear)",
   "format": "camera-look v2",
-  "sha256": "d579c03317d1e5dd5914862cdd2b2e1884e60b1be530dc0298f40e7fd2142ebd",
-  "updated": "2026-12-14",
+  "sha256": "c9317c6a5b2e6be71739657335f17e78059c243981b288d0873162cf4c631949",
+  "updated": "2026-12-19",
   "order": 48,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "NCHA",
   "name": "Nikon Charcoal",
   "format": "camera-look v2",
-  "sha256": "52747b94c919b1fa4b31ae4c54ea247da072cf59d901df53eecddbf134ae94e2",
-  "updated": "2026-12-09",
+  "sha256": "5f33a155ef95e380c39a571b71b7f7faa3db0cea7af259d2b455bb25ff4f1bff",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

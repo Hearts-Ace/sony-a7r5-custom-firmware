@@ -4,8 +4,8 @@
   "short_name": "NS",
   "name": "PRO Neg. Std",
   "format": "camera-look v2",
-  "sha256": "ae6ef29f3dc8ca9222d40f29e3df1c33d9e547bad0642b7b1440145217c17f6d",
-  "updated": "2026-12-12",
+  "sha256": "c0e3243394ab45db7777f5cd27310e59c929fc4b3c5db5e8ac2e86b480ce037d",
+  "updated": "2026-12-19",
   "order": 9,
   "camera_tested": false,
   "training_error": {

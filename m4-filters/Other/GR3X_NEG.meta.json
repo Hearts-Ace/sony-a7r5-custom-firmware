@@ -4,8 +4,8 @@
   "short_name": "GR3X_NEG",
   "name": "GR3X_NEG",
   "format": "camera-look v2",
-  "sha256": "d9e5ac3c0054b8376ca56b7cf2ebe4a1274bddc93963d3b09dcada2e684a3360",
-  "updated": "2026-12-14",
+  "sha256": "74bd83b7a19df7c18d2a9c91b0ca32610a8aece9e357a8d233568510397e8975",
+  "updated": "2026-12-19",
   "order": 1,
   "camera_tested": false,
   "training_error": {

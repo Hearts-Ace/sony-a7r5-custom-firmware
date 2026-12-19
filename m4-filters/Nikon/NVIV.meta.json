@@ -4,8 +4,8 @@
   "short_name": "NVIV",
   "name": "Nikon Vivid",
   "format": "camera-look v2",
-  "sha256": "d7eafead7d795e7787cad2fd7bbdc141e1c646867aa8d8d77552e4846483b7a1",
-  "updated": "2026-12-14",
+  "sha256": "1c1cf42f3588cff1ced6e8ca4a48062165eb244790e5a04576d455deca5244d0",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

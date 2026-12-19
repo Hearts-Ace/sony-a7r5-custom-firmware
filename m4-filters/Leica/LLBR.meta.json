@@ -4,8 +4,8 @@
   "short_name": "LLBR",
   "name": "LL Brass",
   "format": "camera-look v2",
-  "sha256": "f66bd28b923847e3b8c62162cfa2a8e3de7a84e6ae63c6821c741482061538fe",
-  "updated": "2026-12-14",
+  "sha256": "d0a038d650d90f222baea5465dc25f773e7e2ed05161d38531c7b945daa05aa0",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

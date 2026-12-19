@@ -4,8 +4,8 @@
   "short_name": "LM9E",
   "name": "Leica M9 Embedded",
   "format": "camera-look v2",
-  "sha256": "d9a748e3a889503e090e1363c6fd1aa56332a5db8ef0bcb726a378f53143c0d1",
-  "updated": "2026-12-14",
+  "sha256": "79f437ba0398fb5196914a18f5b0ef5911c82c77582361bdda1a8c9384265b63",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

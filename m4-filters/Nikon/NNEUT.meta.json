@@ -4,8 +4,8 @@
   "short_name": "NNEUT",
   "name": "Nikon Neutral",
   "format": "camera-look v2",
-  "sha256": "20996cb629512ec228bd0228d2d24c05e9d3b153f914c810ba797839f95cadc7",
-  "updated": "2026-12-14",
+  "sha256": "8a7d7977ca3e51cc232589526387a4ab630231ed512576526a6e563339c0c1ca",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "PORTRA160-NB",
   "name": "Elite Kodak Portra160 NB",
   "format": "camera-look v2",
-  "sha256": "0e1df9826a63f1abe78dd03968ed7ba99775f0ec70c91674b1e6fbeec7a11c02",
-  "updated": "2026-12-14",
+  "sha256": "6a994b0896812ab4f19ff3763131c405140c719b09e30b485ccad207aa934bf1",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

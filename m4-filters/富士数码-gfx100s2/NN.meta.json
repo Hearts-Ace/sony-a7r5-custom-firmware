@@ -4,8 +4,8 @@
   "short_name": "NN",
   "name": "NOSTALGIC Neg.",
   "format": "camera-look v2",
-  "sha256": "5b244321ca49888babccbfeeae20cfbccf89fd19d8f1bfbf69b54b77aaef1819",
-  "updated": "2026-12-12",
+  "sha256": "542b4ebfba0fedb45db196f9e39994d68632d10f27b80f6d1d8f96ea7f65fda1",
+  "updated": "2026-12-19",
   "order": 10,
   "camera_tested": false,
   "training_error": {

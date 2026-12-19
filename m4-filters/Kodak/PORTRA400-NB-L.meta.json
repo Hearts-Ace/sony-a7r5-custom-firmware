@@ -4,8 +4,8 @@
   "short_name": "PORTRA400-NB-L",
   "name": "Elite Kodak Portra400 NB (linear)",
   "format": "camera-look v2",
-  "sha256": "7c94368540f6777588091d1cea8272a3eaaef7f75d328e35d22a6b40650acd78",
-  "updated": "2026-12-14",
+  "sha256": "3c96da20a69fe4edc7bca542be62b4ac4b44fd50973be9c0310e2f7246dd5eff",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

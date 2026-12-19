@@ -4,8 +4,8 @@
   "short_name": "VN-XE5",
   "name": "Velvia",
   "format": "camera-look v2",
-  "sha256": "bc430c94daf9eaab23e7328912b4994dbd7c2bf008ab296a77abfdbb7703e26f",
-  "updated": "2026-12-12",
+  "sha256": "e63c475f04a3cb747dd2b99e44cbf9b6582b3271d253e464dfba31c6bf94f596",
+  "updated": "2026-12-19",
   "order": 8,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "K64-87-NB",
   "name": "Kodachrome 64 1987 NB",
   "format": "camera-look v2",
-  "sha256": "c2fee727007b06155411cc852d211b69b31e50dd5bde62358f5c54ff2cc7d3fa",
-  "updated": "2026-12-14",
+  "sha256": "a60fc520cd309035452ddaef951e44a936effd3b710045d77d12e9a75c09daa1",
+  "updated": "2026-12-19",
   "order": 75,
   "camera_tested": false,
   "training_error": {

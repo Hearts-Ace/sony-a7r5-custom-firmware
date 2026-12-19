@@ -4,8 +4,8 @@
   "short_name": "RDP100-B-L",
   "name": "Elite Fuji Provia100F B (linear)",
   "format": "camera-look v2",
-  "sha256": "912f58d43b2938d9269b6091acd68a2e9b88a30df561bf62a370a69fd9d45d88",
-  "updated": "2026-12-14",
+  "sha256": "8ad99f1c4cf8b11a8136f64ad54e2ea911a2312ea4a55a93228c10f51881475e",
+  "updated": "2026-12-19",
   "order": 56,
   "camera_tested": false,
   "training_error": {

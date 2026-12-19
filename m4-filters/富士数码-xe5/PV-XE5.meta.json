@@ -4,8 +4,8 @@
   "short_name": "PV-XE5",
   "name": "PROVIA",
   "format": "camera-look v2",
-  "sha256": "2c9d9c91cb9219611803121044650fd7c507d6846e24682c33b1dfd761b51a78",
-  "updated": "2026-12-12",
+  "sha256": "9e74eeabda92b85d59c1745293bc8c1660a175967365bf17904a8f716c7fb5c3",
+  "updated": "2026-12-19",
   "order": 6,
   "camera_tested": false,
   "training_error": {

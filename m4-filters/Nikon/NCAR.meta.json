@@ -4,8 +4,8 @@
   "short_name": "NCAR",
   "name": "Nikon Carbon",
   "format": "camera-look v2",
-  "sha256": "21bb03bae542760c3d7024ffe96fffd8f03e773dbf2433a63c616c3efc582249",
-  "updated": "2026-12-09",
+  "sha256": "a1688c946d84da228a0e60c3dcdd2cdbfd74195ef8e4dcbe6bbeffb1becc9e4d",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

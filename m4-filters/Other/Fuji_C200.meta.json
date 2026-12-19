@@ -4,8 +4,8 @@
   "short_name": "Fuji_C200",
   "name": "Fuji_C200",
   "format": "camera-look v2",
-  "sha256": "50aa122468a5f0e27e5570823126254e1c3c03893d7122f63d2752dd65e4dfc4",
-  "updated": "2026-12-14",
+  "sha256": "f6974a44c40930a8ee4652c6e6b3ce6aa548c6391d2c9b48516ee9874390e493",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

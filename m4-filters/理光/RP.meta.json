@@ -4,8 +4,8 @@
   "short_name": "RP",
   "name": "Ricoh Positive Film",
   "format": "camera-look v2",
-  "sha256": "edd3fcee4e5633572acc243f3a2b0dbe84dc9e9ea5072cbad0b444b46a1535ec",
-  "updated": "2026-12-14",
+  "sha256": "3c655026b908842971f038a1a983c8b1aaa5f50f936d54eaa9b68d4f0ab93320",
+  "updated": "2026-12-19",
   "order": 11,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "CC-XE5",
   "name": "CLASSIC CHROME",
   "format": "camera-look v2",
-  "sha256": "6b12f3de990421070589f6c0c49fff9f30b5596d543c5c76e5bfb377f33effa6",
-  "updated": "2026-12-12",
+  "sha256": "86e5fd0cf3d9b35f0454c4172b82e0f6779e20ae95c07d153c0db537337958ac",
+  "updated": "2026-12-19",
   "order": 1,
   "camera_tested": false,
   "training_error": {

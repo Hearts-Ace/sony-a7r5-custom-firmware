@@ -4,8 +4,8 @@
   "short_name": "EKT100-NB",
   "name": "Elite Kodak Ektar100 NB",
   "format": "camera-look v2",
-  "sha256": "bb55da9869a1c2810ebe5bc8065fbe838bbefa76d65905d840f3068224a5c79f",
-  "updated": "2026-12-14",
+  "sha256": "60bdba8a7516ac3f2f71068c4dea8e1d4d7ba88189e8dfa3b1b32ed5941daf76",
+  "updated": "2026-12-19",
   "order": 86,
   "camera_tested": false,
   "training_error": {

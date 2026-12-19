@@ -4,8 +4,8 @@
   "short_name": "GR3X_POSI",
   "name": "GR3X_POSI",
   "format": "camera-look v2",
-  "sha256": "ff744c1b5814bce9d7bc65e18c647cf3e7309270f5ec85fc61d4f58cc5602753",
-  "updated": "2026-12-14",
+  "sha256": "358c2db014e1f3cb409c9be98fb132357e9a2bdb0e6d43cfe64f9c7b79c1c34d",
+  "updated": "2026-12-19",
   "order": 2,
   "camera_tested": false,
   "training_error": {

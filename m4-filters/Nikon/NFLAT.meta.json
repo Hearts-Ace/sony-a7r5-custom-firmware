@@ -4,8 +4,8 @@
   "short_name": "NFLAT",
   "name": "Nikon Flat",
   "format": "camera-look v2",
-  "sha256": "cc3fb016ce9842c35cbd9a9451deb480c9a2ca39ce44d06d026ef83a349fe754",
-  "updated": "2026-12-14",
+  "sha256": "7cb07eef9abd87ee8a937f1feaa68cc5bf30e488ad4f51f7eb7a058077cd0f5a",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

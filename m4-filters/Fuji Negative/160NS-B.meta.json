@@ -4,8 +4,8 @@
   "short_name": "160NS-B",
   "name": "Elite Fuji Pro160NS B",
   "format": "camera-look v2",
-  "sha256": "e54baeb76deea42918280cdddd7c1f824a02d469671c7f3dd0f893ef08733b8e",
-  "updated": "2026-12-14",
+  "sha256": "e1f9491f9f8b50f25b89adb9108df47b79a0ebf90deead8cb5f317f5894d85d7",
+  "updated": "2026-12-19",
   "order": 43,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "NN-XE5",
   "name": "NOSTALGIC Neg.",
   "format": "camera-look v2",
-  "sha256": "ecf5b49de8673c8358f5a7c611701001293cf9e9e69c12b40f7c990161f9b17d",
-  "updated": "2026-12-12",
+  "sha256": "0829512c1214ea5d982c48196437e0aad329737acc801e4d2b0f07f71213eb01",
+  "updated": "2026-12-19",
   "order": 10,
   "camera_tested": false,
   "training_error": {

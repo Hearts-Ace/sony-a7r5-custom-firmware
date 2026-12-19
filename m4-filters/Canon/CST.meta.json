@@ -4,8 +4,8 @@
   "short_name": "CST",
   "name": "Canon Standard",
   "format": "camera-look v2",
-  "sha256": "c042622087e93a88b0ec0564bc4934b33fe6f9d4a184347db4ff6f89f896b10f",
-  "updated": "2026-12-14",
+  "sha256": "1c4f014d5ec143e47c902abe1f582521edeaba338744820b25bc2509f9b2ffaa",
+  "updated": "2026-12-19",
   "order": 26,
   "camera_tested": false,
   "training_error": {

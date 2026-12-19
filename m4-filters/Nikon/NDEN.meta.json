@@ -4,8 +4,8 @@
   "short_name": "NDEN",
   "name": "Nikon Denim",
   "format": "camera-look v2",
-  "sha256": "95c82d50c05fbff9c16d8c695de2588a8e948aba5722223e5b24e142689fa403",
-  "updated": "2026-12-14",
+  "sha256": "4ccec2cf7a39e5c8cc92b9063fd95cddeb60efd966c8c423ec8918c0f73946f5",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

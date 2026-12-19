@@ -4,8 +4,8 @@
   "short_name": "LLET",
   "name": "LL Eternal",
   "format": "camera-look v2",
-  "sha256": "cc687e5147f70723582441dde81cf678da37d57a26540a3065afe069240cfbdc",
-  "updated": "2026-12-14",
+  "sha256": "1f844b616e9e8d2c8d349748a47143f617548dcd754e74322afeb25c70e52380",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

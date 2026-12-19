@@ -4,8 +4,8 @@
   "short_name": "ET-XE5",
   "name": "ETERNA",
   "format": "camera-look v2",
-  "sha256": "c831579a19d1fcd7adfb512234211b141d0688a351a311b7934406ecec0823f9",
-  "updated": "2026-12-12",
+  "sha256": "9cf1872753f29291d3a7151dd4771afe1d9450aeff01ce5d0a1480c9e6892ffd",
+  "updated": "2026-12-19",
   "order": 3,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "LLCON",
   "name": "LL Contemporary",
   "format": "camera-look v2",
-  "sha256": "cb19ee4e73f02d08d16c86dcbf5ee238cf363ba3c302b238725e773750d235d5",
-  "updated": "2026-12-14",
+  "sha256": "ebbd6e13fd56cd87de1159b7713a73d2b865c22d62859b099528653b076e520f",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

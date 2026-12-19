@@ -4,8 +4,8 @@
   "short_name": "M10R-ST",
   "name": "Leica M10r Standard",
   "format": "camera-look v2",
-  "sha256": "d2a839d85d7907263b240a78149507145b80e876ac287d18f500d4d65e47b9c8",
-  "updated": "2026-12-14",
+  "sha256": "ee24afd05c239e7feedc09a7dc389cf2de3bdcbc98fc0198d5c99868d0e6bc44",
+  "updated": "2026-12-19",
   "order": 93,
   "camera_tested": false,
   "training_error": {

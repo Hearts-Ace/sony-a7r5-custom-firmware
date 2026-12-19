@@ -4,8 +4,8 @@
   "short_name": "AS",
   "name": "ASTIA",
   "format": "camera-look v2",
-  "sha256": "88beab7e02effb27218d3056ba7c8fd4c3b701ebd5fe0766e4308b1528e4b2ca",
-  "updated": "2026-12-12",
+  "sha256": "e2b1cd0c6bbc002b23fe517edb6bbb153591a004dfad047cabb87deb8e0ac9d8",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

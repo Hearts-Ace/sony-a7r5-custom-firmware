@@ -4,8 +4,8 @@
   "short_name": "LLCLS",
   "name": "LL Classic",
   "format": "camera-look v2",
-  "sha256": "98741eba162700c86ed55269f312425f59b5103ffb95f8211205e443f6b7dc59",
-  "updated": "2026-12-14",
+  "sha256": "4449223e30e2b179fcc5513f327297852c49f8f6e7819cec98caf0cb24a3ac0d",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

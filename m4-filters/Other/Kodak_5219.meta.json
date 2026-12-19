@@ -4,8 +4,8 @@
   "short_name": "Kodak_5219",
   "name": "Kodak_5219",
   "format": "camera-look v2",
-  "sha256": "4fe4c07cc2874e3211304c51c2da83aa51c1bc4c3bda9fa3c02473349a5d8c16",
-  "updated": "2026-12-14",
+  "sha256": "48e927d60da85d0e95abedeeddebf647e930cdce3fc1e7ae8542427b39ad6cdc",
+  "updated": "2026-12-19",
   "order": 5,
   "camera_tested": false,
   "training_error": {

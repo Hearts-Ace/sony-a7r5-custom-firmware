@@ -4,8 +4,8 @@
   "short_name": "CP",
   "name": "Canon Portrait",
   "format": "camera-look v2",
-  "sha256": "8480dfc1862e2770fa8bd1d7bbcfb0d33e0e60d499d78023e7e0264c07b9b76a",
-  "updated": "2026-12-14",
+  "sha256": "3c7d2bd6d36cdaf5ada917571188878f4ead55a73b38c298499a97d06fd532fd",
+  "updated": "2026-12-19",
   "order": 25,
   "camera_tested": false,
   "training_error": {

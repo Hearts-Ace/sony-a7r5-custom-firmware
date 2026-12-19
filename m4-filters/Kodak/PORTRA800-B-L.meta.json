@@ -4,8 +4,8 @@
   "short_name": "PORTRA800-B-L",
   "name": "Elite Kodak Portra800 B (linear)",
   "format": "camera-look v2",
-  "sha256": "9ecdb77cd8ce8e0beca2b42a2200e175a574acffae88f6d8304b8b5b0870eaa7",
-  "updated": "2026-12-14",
+  "sha256": "a6c86ddde1522a319649c281c65b2084012aa79bf0ec3cab297d1d63e34ec600",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

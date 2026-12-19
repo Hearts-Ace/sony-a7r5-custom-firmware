@@ -4,8 +4,8 @@
   "short_name": "NMORN",
   "name": "Nikon Morning",
   "format": "camera-look v2",
-  "sha256": "3ab8b16d3528cc4a9257f617390858b8f373975bde7beaea88605ef621d156d8",
-  "updated": "2026-12-14",
+  "sha256": "35132cca2da13fdd1ef564906fa8a6fe1162038e82795b4a0adfece8ead5cff2",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

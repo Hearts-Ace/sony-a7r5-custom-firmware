@@ -4,8 +4,8 @@
   "short_name": "LLMC",
   "name": "LL MC",
   "format": "camera-look v2",
-  "sha256": "b827d6ccad2b57239518d40a40de76d469189829eb902a55f58063d0e29d5c45",
-  "updated": "2026-12-14",
+  "sha256": "aae0ace15c166682c1726104ab5366017b34a2dc451c0af241f32af0bfb275f8",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

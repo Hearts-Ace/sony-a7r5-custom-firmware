@@ -4,8 +4,8 @@
   "short_name": "P400",
   "name": "Portra400NB",
   "format": "camera-look v2",
-  "sha256": "e2d807b5f634fc107f5ad118ffcdb3678a24a0531b070cfab3996d0791300efd",
-  "updated": "2026-12-14",
+  "sha256": "0e71d158e6da7e533c02ca8a0fe7fe233d4213bbab1182a1f1911190f99a0a1c",
+  "updated": "2026-12-19",
   "order": 13,
   "camera_tested": false,
   "training_error": {

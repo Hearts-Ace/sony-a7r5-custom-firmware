@@ -4,8 +4,8 @@
   "short_name": "RCP-M",
   "name": "Ricoh Cross processing Magenta",
   "format": "camera-look v2",
-  "sha256": "8ef6258772f0f85d52c2984d9c5ad21b97f6957b3bedf836129da6c78a2548bd",
-  "updated": "2026-12-14",
+  "sha256": "d7c6a51ac57a7155ba3b1c1a6015580c5e98286d6654d3828ac8dbb1765516f3",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "EBB",
   "name": "ETERNA BLEACH BYPASS",
   "format": "camera-look v2",
-  "sha256": "d7ac65079f733ec55c670e0b22c2be4cef1502517810d3ce15adf8e2e6b0c69f",
-  "updated": "2026-12-12",
+  "sha256": "0ef8ca418ccfa3414ad1ac6899d9a899186536097910f7ddb659d65524ae958f",
+  "updated": "2026-12-19",
   "order": 2,
   "camera_tested": false,
   "training_error": {

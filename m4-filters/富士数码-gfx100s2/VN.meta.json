@@ -4,8 +4,8 @@
   "short_name": "VN",
   "name": "Velvia",
   "format": "camera-look v2",
-  "sha256": "3f4f0ce107ffa1554ea94f798463a08f05bba156518351ca99a8864a27fa6025",
-  "updated": "2026-12-12",
+  "sha256": "3e9593349591a6cc467c2e4e373e71055168fba5445396869d429e4c56907c1e",
+  "updated": "2026-12-19",
   "order": 8,
   "camera_tested": false,
   "training_error": {

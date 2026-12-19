@@ -4,8 +4,8 @@
   "short_name": "RXP400-NB",
   "name": "Elite Fuji Provia400X NB",
   "format": "camera-look v2",
-  "sha256": "65f304b0872f552fb46afdc264b0fc4667f6b85defb15d48362d184afd3f3fbe",
-  "updated": "2026-12-14",
+  "sha256": "f363fe7023f178e78148ebf36c9a0a394751d6a070b98b3a7b3a936514f4725f",
+  "updated": "2026-12-19",
   "order": 61,
   "camera_tested": false,
   "training_error": {

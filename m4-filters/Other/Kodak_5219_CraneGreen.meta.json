@@ -4,8 +4,8 @@
   "short_name": "Kodak_5219_CraneGreen",
   "name": "Kodak_5219_CraneGreen",
   "format": "camera-look v2",
-  "sha256": "8d1d3f1ecf0b95a28e8de9509bed8f437d8d1ab92dca915021e4d853610fb64e",
-  "updated": "2026-12-14",
+  "sha256": "c697094096bf72d57dbea2d88dccf8eef9faf4e7d263646968f291815d3a8b39",
+  "updated": "2026-12-19",
   "order": 7,
   "camera_tested": false,
   "training_error": {

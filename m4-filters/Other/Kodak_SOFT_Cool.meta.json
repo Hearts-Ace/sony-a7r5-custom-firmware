@@ -4,8 +4,8 @@
   "short_name": "Kodak_SOFT_Cool",
   "name": "Kodak_SOFT_Cool",
   "format": "camera-look v2",
-  "sha256": "ec6bc5406a7937247e7c61a9cced17b6f9dddc7093634a8821979bd0a01da29d",
-  "updated": "2026-12-14",
+  "sha256": "ca5b7d7e692ea183cea0ae42f85ed3c8b7312183a3d10e0c150fca61544ad004",
+  "updated": "2026-12-19",
   "order": 11,
   "camera_tested": false,
   "training_error": {

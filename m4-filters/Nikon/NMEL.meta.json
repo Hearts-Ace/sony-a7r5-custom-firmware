@@ -4,8 +4,8 @@
   "short_name": "NMEL",
   "name": "Nikon Melanchonic",
   "format": "camera-look v2",
-  "sha256": "711b3d05a09b0f39693d4ca4c74aff4e4b248ec66e6eb43cfbe37b9d904976b4",
-  "updated": "2026-12-14",
+  "sha256": "3195b81989f620f233fcd3d8cda4ac3d30a702d972de78c9942aea0f50529bf9",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

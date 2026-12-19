@@ -4,8 +4,8 @@
   "short_name": "NPORT",
   "name": "Nikon Portrait",
   "format": "camera-look v2",
-  "sha256": "8cb2e9fbf9ce5b72985865ae2211eac45f248267b2d77c11caa5f54ec3c3f62c",
-  "updated": "2026-12-14",
+  "sha256": "3f0ce6c56f6ad49e76ade676009db7ae97d1af3ce23e0bccaed3d7a00868fecf",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

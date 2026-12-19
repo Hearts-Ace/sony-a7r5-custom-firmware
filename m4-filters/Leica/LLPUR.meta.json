@@ -4,8 +4,8 @@
   "short_name": "LLPUR",
   "name": "LL Pure",
   "format": "camera-look v2",
-  "sha256": "543d7975c08add9bdd815f25c6bb95779eb5f4435d1f6c17f1a7df89692287e7",
-  "updated": "2026-12-14",
+  "sha256": "c4b3bbceb0d253119992c6daea1d2a93afc8ce846b158125020f8c6d7f0a7e9a",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

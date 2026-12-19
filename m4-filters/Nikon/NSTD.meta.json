@@ -4,8 +4,8 @@
   "short_name": "NSTD",
   "name": "Nikon Standard",
   "format": "camera-look v2",
-  "sha256": "c8f202a17f7ea0352adce46a10fccb20c257657679b566f70103593d9911ca52",
-  "updated": "2026-12-14",
+  "sha256": "3662b2b09eed7f5522d2a20bd9524456e1abeb8bf0e310714ae503f45cfb3463",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

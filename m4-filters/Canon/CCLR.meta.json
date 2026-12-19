@@ -4,8 +4,8 @@
   "short_name": "CCLR",
   "name": "Canon Clear",
   "format": "camera-look v2",
-  "sha256": "8f851bc667d80db17f925ae8adacbe0f5c9fb80aad013cfb3ad63b402bead910",
-  "updated": "2026-12-14",
+  "sha256": "87a8e2b74ee5428ad57590dd038e6ed1719f54d5fa3ea1a8801b96bacacfbfc7",
+  "updated": "2026-12-19",
   "order": 15,
   "camera_tested": false,
   "training_error": {

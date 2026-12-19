@@ -4,8 +4,8 @@
   "short_name": "NSUN",
   "name": "Nikon Sunday",
   "format": "camera-look v2",
-  "sha256": "008af7b07e77edcf8a8949127df3d14cb04b1cd388d1fb0e1e6d5092b8bba176",
-  "updated": "2026-12-14",
+  "sha256": "567f1af2ba7fc8bdb83cfe7881517bc64f25368dff3c1a71e3bd6258147b2bf2",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

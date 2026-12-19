@@ -4,8 +4,8 @@
   "short_name": "NC",
   "name": "CLASSIC Neg.",
   "format": "camera-look v2",
-  "sha256": "375872d24706f848946e719fe37fbb079cba0000e61168e8bff559e2f0945801",
-  "updated": "2026-12-12",
+  "sha256": "48f12e0a3a993245f10c9979ceb5f6fc89399e6cc9bfcd5899539a27fbd33504",
+  "updated": "2026-12-19",
   "order": 4,
   "camera_tested": false,
   "training_error": {

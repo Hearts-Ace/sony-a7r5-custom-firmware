@@ -4,8 +4,8 @@
   "short_name": "NTOY",
   "name": "Nikon Toy",
   "format": "camera-look v2",
-  "sha256": "a4a744ac9c254c8e7d52fae2d32ec93d9c8e299aee0061a2fafbf23a4eb06080",
-  "updated": "2026-12-14",
+  "sha256": "5e0d933e0a14999f3494fd92457d0dc7e57b55872d160d0c7f6a196b533b72ec",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

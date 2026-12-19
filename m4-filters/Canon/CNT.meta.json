@@ -4,8 +4,8 @@
   "short_name": "CNT",
   "name": "Canon Neutral",
   "format": "camera-look v2",
-  "sha256": "90b769b1352106178e7ea99ad1d12bd007629b2f4f7d1aac1b6b66404d81d754",
-  "updated": "2026-12-14",
+  "sha256": "458431f0d9b110deaccaa87cb954ac003bbb5b7c1dff1d086ab9362e36c97e25",
+  "updated": "2026-12-19",
   "order": 21,
   "camera_tested": false,
   "training_error": {

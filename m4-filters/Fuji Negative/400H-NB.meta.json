@@ -4,8 +4,8 @@
   "short_name": "400H-NB",
   "name": "Elite Fuji Pro400H NB",
   "format": "camera-look v2",
-  "sha256": "42f33f9b3de65f8bc97db5793f3e9617b36febbc769d13ae82b5c75541645834",
-  "updated": "2026-12-14",
+  "sha256": "5b3877eaae8cd5b46cab7a93336c47f2102db40132d240939f2caf1314c8cd6e",
+  "updated": "2026-12-19",
   "order": 49,
   "camera_tested": false,
   "training_error": {

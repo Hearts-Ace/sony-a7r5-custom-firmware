@@ -4,8 +4,8 @@
   "short_name": "CNS",
   "name": "Canon Nostalgia",
   "format": "camera-look v2",
-  "sha256": "1c507dcf05f2866d6d017f9218e590a792b6576c6eb718426ac9e7232e65a4bb",
-  "updated": "2026-12-14",
+  "sha256": "0bd7489f54e416b9d7df894fe8e8dda54fbdd1663d3b1d2f4770e2d60c33223b",
+  "updated": "2026-12-19",
   "order": 22,
   "camera_tested": false,
   "training_error": {

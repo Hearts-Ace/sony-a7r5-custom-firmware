@@ -4,8 +4,8 @@
   "short_name": "SUP400-B",
   "name": "Elite Fuji Superia400 B",
   "format": "camera-look v2",
-  "sha256": "61a7e02d6698b896717e3740bea1a23c3e5f6c9c0fe0e5d8010b3b9f0dbb0127",
-  "updated": "2026-12-14",
+  "sha256": "59832961ae96c6b3b33607f5fd200627dff4966bdfbdb7fbd063ac26243810d9",
+  "updated": "2026-12-19",
   "order": 51,
   "camera_tested": false,
   "training_error": {

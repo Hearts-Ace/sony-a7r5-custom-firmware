@@ -4,8 +4,8 @@
   "short_name": "LLCIN",
   "name": "LL Cine",
   "format": "camera-look v2",
-  "sha256": "e3d1ce3eaacbc4184f3989879b90356c061312aec8626d0e3e6c733a48020739",
-  "updated": "2026-12-14",
+  "sha256": "d8f71430831f65996a18ab78f1efa949c4aa24a9dde1f03cfed18e73c81999ee",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

@@ -4,8 +4,8 @@
   "short_name": "NSIL",
   "name": "Nikon Silence",
   "format": "camera-look v2",
-  "sha256": "c15ab333d219fd97c8ca9d2a8cfc87c0f53a44a572575732760567e1d8dcd9dd",
-  "updated": "2026-12-14",
+  "sha256": "b11aa2ecffd59e38ffd3e0351f6675c031dd5b0f1d31ec68f57050b68e265507",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

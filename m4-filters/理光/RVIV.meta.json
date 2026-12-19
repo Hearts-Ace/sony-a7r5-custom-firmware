@@ -4,8 +4,8 @@
   "short_name": "RVIV",
   "name": "Ricoh Vivid",
   "format": "camera-look v2",
-  "sha256": "f8eef065bcbd403dc7f05918093ae92258a64e41613074e65bc7e347dba346a1",
-  "updated": "2026-12-14",
+  "sha256": "671eff1dc0a4cc2f90bee8cf42aaadb416505375699755c7f018eee786be5b22",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {

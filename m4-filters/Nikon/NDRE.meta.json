@@ -4,8 +4,8 @@
   "short_name": "NDRE",
   "name": "Nikon Dream",
   "format": "camera-look v2",
-  "sha256": "3abcd36a363c62772582f539a5d498b67b03636ad0fa116c5cb0a10fcac19c44",
-  "updated": "2026-12-14",
+  "sha256": "987ca2a09fe98a538fda5cb2a9b3cf6a0bd46cb0270c81ad4fd05083acf88446",
+  "updated": "2026-12-19",
   "order": 0,
   "camera_tested": false,
   "training_error": {
