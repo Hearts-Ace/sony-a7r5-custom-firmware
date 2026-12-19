@@ -3,15 +3,16 @@
 
 Usage:
   python3 solve_dcal.py <input.dng> [output_DCAL.BIN] [--name R5_MAC_CAL]
+  python3 solve_dcal.py <after.dng> --verify
 
 Pipeline:
   1. Decodes 12-bit linear Apple Lossless JPEG Bayer DNG via dng_bayer_dec (auto-compiled with cc if needed).
   2. Auto-detects all 8 corner fiducial rings (Top = Camera LCD, Bottom = Mac Reference in Portrait).
   3. Solves 3x3 DLT homographies for both screens and samples inner 50% core of all 45 patches.
   4. Applies 4-corner white-fiducial bilinear flat-field correction.
-  5. Solves exact Sony VPH P1 hardware parameters in Display RGB space:
+  5. Solves Sony VPH P1 hardware parameters in non-linear voltage/gamma space (matching real hardware):
        - Pre-gamma 8-bit Gain (Q8, <= 256, zero clipping)
-       - Unit-row-sum 3x3 MTX2 (Q9, row sums == 512, zero WB leakage)
+       - Unit-row-sum 3x3 MTX2 (Q9, row sums == 512) optimized directly in voltage domain for CIEDE2000
        - Smooth 49-node per-channel Gamma Scale (Q10, 1024 = 1.0)
   6. Encodes and CRC32-verifies the 712-byte 'DCL2' DCAL.BIN for R5 4.81+.
 """
@@ -329,11 +330,72 @@ def encode_dcal_bin(gain_q8, mtx2_q9, gamma_q10, name: str) -> bytes:
     return full
 
 
+def sensor_to_lab(rgb, M_cam_to_xyz, wp_xyz):
+    xyz = mat3_vec(M_cam_to_xyz, rgb)
+    def f(t):
+        return t ** (1.0 / 3.0) if t > 0.008856 else 7.787 * t + 16.0 / 116.0
+    fx, fy, fz = f(xyz[0] / wp_xyz[0]), f(xyz[1] / wp_xyz[1]), f(xyz[2] / wp_xyz[2])
+    return (116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+
+
+def ciede2000(lab1, lab2) -> float:
+    L1, a1, b1 = lab1
+    L2, a2, b2 = lab2
+    C1 = math.hypot(a1, b1)
+    C2 = math.hypot(a2, b2)
+    C_bar = 0.5 * (C1 + C2)
+    C_bar7 = C_bar ** 7
+    G = 0.5 * (1.0 - math.sqrt(C_bar7 / (C_bar7 + 25.0 ** 7)))
+    a1p, a2p = (1.0 + G) * a1, (1.0 + G) * a2
+    C1p, C2p = math.hypot(a1p, b1), math.hypot(a2p, b2)
+    h1p = math.degrees(math.atan2(b1, a1p)) % 360.0 if C1p > 1e-9 else 0.0
+    h2p = math.degrees(math.atan2(b2, a2p)) % 360.0 if C2p > 1e-9 else 0.0
+    dLp = L2 - L1
+    dCp = C2p - C1p
+    if C1p * C2p == 0.0:
+        dhp = 0.0
+    else:
+        dh = h2p - h1p
+        if abs(dh) <= 180.0:
+            dhp = dh
+        elif dh > 180.0:
+            dhp = dh - 360.0
+        else:
+            dhp = dh + 360.0
+    dHp = 2.0 * math.sqrt(C1p * C2p) * math.sin(math.radians(dhp * 0.5))
+    L_barp = 0.5 * (L1 + L2)
+    C_barp = 0.5 * (C1p + C2p)
+    if C1p * C2p == 0.0:
+        h_barp = h1p + h2p
+    elif abs(h1p - h2p) <= 180.0:
+        h_barp = 0.5 * (h1p + h2p)
+    elif h1p + h2p < 360.0:
+        h_barp = 0.5 * (h1p + h2p + 360.0)
+    else:
+        h_barp = 0.5 * (h1p + h2p - 360.0)
+    T = (
+        1.0
+        - 0.17 * math.cos(math.radians(h_barp - 30.0))
+        + 0.24 * math.cos(math.radians(2.0 * h_barp))
+        + 0.32 * math.cos(math.radians(3.0 * h_barp + 6.0))
+        - 0.20 * math.cos(math.radians(4.0 * h_barp - 63.0))
+    )
+    d_theta = 30.0 * math.exp(-(((h_barp - 275.0) / 25.0) ** 2))
+    C_barp7 = C_barp ** 7
+    RC = 2.0 * math.sqrt(C_barp7 / (C_barp7 + 25.0 ** 7))
+    SL = 1.0 + (0.015 * ((L_barp - 50.0) ** 2)) / math.sqrt(20.0 + ((L_barp - 50.0) ** 2))
+    SC = 1.0 + 0.045 * C_barp
+    SH = 1.0 + 0.015 * C_barp * T
+    RT = -math.sin(math.radians(2.0 * d_theta)) * RC
+    return math.sqrt((dLp / SL) ** 2 + (dCp / SC) ** 2 + (dHp / SH) ** 2 + RT * (dCp / SC) * (dHp / SH))
+
+
 def main():
     ap = argparse.ArgumentParser(description="Solve Sony A7R5 4.81+ DCAL.BIN from a dual-screen linear Bayer DNG.")
     ap.add_argument("dng", type=pathlib.Path, help="Input linear Bayer DNG captured by DisplayCalCam")
     ap.add_argument("output", type=pathlib.Path, nargs="?", default=pathlib.Path("DCAL.BIN"), help="Output 712-byte DCAL.BIN")
     ap.add_argument("--name", default="R5_MAC_CAL", help="ASCII profile name (max 15 chars)")
+    ap.add_argument("--verify", action="store_true", help="Report CIEDE2000 color accuracy without writing DCAL.BIN")
     args = ap.parse_args()
 
     solver_dir = pathlib.Path(__file__).resolve().parent
@@ -416,35 +478,115 @@ def main():
     scale_luma = sum(M[i][1] for i in bright_gray) / sum(L[i][1] for i in bright_gray)
     M_norm = [[M[i][c] / scale_luma for c in range(3)] for i in range(45)]
 
-    # 1. Pre-gamma 8-bit Gain from 10-patch gray white balance
+    # Build camera-sensor -> CIE XYZ (D65) matrix anchored to Mac reference RGB255 primaries (sRGB)
+    SRGB_TO_XYZ = [
+        [0.4124564, 0.3575761, 0.1804375],
+        [0.2126729, 0.7151522, 0.0721750],
+        [0.0193339, 0.1191920, 0.9503041],
+    ]
+    C_mac_255 = [[M_norm[6][r], M_norm[7][r], M_norm[8][r]] for r in range(3)]
+    M_cam_to_xyz = mat3_mul(SRGB_TO_XYZ, mat3_inv(C_mac_255))
+    WP_D65 = mat3_vec(M_cam_to_xyz, M_norm[44])
+
+    if args.verify:
+        # Evaluate raw (no-FF) CIEDE2000 between A7R5 LCD and Mac Reference
+        sc0 = sum(M0[i][1] for i in bright_gray) / sum(L0[i][1] for i in bright_gray)
+        M0_n = [[M0[i][c] / sc0 for c in range(3)] for i in range(45)]
+        C_m0 = [[M0_n[6][r], M0_n[7][r], M0_n[8][r]] for r in range(3)]
+        M_c2x0 = mat3_mul(SRGB_TO_XYZ, mat3_inv(C_m0))
+        wp0 = mat3_vec(M_c2x0, M0_n[44])
+        des = [ciede2000(sensor_to_lab(L0[i], M_c2x0, wp0), sensor_to_lab(M0_n[i], M_c2x0, wp0)) for i in range(45)]
+        all44 = des[1:]
+        g10 = [des[i] for i in gray10]
+        g5075 = [des[20], des[41]]
+        rgb = [des[6], des[7], des[8]]
+        cmy = [des[9], des[10], des[11]]
+        print(f"Mac/LCD luma ratio: {sc0:.3f} ({math.log2(sc0):+.2f} EV)")
+        print(f"All 44 patches: mean={statistics.mean(all44):.2f} (max={max(all44):.2f})")
+        print(f"10-step Gray:   mean={statistics.mean(g10):.2f} (max={max(g10):.2f}) | 50%/75% Gray: {statistics.mean(g5075):.2f} ({des[20]:.2f} / {des[41]:.2f})")
+        print(f"White={des[44]:.2f} | RGB mean={statistics.mean(rgb):.2f} (R={des[6]:.2f}, G={des[7]:.2f}, B={des[8]:.2f}) | CMY mean={statistics.mean(cmy):.2f} (C={des[9]:.2f}, M={des[10]:.2f}, Y={des[11]:.2f})")
+        return
+
+    # 1. Pre-gamma 8-bit Gain from 10-patch gray white balance (applied in gamma/voltage domain)
     r_rats = [(M_norm[i][0] / M_norm[i][1]) / (L[i][0] / L[i][1]) for i in gray10]
     b_rats = [(M_norm[i][2] / M_norm[i][1]) / (L[i][2] / L[i][1]) for i in gray10]
     wb_lin = [statistics.median(r_rats), 1.0, statistics.median(b_rats)]
     max_wb = max(wb_lin)
     wb_norm = [v / max_wb for v in wb_lin]
     gain_q8 = [max(1, min(256, int(round((v ** (1.0 / 2.2)) * 256.0)))) for v in wb_norm]
-    g_lin_act = [(g / 256.0) ** 2.2 for g in gain_q8]
+    g_v = [g / 256.0 for g in gain_q8]
+    g_lin_act = [v ** 2.2 for v in g_v]
 
-    # 2. Pure-primary unit-row-sum MTX2 in Display RGB space
+    # 2. Non-linear voltage-domain VPH P1 MTX2 optimizer (unit-row-sum Q9, row sum == 512)
+    # Sony VPH P1 applies MTX2 in non-linear gamma/voltage space BEFORE panel EOTF (~gamma 2.2),
+    # so linear-light matrix inversion overshoots primary saturation. Optimize directly against CIEDE2000.
     C_lcd_255 = [[L[6][r], L[7][r], L[8][r]] for r in range(3)]
-    C_mac_255 = [[M_norm[6][r], M_norm[7][r], M_norm[8][r]] for r in range(3)]
-    C_lcd_191 = [[L[12][r], L[13][r], L[14][r]] for r in range(3)]
-    C_mac_191 = [[M_norm[12][r], M_norm[13][r], M_norm[14][r]] for r in range(3)]
-    T_255 = mat3_mul(mat3_inv(C_lcd_255), C_mac_255)
-    T_191 = mat3_mul(mat3_inv(C_lcd_191), C_mac_191)
-    T_prim = [[0.5 * (T_255[r][c] + T_191[r][c]) for c in range(3)] for r in range(3)]
+    C_lcd_inv = mat3_inv(C_lcd_255)
+    # Recover per-patch panel drive voltages (v_lcd) from measured linear LCD RGB
+    v_lcd = []
+    for i in range(45):
+        d = mat3_vec(C_lcd_inv, L[i])
+        v_lcd.append([max(0.0, d[c]) ** (1.0 / 2.2) for c in range(3)])
+    mac_labs = [sensor_to_lab(M_norm[i], M_cam_to_xyz, WP_D65) for i in range(45)]
 
-    mtx2_q9 = []
-    for r in range(3):
-        rs = sum(T_prim[r])
-        row = [max(-1024, min(1023, int(round((T_prim[r][c] / rs) * 512.0)))) for c in range(3)]
-        row[r] += 512 - sum(row)
-        mtx2_q9.extend(row)
-    M_act = [[mtx2_q9[r * 3 + c] / 512.0 for c in range(3)] for r in range(3)]
+    # Coordinate search over 6 off-diagonal Q9 elements (diagonal = 512 - off1 - off2)
+    off = [0, 0, 0, 0, 0, 0]  # (0,1), (0,2), (1,0), (1,2), (2,0), (2,1)
 
-    G_diag = [[g_lin_act[r] if r == c else 0.0 for c in range(3)] for r in range(3)]
-    S_op = mat3_mul(mat3_mul(C_lcd_255, mat3_mul(M_act, G_diag)), mat3_inv(C_lcd_255))
-    L_gm = [mat3_vec(S_op, L[i]) for i in range(45)]
+    def eval_mtx(o):
+        M_v = [
+            [(512 - o[0] - o[1]) / 512.0, o[0] / 512.0, o[1] / 512.0],
+            [o[2] / 512.0, (512 - o[2] - o[3]) / 512.0, o[3] / 512.0],
+            [o[4] / 512.0, o[5] / 512.0, (512 - o[4] - o[5]) / 512.0],
+        ]
+        preds = []
+        for i in range(45):
+            vg = [v_lcd[i][c] * g_v[c] for c in range(3)]
+            vm = mat3_vec(M_v, vg)
+            d_out = [max(0.0, min(1.0, vm[c])) ** 2.2 for c in range(3)]
+            preds.append(mat3_vec(C_lcd_255, d_out))
+        sc_p = sum(M_norm[i][1] for i in bright_gray) / max(sum(preds[i][1] for i in bright_gray), 1e-9)
+        loss = 0.0
+        for i in range(1, 45):
+            p_s = [preds[i][c] * sc_p for c in range(3)]
+            de = ciede2000(sensor_to_lab(p_s, M_cam_to_xyz, WP_D65), mac_labs[i])
+            # Slight extra weight on primaries/secondaries (6..11) and gray scale
+            w = 1.5 if (6 <= i <= 11) else 1.0
+            loss += w * de
+        # Gentle L2 regularization to keep MTX2 well-conditioned and avoid gamut clipping
+        loss += 0.0005 * sum(x * x for x in o)
+        return loss
+
+    best_loss = eval_mtx(off)
+    for step in (32, 16, 8, 4, 2, 1):
+        improved = True
+        while improved:
+            improved = False
+            for idx in range(6):
+                for delta in (-step, step):
+                    cand = off[:]
+                    cand[idx] = max(-160, min(160, cand[idx] + delta))
+                    if cand[idx] == off[idx]:
+                        continue
+                    l = eval_mtx(cand)
+                    if l < best_loss - 1e-6:
+                        best_loss = l
+                        off = cand
+                        improved = True
+
+    mtx2_q9 = [
+        512 - off[0] - off[1], off[0], off[1],
+        off[2], 512 - off[2] - off[3], off[3],
+        off[4], off[5], 512 - off[4] - off[5],
+    ]
+    M_v_act = [[mtx2_q9[r * 3 + c] / 512.0 for c in range(3)] for r in range(3)]
+
+    # Simulate post-Gain + voltage-domain MTX2 response for Gamma Scale solving
+    L_gm = []
+    for i in range(45):
+        vg = [v_lcd[i][c] * g_v[c] for c in range(3)]
+        vm = mat3_vec(M_v_act, vg)
+        d_out = [max(0.0, min(1.0, vm[c])) ** 2.2 for c in range(3)]
+        L_gm.append(mat3_vec(C_lcd_255, d_out))
     gm_scale = sum(M_norm[i][1] for i in bright_gray) / sum(L_gm[i][1] for i in bright_gray)
     L_gm_s = [[L_gm[i][c] * gm_scale for c in range(3)] for i in range(45)]
 
