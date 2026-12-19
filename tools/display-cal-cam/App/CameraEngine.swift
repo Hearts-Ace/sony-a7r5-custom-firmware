@@ -4,6 +4,74 @@ import CoreMedia
 import Foundation
 import UIKit
 
+enum CaptureMode: String, CaseIterable, Identifiable {
+    case dualChart = "双屏色卡"
+    case contactPatches = "贴屏逐色"
+
+    var id: String { rawValue }
+}
+
+enum ContactScreen: String, CaseIterable, Identifiable, Codable {
+    case lcd = "A7R5 屏"
+    case mac = "Mac 屏"
+
+    var id: String { rawValue }
+    var key: String { self == .lcd ? "lcd" : "mac" }
+}
+
+struct ContactPatchDef: Identifiable {
+    let index: Int          // 1..18
+    let fileName: String    // DSC09001.JPG .. DSC09018.JPG
+    let name: String        // 01_Black .. 18_Foliage
+    let shortLabel: String  // 黑, 灰10%, ...
+    let rgb: [Int]
+
+    var id: Int { index }
+
+    static let all18: [ContactPatchDef] = [
+        .init(index: 1,  fileName: "DSC09001.JPG", name: "01_Black",       shortLabel: "黑 0%",    rgb: [0, 0, 0]),
+        .init(index: 2,  fileName: "DSC09002.JPG", name: "02_Gray_10",     shortLabel: "灰 10%",   rgb: [26, 26, 26]),
+        .init(index: 3,  fileName: "DSC09003.JPG", name: "03_Gray_25",     shortLabel: "灰 25%",   rgb: [64, 64, 64]),
+        .init(index: 4,  fileName: "DSC09004.JPG", name: "04_Gray_40",     shortLabel: "灰 40%",   rgb: [102, 102, 102]),
+        .init(index: 5,  fileName: "DSC09005.JPG", name: "05_Gray_50",     shortLabel: "灰 50%",   rgb: [128, 128, 128]),
+        .init(index: 6,  fileName: "DSC09006.JPG", name: "06_Gray_65",     shortLabel: "灰 65%",   rgb: [166, 166, 166]),
+        .init(index: 7,  fileName: "DSC09007.JPG", name: "07_Gray_75",     shortLabel: "灰 75%",   rgb: [191, 191, 191]),
+        .init(index: 8,  fileName: "DSC09008.JPG", name: "08_Gray_90",     shortLabel: "灰 90%",   rgb: [230, 230, 230]),
+        .init(index: 9,  fileName: "DSC09009.JPG", name: "09_White_100",   shortLabel: "白 100%",  rgb: [255, 255, 255]),
+        .init(index: 10, fileName: "DSC09010.JPG", name: "10_Red_255",     shortLabel: "红 R",     rgb: [255, 0, 0]),
+        .init(index: 11, fileName: "DSC09011.JPG", name: "11_Green_255",   shortLabel: "绿 G",     rgb: [0, 255, 0]),
+        .init(index: 12, fileName: "DSC09012.JPG", name: "12_Blue_255",    shortLabel: "蓝 B",     rgb: [0, 0, 255]),
+        .init(index: 13, fileName: "DSC09013.JPG", name: "13_Cyan_255",    shortLabel: "青 C",     rgb: [0, 255, 255]),
+        .init(index: 14, fileName: "DSC09014.JPG", name: "14_Magenta_255", shortLabel: "品红 M",   rgb: [255, 0, 255]),
+        .init(index: 15, fileName: "DSC09015.JPG", name: "15_Yellow_255",  shortLabel: "黄 Y",     rgb: [255, 255, 0]),
+        .init(index: 16, fileName: "DSC09016.JPG", name: "16_SkyBlue",     shortLabel: "天空蓝",   rgb: [98, 122, 157]),
+        .init(index: 17, fileName: "DSC09017.JPG", name: "17_LightSkin",   shortLabel: "浅肤色",   rgb: [194, 150, 130]),
+        .init(index: 18, fileName: "DSC09018.JPG", name: "18_Foliage",     shortLabel: "树叶绿",   rgb: [87, 108, 67]),
+    ]
+}
+
+struct ContactSample: Codable {
+    let index: Int
+    let name: String
+    let targetRGB: [Int]
+    let rADU: Double
+    let gADU: Double
+    let bADU: Double
+    let maxADU: Int
+    let shutterDenom: Double
+    let iso: Float
+    let bayerOrder: String
+}
+
+struct ContactExportPayload: Codable {
+    let format: String
+    let timestamp: String
+    let roiFraction: Double
+    let lensPosition: Float
+    let lcd: [ContactSample]
+    let mac: [ContactSample]
+}
+
 enum FixedFocusTarget: String, CaseIterable, Identifiable {
     case top = "上屏"
     case center = "居中"
@@ -12,7 +80,6 @@ enum FixedFocusTarget: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// Native landscape sensor-space point for Portrait (90 deg CW) top/bottom screens.
-    /// In Portrait 90 deg CW: preview y (top->bottom) maps directly to sensor x (0->1), preview x=0.5 maps to sensor y=0.5.
     func devicePoint(forZoom zoom: CGFloat, meterOffset: CGFloat) -> CGPoint {
         let z = max(1.0, zoom)
         let off = max(0.08, min(0.42, meterOffset))
@@ -29,6 +96,8 @@ struct MeterReading {
     var rightLumaPct: Double = 0      // Bottom center (Mac 屏 下) linear brightness %
     var leftPeakPct: Double = 0       // Top center peak channel %
     var rightPeakPct: Double = 0      // Bottom center peak channel %
+    var centerLumaPct: Double = 0     // Dead-center 10% linear brightness % (贴屏逐色模式)
+    var centerPeakPct: Double = 0     // Dead-center 10% peak channel %
     var deltaEV: Double = 0           // log2(top / bottom)
 
     var isBrightnessMatched: Bool {
@@ -38,25 +107,29 @@ struct MeterReading {
     var isClipped: Bool {
         leftPeakPct >= 95.0 || rightPeakPct >= 95.0
     }
+
+    var isCenterClipped: Bool {
+        centerPeakPct >= 95.0
+    }
 }
 
 final class CameraEngine: NSObject, ObservableObject {
     let session = AVCaptureSession()
 
+    @Published var mode: CaptureMode = .dualChart
     @Published var meter = MeterReading()
     @Published var isRunning = false
     @Published var errorMessage: String?
 
     // Manual exposure, crop & metering geometry controls (main wide camera only)
-    // 3.0x portrait center crop with Top/Bottom stacked dual screens (matches 222841 ~45cm sweet spot)
     @Published var zoomFactor: CGFloat = 3.0
-    @Published var meterOffset: CGFloat = 0.20    // Vertical half-distance from center (Top = 0.5 - off, Bottom = 0.5 + off)
-    @Published var shutterDenom: Double = 50      // 1/50s @ ISO 50 = ~3690/4095 peak ADU (0 clipping)
+    @Published var meterOffset: CGFloat = 0.20
+    @Published var shutterDenom: Double = 50
     @Published var isoValue: Float = 50
     @Published var minISO: Float = 32
     @Published var maxISO: Float = 800
 
-    // Fixed-point autofocus (default ON, targeting top camera screen center; optional manual lock)
+    // Fixed-point autofocus (dual mode) or locked infinity (contact mode)
     @Published var focusTarget: FixedFocusTarget = .top
     @Published var focusLocked: Bool = false
     @Published var isAdjustingFocus: Bool = false
@@ -67,6 +140,13 @@ final class CameraEngine: NSObject, ObservableObject {
     @Published var lastSavedURL: URL?
     @Published var captureCount = 0
     @Published var statusText = "主摄纯线性 Bayer DNG 就绪"
+
+    // Contact-mode (贴屏锁死无限远逐色采集) state
+    @Published var contactScreen: ContactScreen = .lcd
+    @Published var contactPatchIndex: Int = 0   // 0..17
+    @Published var lcdSamples: [Int: ContactSample] = [:]
+    @Published var macSamples: [Int: ContactSample] = [:]
+    @Published var lastContactExportURL: URL?
 
     private let sessionQueue = DispatchQueue(label: "com.lutgo.displaycalcam.session")
     private let meterQueue = DispatchQueue(label: "com.lutgo.displaycalcam.meter")
@@ -80,6 +160,23 @@ final class CameraEngine: NSObject, ObservableObject {
     private var lastMeterTime: CFTimeInterval = 0
     private var activeMeterOffset: Double = 0.20
     private var activeZoomFactor: Double = 3.0
+
+    // Snapshot of pending contact capture context
+    private struct PendingContactJob {
+        let screen: ContactScreen
+        let patchIdx: Int
+        let shutterDenom: Double
+        let iso: Float
+    }
+    private var pendingContactJob: PendingContactJob?
+
+    var currentContactSamples: [Int: ContactSample] {
+        contactScreen == .lcd ? lcdSamples : macSamples
+    }
+
+    var contactReadyToExport: Bool {
+        !lcdSamples.isEmpty || !macSamples.isEmpty
+    }
 
     func start() {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -116,10 +213,90 @@ final class CameraEngine: NSObject, ObservableObject {
         }
     }
 
+    func setMode(_ newMode: CaptureMode) {
+        guard mode != newMode else { return }
+        mode = newMode
+        if newMode == .contactPatches {
+            // Contact mode: strictly lock focus at infinity (1.0) & 1.0x full-frame view for center-only sampling
+            focusLocked = true
+            lensPosition = 1.0
+            zoomFactor = 1.0
+            meterQueue.async { [weak self] in self?.activeZoomFactor = 1.0 }
+            statusText = "贴屏模式：焦距已锁死无限远 (∞)"
+            sessionQueue.async { [weak self] in
+                guard let self else { return }
+                self.applyDeviceControls(
+                    shutterDenom: self.shutterDenom,
+                    iso: self.isoValue,
+                    target: .center,
+                    lockFocus: true,
+                    lensPos: 1.0,
+                    triggerSingleAF: false,
+                    lockWB: true
+                )
+            }
+        } else {
+            // Restore dual-chart defaults (3.0x portrait crop, AF on top screen)
+            focusLocked = false
+            zoomFactor = 3.0
+            meterQueue.async { [weak self] in self?.activeZoomFactor = 3.0 }
+            statusText = "双屏色卡模式：3× 竖屏裁切就绪"
+            sessionQueue.async { [weak self] in
+                guard let self else { return }
+                self.applyDeviceControls(
+                    shutterDenom: self.shutterDenom,
+                    iso: self.isoValue,
+                    target: self.focusTarget,
+                    lockFocus: false,
+                    lensPos: self.lensPosition,
+                    triggerSingleAF: true,
+                    lockWB: false
+                )
+            }
+        }
+    }
+
+    func clearCurrentContactScreen() {
+        if contactScreen == .lcd {
+            lcdSamples.removeAll()
+        } else {
+            macSamples.removeAll()
+        }
+        contactPatchIndex = 0
+        statusText = "已清空 \(contactScreen.rawValue) 采集数据"
+    }
+
+    func exportContactJSON() -> URL? {
+        let df = DateFormatter()
+        df.dateFormat = "yyyyMMdd_HHmmss"
+        let ts = df.string(from: Date())
+        let payload = ContactExportPayload(
+            format: "DCAL_CONTACT_V1",
+            timestamp: ts,
+            roiFraction: 0.10,
+            lensPosition: lensPosition,
+            lcd: lcdSamples.values.sorted { $0.index < $1.index },
+            mac: macSamples.values.sorted { $0.index < $1.index }
+        )
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        do {
+            let data = try encoder.encode(payload)
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+            let url = docs.appendingPathComponent("DCAL_CONTACT_\(ts).json")
+            try data.write(to: url, options: .atomic)
+            self.lastContactExportURL = url
+            self.statusText = "已导出 \(url.lastPathComponent) (A7R5:\(lcdSamples.count)/18 Mac:\(macSamples.count)/18)"
+            return url
+        } catch {
+            self.statusText = "导出 JSON 失败：\(error.localizedDescription)"
+            return nil
+        }
+    }
+
     private func configureAndStart() {
         guard !session.isRunning else { return }
 
-        // Strictly select physical back main wide-angle camera ONLY (no virtual multi-cam / macro switch)
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
             DispatchQueue.main.async { self.errorMessage = "未找到后置主摄像头" }
             return
@@ -150,7 +327,6 @@ final class CameraEngine: NSObject, ObservableObject {
                 throw NSError(domain: "DisplayCalCam", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法添加主摄输入"])
             }
 
-            // Video output for real-time Top/Bottom center luminance metering (rotated 90 deg to Portrait)
             videoOutput.videoSettings = [
                 kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
             ]
@@ -163,14 +339,12 @@ final class CameraEngine: NSObject, ObservableObject {
                 }
             }
 
-            // Photo output for pure linear Bayer RAW DNG
             if session.canAddOutput(photoOutput) {
                 session.addOutput(photoOutput)
                 if photoOutput.isAppleProRAWSupported {
                     photoOutput.isAppleProRAWEnabled = false
                 }
             }
-
         } catch {
             session.commitConfiguration()
             DispatchQueue.main.async { self.errorMessage = error.localizedDescription }
@@ -178,8 +352,6 @@ final class CameraEngine: NSObject, ObservableObject {
         }
 
         session.commitConfiguration()
-
-        // Query availableRawPhotoPixelFormatTypes AFTER commitConfiguration (iOS requirement)
         bayerRawFormat = resolveBayerRawFormat()
 
         let fmtMinISO = device.activeFormat.minISO
@@ -341,15 +513,11 @@ final class CameraEngine: NSObject, ObservableObject {
             try device.lockForConfiguration()
             defer { device.unlockForConfiguration() }
 
-            // 0. Keep hardware videoZoomFactor at 1.0 ALWAYS! Pure Bayer RAW throws
-            // NSInvalidArgumentException if videoZoomFactor > 1.0. The 3.0x crop is
-            // applied cleanly in the preview layer + metering ROI + AF sensor point.
             if device.videoZoomFactor != 1.0 {
                 device.videoZoomFactor = 1.0
             }
             let previewZoom = max(1.0, zoomFactor)
 
-            // 1. Manual exposure (custom shutter + ISO)
             if device.isExposureModeSupported(.custom) {
                 let rawDuration = CMTime(value: 1, timescale: CMTimeScale(max(10, Int32(shutterDenom))))
                 let minD = device.activeFormat.minExposureDuration
@@ -359,7 +527,6 @@ final class CameraEngine: NSObject, ObservableObject {
                 device.setExposureModeCustom(duration: clampedD, iso: clampedISO, completionHandler: nil)
             }
 
-            // 2. Fixed-point autofocus (AF pinned to zoomed Top/Center/Bottom sensor point) or manual lock
             if lockFocus {
                 if device.isFocusModeSupported(.locked) {
                     let clampedPos = max(0.0, min(1.0, lensPos))
@@ -381,7 +548,6 @@ final class CameraEngine: NSObject, ObservableObject {
                 }
             }
 
-            // 3. Lock neutral D65 white balance for stable preview (raw Bayer DNG is unaffected)
             if lockWB && device.isWhiteBalanceModeSupported(.locked) {
                 let tempTint = AVCaptureDevice.WhiteBalanceTemperatureAndTintValues(temperature: 6500, tint: 0)
                 var gains = device.deviceWhiteBalanceGains(for: tempTint)
@@ -398,14 +564,56 @@ final class CameraEngine: NSObject, ObservableObject {
         }
     }
 
+    func captureAction() {
+        if mode == .contactPatches {
+            captureContactPatch()
+        } else {
+            captureDNG()
+        }
+    }
+
+    func captureContactPatch() {
+        let screen = contactScreen
+        let pIdx = max(0, min(ContactPatchDef.all18.count - 1, contactPatchIndex))
+        let sh = shutterDenom
+        let iso = isoValue
+        sessionQueue.async { [weak self] in
+            guard let self, self.session.isRunning, !self.isCapturing else { return }
+            let liveFormat = self.resolveBayerRawFormat()
+            guard liveFormat != 0 else {
+                DispatchQueue.main.async { self.statusText = "当前格式不支持 Bayer RAW" }
+                return
+            }
+            self.bayerRawFormat = liveFormat
+            if let dev = self.videoDevice {
+                try? dev.lockForConfiguration()
+                if dev.videoZoomFactor != 1.0 { dev.videoZoomFactor = 1.0 }
+                if dev.isFocusModeSupported(.locked) {
+                    dev.setFocusModeLocked(lensPosition: 1.0, completionHandler: nil)
+                }
+                dev.unlockForConfiguration()
+            }
+            self.pendingContactJob = PendingContactJob(screen: screen, patchIdx: pIdx, shutterDenom: sh, iso: iso)
+            DispatchQueue.main.async {
+                self.isCapturing = true
+                let def = ContactPatchDef.all18[pIdx]
+                self.statusText = "正在采集 \(screen.rawValue) #\(def.index) \(def.shortLabel)…"
+            }
+            let settings = AVCapturePhotoSettings(rawPixelFormatType: liveFormat, processedFormat: nil)
+            settings.photoQualityPrioritization = .speed
+            if self.photoOutput.supportedFlashModes.contains(.off) {
+                settings.flashMode = .off
+            }
+            self.photoOutput.capturePhoto(with: settings, delegate: self)
+        }
+    }
+
     func captureDNG() {
         sessionQueue.async { [weak self] in
             guard let self, self.session.isRunning, !self.isCapturing else { return }
             let liveFormat = self.resolveBayerRawFormat()
             guard liveFormat != 0 else {
-                DispatchQueue.main.async {
-                    self.statusText = "当前格式不支持 Bayer RAW"
-                }
+                DispatchQueue.main.async { self.statusText = "当前格式不支持 Bayer RAW" }
                 return
             }
             self.bayerRawFormat = liveFormat
@@ -414,6 +622,7 @@ final class CameraEngine: NSObject, ObservableObject {
                 dev.videoZoomFactor = 1.0
                 dev.unlockForConfiguration()
             }
+            self.pendingContactJob = nil
             DispatchQueue.main.async {
                 self.isCapturing = true
                 self.statusText = "正在拍摄线性 Bayer DNG…"
@@ -428,7 +637,7 @@ final class CameraEngine: NSObject, ObservableObject {
     }
 }
 
-// MARK: - Real-Time Top/Bottom Center Luminance Metering (Portrait)
+// MARK: - Real-Time Luminance Metering (Portrait Top/Bottom + Center 10%)
 extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         let now = CACurrentMediaTime()
@@ -445,16 +654,16 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
         let bytesPerRow = CVPixelBufferGetBytesPerRow(pixelBuffer)
         let ptr = base.assumingMemoryBound(to: UInt8.self)
 
-        // Scale ROI box and Top/Bottom vertical offset by preview zoom (portrait pixelBuffer: width < height)
         let z = max(1.0, activeZoomFactor)
         let boxSide = max(8, Int(Double(width) / (16.0 * z)))
+        let centerSide = max(16, Int(Double(min(width, height)) * 0.10))
         let cx = width / 2
 
-        func sampleRegion(cy: Int) -> (linearPct: Double, peakPct: Double) {
-            let x0 = max(0, cx - boxSide / 2)
-            let x1 = min(width, cx + boxSide / 2)
-            let y0 = max(0, cy - boxSide / 2)
-            let y1 = min(height, cy + boxSide / 2)
+        func sampleRegion(cy: Int, side: Int) -> (linearPct: Double, peakPct: Double) {
+            let x0 = max(0, cx - side / 2)
+            let x1 = min(width, cx + side / 2)
+            let y0 = max(0, cy - side / 2)
+            let y1 = min(height, cy + side / 2)
             var sumLin = 0.0
             var peak = 0.0
             var count = 0
@@ -481,8 +690,9 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
         }
 
         let off = max(0.10, min(0.40, activeMeterOffset)) / z
-        let top = sampleRegion(cy: Int(Double(height) * (0.5 - off)))    // Top screen (相机屏 上)
-        let bottom = sampleRegion(cy: Int(Double(height) * (0.5 + off))) // Bottom screen (Mac 屏 下)
+        let top = sampleRegion(cy: Int(Double(height) * (0.5 - off)), side: boxSide)
+        let bottom = sampleRegion(cy: Int(Double(height) * (0.5 + off)), side: boxSide)
+        let center = sampleRegion(cy: height / 2, side: centerSide)
         let deltaEV = (top.linearPct > 0.05 && bottom.linearPct > 0.05)
             ? log2(top.linearPct / bottom.linearPct)
             : 0.0
@@ -492,6 +702,8 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
             rightLumaPct: bottom.linearPct,
             leftPeakPct: top.peakPct,
             rightPeakPct: bottom.peakPct,
+            centerLumaPct: center.linearPct,
+            centerPeakPct: center.peakPct,
             deltaEV: deltaEV
         )
         DispatchQueue.main.async {
@@ -500,9 +712,88 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
     }
 }
 
-// MARK: - Pure Linear Bayer DNG Output
+// MARK: - Pure Linear Bayer RAW Output (Dual DNG + Contact Center-10% Sampler)
 extension CameraEngine: AVCapturePhotoCaptureDelegate {
+    private static func sampleCenterBayer10Pct(pixelBuffer: CVPixelBuffer) -> (r: Double, g: Double, b: Double, maxADU: Int, order: String) {
+        CVPixelBufferLockBaseAddress(pixelBuffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, .readOnly) }
+
+        let width = CVPixelBufferGetWidth(pixelBuffer)
+        let height = CVPixelBufferGetHeight(pixelBuffer)
+        let bytesPerRow = CVPixelBufferGetBytesPerRow(pixelBuffer)
+        let fmt = CVPixelBufferGetPixelFormatType(pixelBuffer)
+
+        let order: String
+        switch fmt {
+        case kCVPixelFormatType_14Bayer_RGGB: order = "RGGB"
+        case kCVPixelFormatType_14Bayer_GRBG: order = "GRBG"
+        case kCVPixelFormatType_14Bayer_GBRG: order = "GBRG"
+        default:                              order = "BGGR"
+        }
+
+        guard let base = CVPixelBufferGetBaseAddress(pixelBuffer) else {
+            return (0, 0, 0, 0, order)
+        }
+        let u16Stride = bytesPerRow / MemoryLayout<UInt16>.stride
+        let ptr = base.assumingMemoryBound(to: UInt16.self)
+
+        // Exact even-aligned center 10% x 10% box in raw Bayer sensor coordinates
+        let roiW = max(16, (Int(Double(width) * 0.10) / 2) * 2)
+        let roiH = max(16, (Int(Double(height) * 0.10) / 2) * 2)
+        let x0 = ((width - roiW) / 2) & ~1
+        let y0 = ((height - roiH) / 2) & ~1
+        let x1 = min(width - 1, x0 + roiW)
+        let y1 = min(height - 1, y0 + roiH)
+
+        var sumR = 0.0
+        var sumG = 0.0
+        var sumB = 0.0
+        var maxADU = 0
+        var quads = 0
+
+        var y = y0
+        while y < y1 {
+            let row0 = ptr + y * u16Stride
+            let row1 = ptr + (y + 1) * u16Stride
+            var x = x0
+            while x < x1 {
+                let p00 = Int(row0[x])
+                let p01 = Int(row0[x + 1])
+                let p10 = Int(row1[x])
+                let p11 = Int(row1[x + 1])
+                let mx = max(max(p00, p01), max(p10, p11))
+                if mx > maxADU { maxADU = mx }
+
+                let rVal: Double
+                let gVal: Double
+                let bVal: Double
+                switch order {
+                case "RGGB":
+                    rVal = Double(p00); gVal = 0.5 * Double(p01 + p10); bVal = Double(p11)
+                case "GRBG":
+                    rVal = Double(p01); gVal = 0.5 * Double(p00 + p11); bVal = Double(p10)
+                case "GBRG":
+                    rVal = Double(p10); gVal = 0.5 * Double(p00 + p11); bVal = Double(p01)
+                default: // BGGR (iPhone 16 Pro main wide)
+                    bVal = Double(p00); gVal = 0.5 * Double(p01 + p10); rVal = Double(p11)
+                }
+                sumR += rVal
+                sumG += gVal
+                sumB += bVal
+                quads += 1
+                x += 2
+            }
+            y += 2
+        }
+
+        let denom = Double(max(1, quads))
+        return (sumR / denom, sumG / denom, sumB / denom, maxADU, order)
+    }
+
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
+        let contactJob = self.pendingContactJob
+        self.pendingContactJob = nil
+
         defer {
             DispatchQueue.main.async { self.isCapturing = false }
         }
@@ -510,6 +801,51 @@ extension CameraEngine: AVCapturePhotoCaptureDelegate {
             DispatchQueue.main.async { self.statusText = "拍摄失败：\(error.localizedDescription)" }
             return
         }
+
+        if let job = contactJob {
+            guard photo.isRawPhoto, let pb = photo.pixelBuffer else {
+                DispatchQueue.main.async { self.statusText = "未获取到线性 Bayer 像素缓存" }
+                return
+            }
+            let res = Self.sampleCenterBayer10Pct(pixelBuffer: pb)
+            let def = ContactPatchDef.all18[job.patchIdx]
+            let sample = ContactSample(
+                index: def.index,
+                name: def.name,
+                targetRGB: def.rgb,
+                rADU: (res.r * 100.0).rounded() / 100.0,
+                gADU: (res.g * 100.0).rounded() / 100.0,
+                bADU: (res.b * 100.0).rounded() / 100.0,
+                maxADU: res.maxADU,
+                shutterDenom: job.shutterDenom,
+                iso: job.iso,
+                bayerOrder: res.order
+            )
+
+            DispatchQueue.main.async {
+                if job.screen == .lcd {
+                    self.lcdSamples[def.index] = sample
+                } else {
+                    self.macSamples[def.index] = sample
+                }
+                let haptic = UIImpactFeedbackGenerator(style: res.maxADU >= 4090 ? .heavy : .light)
+                haptic.impactOccurred()
+
+                if res.maxADU >= 4090 {
+                    self.statusText = "⚠️ #\(def.index) 过曝(ADU=\(res.maxADU))，请加快快门重拍"
+                } else {
+                    self.statusText = String(
+                        format: "✓ %@ #%d %@  R:%.0f G:%.0f B:%.0f (峰%d)",
+                        job.screen.rawValue, def.index, def.shortLabel, res.r, res.g, res.b, res.maxADU
+                    )
+                    if self.contactPatchIndex < ContactPatchDef.all18.count - 1 {
+                        self.contactPatchIndex += 1
+                    }
+                }
+            }
+            return
+        }
+
         guard photo.isRawPhoto, let dngData = photo.fileDataRepresentation() else {
             DispatchQueue.main.async { self.statusText = "未获取到 RAW DNG 数据" }
             return

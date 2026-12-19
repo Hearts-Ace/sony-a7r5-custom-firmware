@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import array
 import hashlib
+import json
 import math
 import pathlib
 import statistics
@@ -390,13 +391,179 @@ def ciede2000(lab1, lab2) -> float:
     return math.sqrt((dLp / SL) ** 2 + (dCp / SC) ** 2 + (dHp / SH) ** 2 + RT * (dCp / SC) * (dHp / SH))
 
 
+def run_contact_json(json_path: pathlib.Path, out_path: pathlib.Path, name: str, verify: bool):
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    lcd_map = {s["index"]: s for s in data.get("lcd", [])}
+    mac_map = {s["index"]: s for s in data.get("mac", [])}
+    common = sorted(set(lcd_map.keys()) & set(mac_map.keys()))
+    assert 1 in common and 9 in common and 10 in common and 11 in common and 12 in common, (
+        f"Contact JSON must include at least Black(1), White(9), and RGB(10,11,12); got {common}"
+    )
+
+    # Exposure-normalized & black-subtracted linear RGB (cancels both sensor BL and dark current)
+    def norm_samples(smap):
+        blk = smap[1]
+        exp_blk = blk["shutterDenom"] / max(blk["iso"], 1.0)
+        b_rgb = [blk["rADU"] * exp_blk, blk["gADU"] * exp_blk, blk["bADU"] * exp_blk]
+        out = {}
+        max_adu = 0
+        for idx in common:
+            s = smap[idx]
+            max_adu = max(max_adu, int(s.get("maxADU", 0)))
+            ef = s["shutterDenom"] / max(s["iso"], 1.0)
+            out[idx] = [
+                max(s["rADU"] * ef - b_rgb[0], 0.0),
+                max(s["gADU"] * ef - b_rgb[1], 0.0),
+                max(s["bADU"] * ef - b_rgb[2], 0.0),
+            ]
+        return out, max_adu
+
+    L_map, l_max = norm_samples(lcd_map)
+    M_map, m_max = norm_samples(mac_map)
+    print(f"Contact mode ({len(common)} matched patches) | Max ADU: LCD={l_max}/4095, MAC={m_max}/4095")
+    if max(l_max, m_max) >= 4090:
+        print("WARNING: Highlight clipping detected (>= 4090 ADU). Re-shoot bright patches with faster shutter.")
+
+    gray_ids = [i for i in common if lcd_map[i]["targetRGB"][0] == lcd_map[i]["targetRGB"][1] == lcd_map[i]["targetRGB"][2] and lcd_map[i]["targetRGB"][0] >= 50]
+    bright_gray = [i for i in gray_ids if lcd_map[i]["targetRGB"][0] >= 120]
+    sc = sum(M_map[i][1] for i in bright_gray) / max(sum(L_map[i][1] for i in bright_gray), 1e-9)
+    Mn = {i: [M_map[i][c] / sc for c in range(3)] for i in common}
+
+    SRGB_TO_XYZ = [
+        [0.4124564, 0.3575761, 0.1804375],
+        [0.2126729, 0.7151522, 0.0721750],
+        [0.0193339, 0.1191920, 0.9503041],
+    ]
+    C_mac = [[Mn[10][r], Mn[11][r], Mn[12][r]] for r in range(3)]
+    M_c2x = mat3_mul(SRGB_TO_XYZ, mat3_inv(C_mac))
+    wp = mat3_vec(M_c2x, Mn[9])
+
+    if verify:
+        des = {i: ciede2000(sensor_to_lab(L_map[i], M_c2x, wp), sensor_to_lab(Mn[i], M_c2x, wp)) for i in common}
+        non_blk = [des[i] for i in common if i != 1]
+        g_vals = [des[i] for i in gray_ids]
+        rgb = [des[10], des[11], des[12]]
+        cmy = [des[i] for i in (13, 14, 15) if i in des]
+        print(f"All {len(non_blk)} patches: mean={statistics.mean(non_blk):.2f} (max={max(non_blk):.2f})")
+        print(f"Gray ({len(g_vals)} steps): mean={statistics.mean(g_vals):.2f} (max={max(g_vals):.2f}) | White={des[9]:.2f}")
+        if 5 in des and 7 in des:
+            print(f"50%/75% Gray: {0.5*(des[5]+des[7]):.2f} ({des[5]:.2f} / {des[7]:.2f})")
+        print(f"RGB mean={statistics.mean(rgb):.2f} (R={des[10]:.2f}, G={des[11]:.2f}, B={des[12]:.2f})" +
+              (f" | CMY mean={statistics.mean(cmy):.2f}" if cmy else ""))
+        return
+
+    # 1. Pre-gamma 8-bit Gain from gray white balance
+    r_rats = [(Mn[i][0] / Mn[i][1]) / (L_map[i][0] / L_map[i][1]) for i in gray_ids]
+    b_rats = [(Mn[i][2] / Mn[i][1]) / (L_map[i][2] / L_map[i][1]) for i in gray_ids]
+    wb_lin = [statistics.median(r_rats), 1.0, statistics.median(b_rats)]
+    mw = max(wb_lin)
+    gain_q8 = [max(1, min(256, int(round(((v / mw) ** (1.0 / 2.2)) * 256.0)))) for v in wb_lin]
+    g_v = [g / 256.0 for g in gain_q8]
+
+    # 2. Voltage-domain VPH P1 MTX2 optimizer (CIEDE2000)
+    C_lcd = [[L_map[10][r], L_map[11][r], L_map[12][r]] for r in range(3)]
+    C_lcd_inv = mat3_inv(C_lcd)
+    v_lcd = {i: [max(0.0, d) ** (1.0 / 2.2) for d in mat3_vec(C_lcd_inv, L_map[i])] for i in common}
+    mac_labs = {i: sensor_to_lab(Mn[i], M_c2x, wp) for i in common}
+
+    off = [0, 0, 0, 0, 0, 0]
+    def eval_mtx(o):
+        M_v = [
+            [(512 - o[0] - o[1]) / 512.0, o[0] / 512.0, o[1] / 512.0],
+            [o[2] / 512.0, (512 - o[2] - o[3]) / 512.0, o[3] / 512.0],
+            [o[4] / 512.0, o[5] / 512.0, (512 - o[4] - o[5]) / 512.0],
+        ]
+        preds = {}
+        for i in common:
+            vg = [v_lcd[i][c] * g_v[c] for c in range(3)]
+            vm = mat3_vec(M_v, vg)
+            d_out = [max(0.0, min(1.0, vm[c])) ** 2.2 for c in range(3)]
+            preds[i] = mat3_vec(C_lcd, d_out)
+        sc_p = sum(Mn[i][1] for i in bright_gray) / max(sum(preds[i][1] for i in bright_gray), 1e-9)
+        loss = 0.0
+        for i in common:
+            if i == 1:
+                continue
+            p_s = [preds[i][c] * sc_p for c in range(3)]
+            w = 1.5 if (10 <= i <= 15) else 1.0
+            loss += w * ciede2000(sensor_to_lab(p_s, M_c2x, wp), mac_labs[i])
+        return loss + 0.0005 * sum(x * x for x in o)
+
+    best_loss = eval_mtx(off)
+    for step in (32, 16, 8, 4, 2, 1):
+        improved = True
+        while improved:
+            improved = False
+            for idx in range(6):
+                for delta in (-step, step):
+                    cand = off[:]
+                    cand[idx] = max(-160, min(160, cand[idx] + delta))
+                    if cand[idx] == off[idx]:
+                        continue
+                    l = eval_mtx(cand)
+                    if l < best_loss - 1e-6:
+                        best_loss = l
+                        off = cand
+                        improved = True
+
+    mtx2_q9 = [
+        512 - off[0] - off[1], off[0], off[1],
+        off[2], 512 - off[2] - off[3], off[3],
+        off[4], off[5], 512 - off[4] - off[5],
+    ]
+    M_v_act = [[mtx2_q9[r * 3 + c] / 512.0 for c in range(3)] for r in range(3)]
+
+    L_gm = {}
+    for i in common:
+        vg = [v_lcd[i][c] * g_v[c] for c in range(3)]
+        vm = mat3_vec(M_v_act, vg)
+        L_gm[i] = mat3_vec(C_lcd, [max(0.0, min(1.0, vm[c])) ** 2.2 for c in range(3)])
+    gm_sc = sum(Mn[i][1] for i in bright_gray) / max(sum(L_gm[i][1] for i in bright_gray), 1e-9)
+
+    # 3. Smooth 49-node per-channel Gamma Scale
+    nodes = [k / 48.0 for k in range(49)]
+    gamma_q10 = [[1024] * 49 for _ in range(3)]
+    gray_sorted = sorted(gray_ids, key=lambda i: lcd_map[i]["targetRGB"][0])
+    for ch in range(3):
+        xs_v, rs_v = [0.0], [1.0]
+        for i in gray_sorted:
+            u = lcd_map[i]["targetRGB"][0] / 255.0
+            lv = L_gm[i][ch] * gm_sc
+            mv = Mn[i][ch]
+            if lv > 1e-4 and mv > 1e-4:
+                xs_v.append(u)
+                rs_v.append(max(0.92, min(1.08, (mv / lv) ** (1.0 / 2.2))))
+        w_end = rs_v[-1]
+        rs_v = [1.0] + [max(0.92, min(1.08, v / w_end)) for v in rs_v[1:]]
+        rs_v[-1] = 1.0
+        sm = [interp1d(x, xs_v, rs_v) for x in nodes]
+        for _ in range(4):
+            nxt = sm[:]
+            for k in range(1, 48):
+                nxt[k] = 0.25 * sm[k - 1] + 0.5 * sm[k] + 0.25 * sm[k + 1]
+            nxt[0] = 1.0
+            nxt[48] = 1.0
+            sm = nxt
+        gamma_q10[ch] = [max(920, min(1100, int(round(v * 1024.0)))) for v in sm]
+
+    full = encode_dcal_bin(gain_q8, mtx2_q9, gamma_q10, name)
+    out_path.write_bytes(full)
+    crc = struct.unpack_from("<I", full, 12)[0]
+    print(f"gain_q8: {gain_q8} | mtx2_q9: {mtx2_q9}")
+    print(f"Wrote {out_path} ({len(full)} B, CRC32=0x{crc:08x}, SHA256={hashlib.sha256(full).hexdigest()[:16]}...)")
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Solve Sony A7R5 4.81+ DCAL.BIN from a dual-screen linear Bayer DNG.")
-    ap.add_argument("dng", type=pathlib.Path, help="Input linear Bayer DNG captured by DisplayCalCam")
+    ap = argparse.ArgumentParser(description="Solve Sony A7R5 4.81+ DCAL.BIN from dual-screen DNG or contact-mode JSON.")
+    ap.add_argument("dng", type=pathlib.Path, help="Input linear Bayer DNG or DisplayCalCam contact JSON")
     ap.add_argument("output", type=pathlib.Path, nargs="?", default=pathlib.Path("DCAL.BIN"), help="Output 712-byte DCAL.BIN")
     ap.add_argument("--name", default="R5_MAC_CAL", help="ASCII profile name (max 15 chars)")
     ap.add_argument("--verify", action="store_true", help="Report CIEDE2000 color accuracy without writing DCAL.BIN")
     args = ap.parse_args()
+
+    if args.dng.suffix.lower() == ".json":
+        run_contact_json(args.dng, args.output, args.name, args.verify)
+        return
 
     solver_dir = pathlib.Path(__file__).resolve().parent
     chart_png = solver_dir.parent / "charts" / "display_cal_chart_single_portrait.png"

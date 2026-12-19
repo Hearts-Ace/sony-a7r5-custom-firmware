@@ -47,14 +47,15 @@ struct ShareSheet: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIActivityViewController {
         UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: UIViewControllerRepresentableContext<ShareSheet>) {}
 }
 
 struct ContentView: View {
     @StateObject private var engine = CameraEngine()
-    @State private var showShare = false
+    @State private var shareURL: URL?
 
-    private let shutterOptions: [Double] = [30, 50, 60, 100, 200]
+    private let dualShutterOptions: [Double] = [30, 50, 60, 100, 200]
+    private let contactShutterOptions: [Double] = [30, 50, 100, 200, 400]
     private let zoomOptions: [CGFloat] = [1.0, 2.0, 3.0]
 
     var body: some View {
@@ -62,71 +63,24 @@ struct ContentView: View {
             Color.black.ignoresSafeArea()
 
             VStack(spacing: 8) {
+                modePickerBar
                 topStatusBar
 
-                // Live 3:4 Portrait main-camera preview with 3.0x center crop & Top/Bottom dual guide boxes
                 GeometryReader { geo in
                     let frameW = min(geo.size.width, geo.size.height * (3.0 / 4.0))
                     let frameH = frameW * (4.0 / 3.0)
 
-                    // Target Top/Bottom dual-screen guide size matched to DCAL_20261219_222841 (~45 cm):
-                    // In 1.0x portrait sensor (1512x2112), each screen is ~14.6% W x 7.8% H; at 3.0x -> ~44% W x 23.4% H.
-                    let guideW = min(frameW * 0.92, frameW * 0.146 * engine.zoomFactor)
-                    let guideH = min(frameH * 0.44, frameH * 0.078 * engine.zoomFactor)
-                    let boxSide = max(22, frameW * 0.075)
-
                     ZStack {
                         CameraPreviewView(session: engine.session, isRunning: engine.isRunning)
                             .frame(width: frameW, height: frameH)
-                            .scaleEffect(engine.zoomFactor)
+                            .scaleEffect(engine.mode == .contactPatches ? 1.0 : engine.zoomFactor)
                             .clipped()
 
-                        // Horizontal center divider separating Top (相机屏) and Bottom (Mac 屏)
-                        Rectangle()
-                            .fill(Color.white.opacity(0.55))
-                            .frame(width: frameW, height: 1)
-                            .position(x: frameW / 2, y: frameH / 2)
-
-                        // Top & Bottom target framing guides (put both screens inside these boxes for ~45 cm zero-vignette distance)
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(Color.cyan.opacity(0.6), style: StrokeStyle(lineWidth: 1.3, dash: [5, 4]))
-                            .frame(width: guideW, height: guideH)
-                            .position(x: frameW * 0.50, y: frameH * (0.50 - engine.meterOffset))
-
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(Color.orange.opacity(0.6), style: StrokeStyle(lineWidth: 1.3, dash: [5, 4]))
-                            .frame(width: guideW, height: guideH)
-                            .position(x: frameW * 0.50, y: frameH * (0.50 + engine.meterOffset))
-
-                        // Center AF crosshair indicator when focus target == .center
-                        if engine.focusTarget == .center && !engine.focusLocked {
-                            RoundedRectangle(cornerRadius: 4)
-                                .stroke(engine.isAdjustingFocus ? Color.yellow : Color.green, lineWidth: 2)
-                                .frame(width: 40, height: 40)
-                                .position(x: frameW * 0.50, y: frameH * 0.50)
+                        if engine.mode == .contactPatches {
+                            contactPreviewOverlay(frameW: frameW, frameH: frameH)
+                        } else {
+                            dualChartPreviewOverlay(frameW: frameW, frameH: frameH)
                         }
-
-                        // Top center reticle (相机屏 上 18% 灰)
-                        reticleView(
-                            title: "相机屏 (上)",
-                            lumaPct: engine.meter.leftLumaPct,
-                            peakPct: engine.meter.leftPeakPct,
-                            accent: .cyan,
-                            isAFPoint: !engine.focusLocked && engine.focusTarget == .top,
-                            boxSide: boxSide
-                        )
-                        .position(x: frameW * 0.50, y: frameH * (0.50 - engine.meterOffset))
-
-                        // Bottom center reticle (Mac 屏 下 18% 灰)
-                        reticleView(
-                            title: "Mac 屏 (下)",
-                            lumaPct: engine.meter.rightLumaPct,
-                            peakPct: engine.meter.rightPeakPct,
-                            accent: .orange,
-                            isAFPoint: !engine.focusLocked && engine.focusTarget == .bottom,
-                            boxSide: boxSide
-                        )
-                        .position(x: frameW * 0.50, y: frameH * (0.50 + engine.meterOffset))
 
                         RoundedRectangle(cornerRadius: 8)
                             .stroke(Color.white.opacity(0.22), lineWidth: 1)
@@ -137,7 +91,11 @@ struct ContentView: View {
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 }
 
-                bottomControls
+                if engine.mode == .contactPatches {
+                    contactBottomControls
+                } else {
+                    dualBottomControls
+                }
             }
             .padding(.horizontal, 12)
             .padding(.top, 4)
@@ -145,15 +103,150 @@ struct ContentView: View {
         }
         .onAppear { engine.start() }
         .onDisappear { engine.stop() }
-        .sheet(isPresented: $showShare) {
-            if let url = engine.lastSavedURL {
+        .sheet(isPresented: Binding(
+            get: { shareURL != nil },
+            set: { if !$0 { shareURL = nil } }
+        )) {
+            if let url = shareURL {
                 ShareSheet(items: [url])
             }
         }
     }
 
+    // MARK: - Mode Switcher
+    private var modePickerBar: some View {
+        HStack(spacing: 6) {
+            ForEach(CaptureMode.allCases) { m in
+                let active = engine.mode == m
+                Button(m.rawValue) {
+                    engine.setMode(m)
+                }
+                .font(.system(size: 12, weight: .bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .background(active ? Color.white : Color.white.opacity(0.12))
+                .foregroundStyle(active ? .black : .white)
+                .clipShape(Capsule())
+            }
+        }
+    }
+
+    // MARK: - Preview Overlays
+    @ViewBuilder
+    private func contactPreviewOverlay(frameW: CGFloat, frameH: CGFloat) -> some View {
+        let roiSide = max(36, min(frameW, frameH) * 0.14)
+        let def = ContactPatchDef.all18[max(0, min(17, engine.contactPatchIndex))]
+        let clipped = engine.meter.isCenterClipped
+
+        // Center 10% RAW sampling reticle
+        ZStack {
+            RoundedRectangle(cornerRadius: 6)
+                .stroke(clipped ? Color.red : Color.green, lineWidth: 2.2)
+                .frame(width: roiSide, height: roiSide)
+            Circle()
+                .fill(clipped ? Color.red : Color.green)
+                .frame(width: 5, height: 5)
+        }
+        .overlay(alignment: .top) {
+            Text("AF ∞ 锁定 · 中心10%采集")
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .fixedSize()
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Color.black.opacity(0.75))
+                .foregroundStyle(.green)
+                .clipShape(Capsule())
+                .offset(y: -(roiSide / 2 + 16))
+        }
+        .overlay(alignment: .bottom) {
+            Text(String(format: "亮度 %.1f%% · 峰 %.0f%%", engine.meter.centerLumaPct, engine.meter.centerPeakPct))
+                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .fixedSize()
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Color.black.opacity(0.75))
+                .foregroundStyle(clipped ? .red : .white)
+                .clipShape(Capsule())
+                .offset(y: roiSide / 2 + 16)
+        }
+        .position(x: frameW * 0.50, y: frameH * 0.50)
+
+        // Top-left current target patch card
+        HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color(
+                    red: Double(def.rgb[0]) / 255.0,
+                    green: Double(def.rgb[1]) / 255.0,
+                    blue: Double(def.rgb[2]) / 255.0
+                ))
+                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.white.opacity(0.6), lineWidth: 1))
+                .frame(width: 24, height: 24)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("#\(def.index)/18 \(def.shortLabel)")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.white)
+                Text("\(def.fileName) · (\(def.rgb[0]),\(def.rgb[1]),\(def.rgb[2]))")
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color.black.opacity(0.72))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .position(x: frameW * 0.50, y: 28)
+    }
+
+    @ViewBuilder
+    private func dualChartPreviewOverlay(frameW: CGFloat, frameH: CGFloat) -> some View {
+        let guideW = min(frameW * 0.92, frameW * 0.146 * engine.zoomFactor)
+        let guideH = min(frameH * 0.44, frameH * 0.078 * engine.zoomFactor)
+        let boxSide = max(22, frameW * 0.075)
+
+        Rectangle()
+            .fill(Color.white.opacity(0.55))
+            .frame(width: frameW, height: 1)
+            .position(x: frameW / 2, y: frameH / 2)
+
+        RoundedRectangle(cornerRadius: 4)
+            .stroke(Color.cyan.opacity(0.6), style: StrokeStyle(lineWidth: 1.3, dash: [5, 4]))
+            .frame(width: guideW, height: guideH)
+            .position(x: frameW * 0.50, y: frameH * (0.50 - engine.meterOffset))
+
+        RoundedRectangle(cornerRadius: 4)
+            .stroke(Color.orange.opacity(0.6), style: StrokeStyle(lineWidth: 1.3, dash: [5, 4]))
+            .frame(width: guideW, height: guideH)
+            .position(x: frameW * 0.50, y: frameH * (0.50 + engine.meterOffset))
+
+        if engine.focusTarget == .center && !engine.focusLocked {
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(engine.isAdjustingFocus ? Color.yellow : Color.green, lineWidth: 2)
+                .frame(width: 40, height: 40)
+                .position(x: frameW * 0.50, y: frameH * 0.50)
+        }
+
+        reticleView(
+            title: "相机屏 (上)",
+            lumaPct: engine.meter.leftLumaPct,
+            peakPct: engine.meter.leftPeakPct,
+            accent: .cyan,
+            isAFPoint: !engine.focusLocked && engine.focusTarget == .top,
+            boxSide: boxSide
+        )
+        .position(x: frameW * 0.50, y: frameH * (0.50 - engine.meterOffset))
+
+        reticleView(
+            title: "Mac 屏 (下)",
+            lumaPct: engine.meter.rightLumaPct,
+            peakPct: engine.meter.rightPeakPct,
+            accent: .orange,
+            isAFPoint: !engine.focusLocked && engine.focusTarget == .bottom,
+            boxSide: boxSide
+        )
+        .position(x: frameW * 0.50, y: frameH * (0.50 + engine.meterOffset))
+    }
+
     private func reticleView(title: String, lumaPct: Double, peakPct: Double, accent: Color, isAFPoint: Bool, boxSide: CGFloat) -> some View {
-        // Pin the metering square dead-center; place labels above/below via overlay so changing numbers NEVER shift the box!
         ZStack {
             RoundedRectangle(cornerRadius: 4)
                 .stroke(peakPct >= 95 ? Color.red : (isAFPoint ? Color.green : accent), lineWidth: isAFPoint ? 2 : 1.5)
@@ -197,24 +290,40 @@ struct ContentView: View {
         }
     }
 
+    // MARK: - Top Status Bar
     private var topStatusBar: some View {
         VStack(spacing: 6) {
             HStack(spacing: 8) {
-                let matched = engine.meter.isBrightnessMatched
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(matched ? Color.green : Color.yellow)
-                        .frame(width: 7, height: 7)
-                    Text(String(format: "上/下 %+.2f EV", engine.meter.deltaEV))
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    Text(matched ? "亮度匹配" : (engine.meter.deltaEV > 0 ? "调亮Mac" : "调暗Mac"))
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(matched ? .green : .yellow)
+                if engine.mode == .contactPatches {
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(Color.green)
+                            .frame(width: 7, height: 7)
+                        Text("A7R5 \(engine.lcdSamples.count)/18 · Mac \(engine.macSamples.count)/18")
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .foregroundStyle(.white)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.12))
+                    .clipShape(Capsule())
+                } else {
+                    let matched = engine.meter.isBrightnessMatched
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(matched ? Color.green : Color.yellow)
+                            .frame(width: 7, height: 7)
+                        Text(String(format: "上/下 %+.2f EV", engine.meter.deltaEV))
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        Text(matched ? "亮度匹配" : (engine.meter.deltaEV > 0 ? "调亮Mac" : "调暗Mac"))
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(matched ? .green : .yellow)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.12))
+                    .clipShape(Capsule())
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color.white.opacity(0.12))
-                .clipShape(Capsule())
 
                 Spacer()
 
@@ -228,8 +337,9 @@ struct ContentView: View {
                     .clipShape(Capsule())
             }
 
-            if engine.meter.isClipped {
-                Text("高光过曝！请降 ISO 或加快快门")
+            let showClip = engine.mode == .contactPatches ? engine.meter.isCenterClipped : engine.meter.isClipped
+            if showClip {
+                Text("高光过曝！请降 ISO 或加快快门（先用 09 白块定曝光）")
                     .font(.caption.bold())
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 5)
@@ -240,10 +350,178 @@ struct ContentView: View {
         }
     }
 
-    private var bottomControls: some View {
+    // MARK: - Contact Mode Controls
+    private var contactBottomControls: some View {
+        VStack(spacing: 8) {
+            VStack(spacing: 8) {
+                // Row 1: Screen selector (A7R5 vs Mac) + Clear button
+                HStack(spacing: 6) {
+                    ForEach(ContactScreen.allCases) { scr in
+                        let active = engine.contactScreen == scr
+                        let cnt = scr == .lcd ? engine.lcdSamples.count : engine.macSamples.count
+                        Button("\(scr.rawValue) (\(cnt)/18)") {
+                            engine.contactScreen = scr
+                        }
+                        .font(.system(size: 12, weight: .bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .background(active ? (scr == .lcd ? Color.cyan : Color.orange) : Color.white.opacity(0.14))
+                        .foregroundStyle(active ? .black : .white)
+                        .clipShape(Capsule())
+                    }
+
+                    Button("清空") {
+                        engine.clearCurrentContactScreen()
+                    }
+                    .font(.system(size: 11, weight: .semibold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color.red.opacity(0.35))
+                    .foregroundStyle(.white)
+                    .clipShape(Capsule())
+                }
+
+                // Row 2: Scrollable 18-patch progress strip
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(ContactPatchDef.all18) { def in
+                                let isCurrent = engine.contactPatchIndex == (def.index - 1)
+                                let done = engine.currentContactSamples[def.index] != nil
+                                Button {
+                                    engine.contactPatchIndex = def.index - 1
+                                } label: {
+                                    VStack(spacing: 3) {
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .fill(Color(
+                                                red: Double(def.rgb[0]) / 255.0,
+                                                green: Double(def.rgb[1]) / 255.0,
+                                                blue: Double(def.rgb[2]) / 255.0
+                                            ))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 4)
+                                                    .stroke(isCurrent ? Color.green : Color.white.opacity(0.4), lineWidth: isCurrent ? 2 : 1)
+                                            )
+                                            .overlay {
+                                                if done {
+                                                    Image(systemName: "checkmark")
+                                                        .font(.system(size: 10, weight: .black))
+                                                        .foregroundStyle(def.rgb[0] + def.rgb[1] + def.rgb[2] > 380 ? .black : .white)
+                                                }
+                                            }
+                                            .frame(width: 28, height: 22)
+                                        Text("\(def.index)")
+                                            .font(.system(size: 9, weight: isCurrent ? .bold : .regular, design: .monospaced))
+                                            .foregroundStyle(isCurrent ? .green : .white.opacity(0.75))
+                                    }
+                                }
+                                .id(def.index)
+                            }
+                        }
+                        .padding(.horizontal, 2)
+                    }
+                    .onChange(of: engine.contactPatchIndex) { _, newVal in
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            proxy.scrollTo(newVal + 1, anchor: .center)
+                        }
+                    }
+                }
+
+                // Row 3: Shutter pills (contact speeds)
+                HStack(spacing: 6) {
+                    Text("快门")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white.opacity(0.75))
+                        .frame(width: 34, alignment: .leading)
+                    ForEach(contactShutterOptions, id: \.self) { denom in
+                        Button("1/\(Int(denom))") {
+                            engine.updateExposure(shutterDenom: denom, iso: engine.isoValue)
+                        }
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(engine.shutterDenom == denom ? Color.white : Color.white.opacity(0.15))
+                        .foregroundStyle(engine.shutterDenom == denom ? .black : .white)
+                        .clipShape(Capsule())
+                    }
+                }
+
+                // Row 4: Manual ISO slider
+                HStack(spacing: 6) {
+                    Text(String(format: "ISO %d", Int(engine.isoValue)))
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.white)
+                        .frame(width: 56, alignment: .leading)
+                    Slider(
+                        value: Binding(
+                            get: { Double(engine.isoValue) },
+                            set: { engine.updateExposure(shutterDenom: engine.shutterDenom, iso: Float($0)) }
+                        ),
+                        in: Double(engine.minISO)...Double(max(engine.minISO + 1, engine.maxISO))
+                    )
+                    .tint(.orange)
+                }
+            }
+            .padding(10)
+            .background(Color.white.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+
+            // Row 5: Prev/Next + Big Shutter + Export JSON
+            ZStack {
+                Button {
+                    engine.captureAction()
+                } label: {
+                    Circle()
+                        .fill(engine.isCapturing ? Color.gray : Color.green)
+                        .frame(width: 58, height: 58)
+                        .overlay(
+                            Circle()
+                                .stroke(Color.white, lineWidth: 3)
+                                .frame(width: 68, height: 68)
+                        )
+                }
+                .disabled(engine.isCapturing || !engine.isRunning)
+
+                HStack {
+                    Button {
+                        if engine.contactPatchIndex > 0 { engine.contactPatchIndex -= 1 }
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 13, weight: .bold))
+                            .padding(10)
+                            .background(Color.white.opacity(0.14))
+                            .foregroundStyle(.white)
+                            .clipShape(Circle())
+                    }
+                    .disabled(engine.contactPatchIndex == 0)
+
+                    Spacer()
+
+                    if engine.contactReadyToExport {
+                        Button {
+                            if let url = engine.exportContactJSON() {
+                                shareURL = url
+                            }
+                        } label: {
+                            Label("导出JSON", systemImage: "square.and.arrow.up")
+                                .font(.caption.bold())
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(Color.blue.opacity(0.9))
+                                .foregroundStyle(.white)
+                                .clipShape(Capsule())
+                        }
+                    }
+                }
+            }
+            .frame(height: 70)
+        }
+    }
+
+    // MARK: - Dual Chart Mode Controls (Original 45-Patch Mode)
+    private var dualBottomControls: some View {
         VStack(spacing: 10) {
             VStack(spacing: 8) {
-                // Row 1: Fixed AF (上屏/居中/下屏) + Focus Lock + Crop Zoom (1.0x / 2.0x / 3.0x)
                 HStack(spacing: 5) {
                     ForEach(FixedFocusTarget.allCases) { target in
                         let active = !engine.focusLocked && engine.focusTarget == target
@@ -286,13 +564,12 @@ struct ContentView: View {
                     }
                 }
 
-                // Row 2: Shutter pills
                 HStack(spacing: 6) {
                     Text("快门")
                         .font(.caption.bold())
                         .foregroundStyle(.white.opacity(0.75))
                         .frame(width: 34, alignment: .leading)
-                    ForEach(shutterOptions, id: \.self) { denom in
+                    ForEach(dualShutterOptions, id: \.self) { denom in
                         Button("1/\(Int(denom))") {
                             engine.updateExposure(shutterDenom: denom, iso: engine.isoValue)
                         }
@@ -305,7 +582,6 @@ struct ContentView: View {
                     }
                 }
 
-                // Row 3: Manual ISO + Top/Bottom guide spacing sliders
                 HStack(spacing: 10) {
                     HStack(spacing: 4) {
                         Text(String(format: "ISO %d", Int(engine.isoValue)))
@@ -338,7 +614,6 @@ struct ContentView: View {
                     }
                 }
 
-                // Optional manual lens position slider when focus is locked
                 if engine.focusLocked {
                     HStack(spacing: 8) {
                         Text(String(format: "焦距 %.2f", engine.lensPosition))
@@ -360,10 +635,9 @@ struct ContentView: View {
             .background(Color.white.opacity(0.08))
             .clipShape(RoundedRectangle(cornerRadius: 14))
 
-            // Row 4: Centered Shutter Button + AirDrop Share
             ZStack {
                 Button {
-                    engine.captureDNG()
+                    engine.captureAction()
                 } label: {
                     Circle()
                         .fill(engine.isCapturing ? Color.gray : Color.white)
@@ -381,9 +655,9 @@ struct ContentView: View {
                         .font(.system(size: 10))
                         .foregroundStyle(.white.opacity(0.6))
                     Spacer()
-                    if engine.lastSavedURL != nil {
+                    if let url = engine.lastSavedURL {
                         Button {
-                            showShare = true
+                            shareURL = url
                         } label: {
                             Label("传图(\(engine.captureCount))", systemImage: "square.and.arrow.up")
                                 .font(.caption.bold())
