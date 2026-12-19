@@ -43,7 +43,7 @@ def main():
         veneers=veneers,
     )
     assert cp_audit['reverse_exact'] is True
-    assert cp_audit['code_bytes'] <= 4096
+    assert cp_audit['code_bytes'] <= 8192
     args.cp.write_bytes(cp_after)
     (out / 'cp_audit.json').write_text(json.dumps(cp_audit, ensure_ascii=False, indent=2) + '\n')
 

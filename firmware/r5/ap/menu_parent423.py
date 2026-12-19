@@ -11,10 +11,13 @@ from elftools.elf.elffile import ELFFile
 from sound_menu_parent437 import patch_sound_group
 
 GROUP = 0x5053628
+DCAL_GROUP = 0x505f148
 MENU_ID = 0x635
 LENSWB_MENU_ID = 0x638
+DCAL_MENU_ID = 0x639
 DESCRIPTOR = 'r5_filter_menu_descriptor'
 LENSWB_DESCRIPTOR = 'r5_lenswb_menu_descriptor'
+DCAL_DESCRIPTOR = 'r5_dcal_menu_descriptor'
 
 
 def patch_menu_parent(image, rx_file, runtime_code, module_audit, rx_capacity=65536):
@@ -23,6 +26,7 @@ def patch_menu_parent(image, rx_file, runtime_code, module_audit, rx_capacity=65
     rx = module_audit['rx']
     descriptor = module_audit['symbols'][DESCRIPTOR]
     lenswb_descriptor = module_audit['symbols'][LENSWB_DESCRIPTOR]
+    dcal_descriptor = module_audit['symbols'][DCAL_DESCRIPTOR]
     sound_descriptor = module_audit['symbols']['r5sound_menu_descriptor']
     volume_descriptor = module_audit['symbols']['r5sound_volume_descriptor']
     rela = elf.get_section_by_name('.rela.dyn')
@@ -87,29 +91,37 @@ def patch_menu_parent(image, rx_file, runtime_code, module_audit, rx_capacity=65
             patch(rela['sh_offset']+i*24, struct.pack('<QQq', address+16, info, addend))
             lc_moved += 1
     assert lc_moved == 1
+    # Append 0x639 (屏幕校色) to Group 0x38 (设置 -> 取景器/显示屏, 0x0505f148) at index 13.
+    dcal_group_file = file_at(DCAL_GROUP)
+    assert struct.unpack_from('<I', image, dcal_group_file+8)[0] == 13
+    assert bytes(image[dcal_group_file+16+13*24:dcal_group_file+16+14*24]) == bytes(24)
+    patch(dcal_group_file+8, struct.pack('<I', 14))
+    patch(dcal_group_file+16+13*24, struct.pack('<3Q', DCAL_MENU_ID, dcal_descriptor, 0))
     image, sound_changes, sound_relas = patch_sound_group(image, sound_descriptor, volume_descriptor)
     changes.extend(sound_changes)
     new_target = GROUP+16+2*24+8
     lenswb_target = lens_comp+0x70+3*16+8
-    assert new_target == 0x5053670 and lenswb_target == 0x0585ae30
+    dcal_target = DCAL_GROUP+16+13*24+8
+    assert new_target == 0x5053670 and lenswb_target == 0x0585ae30 and dcal_target == 0x0505f298
     # Formal4.36 already moves every PLT entry intact to the new RX tail.
-    # Four dyn records now consume 96 bytes. No loader table covers later bytes.
+    # Five dyn records now consume 120 bytes. No loader table covers later bytes.
     patch(plt_file, old_plt)
     patch(plt['sh_offset'],
           struct.pack('<QQq', new_target, 1027, descriptor) +
           struct.pack('<QQq', lenswb_target, 1027, lenswb_descriptor) +
+          struct.pack('<QQq', dcal_target, 1027, dcal_descriptor) +
           b''.join(struct.pack('<QQq',*r)for r in sound_relas))
     dynamic = elf.get_section_by_name('.dynamic')
     dynamic_changed = []
     for i, (tag, value) in enumerate(struct.iter_unpack('<qQ', dynamic.data())):
-        after = rela['sh_size']+96 if tag == 8 else plt_va if tag == 23 else None
+        after = rela['sh_size']+120 if tag == 8 else plt_va if tag == 23 else None
         if after is not None:
             patch(dynamic['sh_offset']+i*16+8, struct.pack('<Q',after))
             dynamic_changed.append(dict(tag=tag,before=hex(value),after=hex(after)))
     assert {r['tag'] for r in dynamic_changed} == {8,23}
     shoff, shentsize = elf['e_shoff'], elf['e_shentsize']
     for i, section in enumerate(elf.iter_sections()):
-        if section.name == '.rela.dyn': patch(shoff+i*shentsize+32,struct.pack('<Q',rela['sh_size']+96))
+        if section.name == '.rela.dyn': patch(shoff+i*shentsize+32,struct.pack('<Q',rela['sh_size']+120))
         if section.name == '.rela.plt':
             patch(shoff+i*shentsize+16,struct.pack('<2Q',plt_va,plt_file))
     # Update the actual new executable PT_LOAD range; module audit stays source-only.
@@ -122,15 +134,16 @@ def patch_menu_parent(image, rx_file, runtime_code, module_audit, rx_capacity=65
     else: raise AssertionError('No new RX segment')
     final = ELFFile(io.BytesIO(image))
     new_relas = list(struct.iter_unpack('<QQq', final.get_section_by_name('.rela.dyn').data()))
-    assert len(new_relas)==len(old_relas)+4
+    assert len(new_relas)==len(old_relas)+5
     assert final.get_section_by_name('.rela.plt').data()==old_plt
     assert len({a for a,_,_ in new_relas})==len(new_relas)
-    report = dict(passed=True, menu_id=hex(MENU_ID), lenswb_menu_id=hex(LENSWB_MENU_ID), group=hex(GROUP),
+    report = dict(passed=True, menu_id=hex(MENU_ID), lenswb_menu_id=hex(LENSWB_MENU_ID), dcal_menu_id=hex(DCAL_MENU_ID), group=hex(GROUP),
         descriptor_symbol=DESCRIPTOR, descriptor=hex(descriptor),
         lenswb_descriptor=hex(lenswb_descriptor), lenswb_relative_target=hex(lenswb_target),
-        count_before=7,count_after=9,new_index=2,moved_relocations=moved,
+        dcal_descriptor=hex(dcal_descriptor), dcal_relative_target=hex(dcal_target),
+        count_before=7,count_after=8,new_index=2,moved_relocations=moved,
         new_relative_target=hex(new_target),new_relative_addend=hex(descriptor),
-        added_relative_entries=4,sound_menu=dict(menu_id='0x636',group='0x505fcc8',count_before=8,count_after=10,
+        added_relative_entries=5,sound_menu=dict(menu_id='0x636',group='0x505fcc8',count_before=8,count_after=10,
             descriptor=hex(sound_descriptor),relative_target=hex(sound_relas[0][0]),original_eight_records_exact=True,
             volume_menu_id='0x637',volume_descriptor=hex(volume_descriptor),volume_relative_target=hex(sound_relas[1][0]),
             native_volume_GL_fields_changed=0,native_825_On_Off_unchanged=True,native_827_record_and_RELA_unchanged=True,

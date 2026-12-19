@@ -3,6 +3,7 @@
 #include "r5_filter_menu423.h"
 #include "r5_sound_menu437.h"
 #include "r5_lenswb.h"
+#include "r5_dcal.h"
 #include <stdint.h>
 #include <stddef.h>
 extern char r5_filter_page_anchor[];
@@ -301,6 +302,10 @@ static uint64_t sound_menu_event(uint64_t controller,uint64_t message,uint64_t c
    }
    if(r5_lenswb_menu_gui_changed()){
     ((F2)A(0x1bdfb0c))(controller,R5_LENSWB_MENU_ID);
+    dirty=1;
+   }
+   if(r5_dcal_menu_gui_changed()){
+    ((F2)A(0x1bdfb0c))(controller,R5_DCAL_MENU_ID);
     dirty=1;
    }
    if(dirty)((F2)A(update))(presenter,1);

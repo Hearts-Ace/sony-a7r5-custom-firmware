@@ -24,7 +24,12 @@ import struct
 import sys
 from pathlib import Path
 
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+try:
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    _HAS_CRYPTOGRAPHY = True
+except ImportError:
+    from Cryptodome.Cipher import AES as _CD_AES
+    _HAS_CRYPTOGRAPHY = False
 
 from fwtool.sony import constants  # noqa: E402
 from fwtool.sony import dat as datmod  # noqa: E402
@@ -69,10 +74,17 @@ class FdatStreamEncrypter:
             raise ValueError("IV must be 16 bytes")
         self.iv = iv
         self.batch_blocks = batch_blocks or self.BATCH_BLOCKS
-        self.ecb = Cipher(algorithms.AES(constants.key_aes), modes.ECB()).encryptor()
-        self.cbc = Cipher(
-            algorithms.AES(constants.key_cxd90057_k8), modes.CBC(iv)
-        ).encryptor()
+        if _HAS_CRYPTOGRAPHY:
+            self.ecb = Cipher(algorithms.AES(constants.key_aes), modes.ECB()).encryptor()
+            self.cbc = Cipher(
+                algorithms.AES(constants.key_cxd90057_k8), modes.CBC(iv)
+            ).encryptor()
+        else:
+            class _Adapter:
+                def __init__(self, c): self._c = c
+                def update(self, b): return self._c.encrypt(b)
+            self.ecb = _Adapter(_CD_AES.new(constants.key_aes, _CD_AES.MODE_ECB))
+            self.cbc = _Adapter(_CD_AES.new(constants.key_cxd90057_k8, _CD_AES.MODE_CBC, iv=iv))
         self.blocks_done = 0
         self.first_batch = True
 

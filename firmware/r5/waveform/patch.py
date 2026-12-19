@@ -36,9 +36,10 @@ AP_VAL_081D_STOCK_TARGET = 0x02905250
 
 CP_BASE = 0x00108000
 CP_RX_START = 0x01af9000
-CP_RX_LIMIT = 0x01afa000
+CP_RX_LIMIT = 0x01afb000
+CP_PAYLOAD_BYTES = CP_RX_LIMIT - CP_RX_START
 CP_RW = CP_RX_LIMIT
-CP_RW_LIMIT = 0x01afb000
+CP_RW_LIMIT = 0x01afc000
 CP_EARLY_LOADER_VA = 0x01aa3900
 CP_EARLY_LOADER_FILE_VA = 0x01199900
 CP_EARLY_LOADER_MAX = 0x700
@@ -52,6 +53,11 @@ CP_ASPECT_DESC_MAGIC_V2 = 0x32505341
 CP_LENSWB_VENEER_VA = 0x00bef200
 CP_LENSWB_HOOK_VA = 0x00a569bc
 CP_LENSWB_HOOK_PREIMAGE = '2080b0bd'
+CP_DCAL_HOOKS = (
+    (0x00ba0b9c, 0x00bef1e0, 'dcal_cp_gain_hook', '05f0c4fa'),
+    (0x005303fc, 0x00bef1e8, 'dcal_cp_mtx2_hook', '75f2bdf6'),
+    (0x0053040c, 0x00bef1f0, 'dcal_cp_gamma_hook', '75f235f7'),
+)
 
 AP_SOURCES = ('wfm2_ap_hooks.S', 'wfm2_ap.c')
 CP_SOURCES = ('wfm2_cp_hooks.S', 'wfm2_cp.c')
@@ -256,6 +262,7 @@ def compile_ap(output, code_address, rw_address=AP_RW, *, prev_set_string=AP_TEX
             '-Wextra',
             '-Werror',
             '-I', str(SOURCE_DIR),
+            '-I', str(HERE.parent / 'common'),
             '-c', str(src),
             '-o', str(obj),
         ]
@@ -567,6 +574,7 @@ def compile_cp(output, code_address=CP_RX_START, *, sources=CP_SOURCES, bindings
             '-Wextra',
             '-Werror',
             '-I', str(SOURCE_DIR),
+            '-I', str(HERE.parent / 'common'),
             '-c', str(src),
             '-o', str(obj),
         ]
@@ -641,8 +649,8 @@ def compile_cp(output, code_address=CP_RX_START, *, sources=CP_SOURCES, bindings
 
     if len(code) == 0:
         raise ValueError('波形图 V2 CP 未生成可执行代码')
-    if len(code) > 4096:
-        raise ValueError(f'波形图 V2 CP 代码超出单页预算：{code_address + len(code):#x} ({len(code)} B)')
+    if len(code) > CP_PAYLOAD_BYTES:
+        raise ValueError(f'波形图 V2 CP 代码超出 8 KiB 预算：{code_address + len(code):#x} ({len(code)} B)')
 
     for oi, si, name, kind, off in pending:
         target = locals_list[oi].get(si, globals_.get(name))
@@ -676,11 +684,12 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
         raise ValueError('波形图 V2 CP 需要 5 个常驻区长跳转跳板地址')
     fingerprints = _source_fingerprints(CP_FILES)
     for start, end, label in (
-            (CP_SOURCE, CP_SOURCE + 4096, '文件载荷'),
+            (CP_SOURCE, CP_SOURCE + CP_PAYLOAD_BYTES, '文件载荷'),
             (CP_EARLY_LOADER_FILE_VA, CP_EARLY_LOADER_FILE_VA + CP_EARLY_LOADER_MAX, 'ASPECT 尾部早期加载器空隙'),
             (CP_EARLY_STACK_LO, CP_EARLY_STACK_HI, 'CP 早期启动栈保护区'),
             (CP_ASPECT_DESC_VA, CP_ASPECT_DESC_VA + 8, '裁切状态只读描述符槽'),
-            (CP_LENSWB_VENEER_VA, CP_LENSWB_VENEER_VA + 8, '镜头白平衡跳板槽')):
+            (CP_LENSWB_VENEER_VA, CP_LENSWB_VENEER_VA + 8, '镜头白平衡跳板槽'),
+            (0x00bef1e0, 0x00bef1f8, '屏幕校色 VPH 跳板槽')):
         if current[start - CP_BASE:end - CP_BASE] != bytes(end - start):
             raise ValueError(f'波形图 V2 CP {label}已被占用：{start:#x}..{end:#x}')
 
@@ -690,9 +699,12 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
             raise ValueError(f'波形图 V2 CP 钩子前像不符：{address:#x}')
     if current[CP_LENSWB_HOOK_VA - CP_BASE:CP_LENSWB_HOOK_VA - CP_BASE + 4] != bytes.fromhex(CP_LENSWB_HOOK_PREIMAGE):
         raise ValueError(f'镜头白平衡 CP 钩子前像不符：{CP_LENSWB_HOOK_VA:#x}')
+    for dcal_va, _veneer_va, _sym, before in CP_DCAL_HOOKS:
+        if current[dcal_va - CP_BASE:dcal_va - CP_BASE + 4] != bytes.fromhex(before):
+            raise ValueError(f'屏幕校色 CP 钩子前像不符：{dcal_va:#x}')
 
     code, symbols, commands = compile_cp(assembly, CP_RX_START)
-    payload = code + bytes(4096 - len(code))
+    payload = code + bytes(CP_PAYLOAD_BYTES - len(code))
     fnv = 2166136261
     for byte in payload:
         fnv = ((fnv ^ byte) * 16777619) & 0xffffffff
@@ -735,7 +747,7 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
         + struct.pack('<I', 0xe12fff3c)  # blx ip
     )
 
-    put(CP_SOURCE, bytes(4096), payload)
+    put(CP_SOURCE, bytes(CP_PAYLOAD_BYTES), payload)
     put(CP_EARLY_LOADER_FILE_VA, bytes(len(loader)), loader)
     put(CP_WFM2_SLOT_VA, wfm2_call_before, wfm2_call_after)
     if aspect_desc is not None:
@@ -754,6 +766,11 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
     put(CP_LENSWB_VENEER_VA, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', lenswb_target))
     put(CP_LENSWB_HOOK_VA, bytes.fromhex(CP_LENSWB_HOOK_PREIMAGE),
         thumb_branch(CP_LENSWB_HOOK_VA, CP_LENSWB_VENEER_VA | 1, link=False))
+    # 4.81 LCD Display Calibration VPH P1 hooks via 3x 8B veneers at 0x00bef1e0..0x00bef1f8
+    for dcal_va, veneer_va, sym_name, before in CP_DCAL_HOOKS:
+        target_thumb = symbols[sym_name] | 1
+        put(veneer_va, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', target_thumb))
+        put(dcal_va, bytes.fromhex(before), thumb_branch(dcal_va, veneer_va | 1, link=True))
 
     reverse = bytearray(candidate)
     for row in reversed(patches):

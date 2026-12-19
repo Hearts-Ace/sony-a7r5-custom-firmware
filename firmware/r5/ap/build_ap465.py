@@ -17,7 +17,7 @@ from menu_parent423 import patch_menu_parent
 from patch_fn434 import apply_fn_patch
 RX,RW=0x8e90000,0x8eb0000
 CAPACITY=0x20000
-EXTRA_RX,EXTRA_BYTES=0x16d3bb8,22368
+EXTRA_RX,EXTRA_BYTES=0x16d3bd0,22344
 CREATE=(0x1db602c,0x1d0ae64,0x1da5d24,0x1d0bc64,0x1df4e50,0x1d0bb84,0x1d9ba18,0x1d1574c,0x1e179e0,0x1d15664)
 DRAW=(0x1db648c,0x1da61f8,0x1df5600)
 STARTUP_HOOKS=[('startup',0x18012e4,'60a26e39'),('initial',0x34dae68,'60c21091'),('completed',0x34e5140,'60c21091'),('media',0x33c3cd4,'a003168b'),('inbound',0x3554d4c,'20008052'),('power',0x35b2a78,'fd7bbba9')]
@@ -48,7 +48,7 @@ def main():
     raw=baseline.read_bytes();elf=ELFFile(io.BytesIO(raw));assert elf['e_phnum']==6
     native=json.loads((HERE/'contracts/native.json').read_text());native.update(layout_header(raw,elf,objects_dir))
     manifest=json.loads((HERE/'shared_sources.json').read_text())
-    main_sources=[HERE/name for name in ['r5_filter_file.c','r5_filter_store.c','r5_filter_runtime.c','r5_filter_boot.c','r5_runtime_session.c','r5_filter_dispatch.c','r5_lenswb.c','job.c']]
+    main_sources=[HERE/name for name in ['r5_filter_file.c','r5_filter_store.c','r5_filter_runtime.c','r5_filter_boot.c','r5_runtime_session.c','r5_filter_dispatch.c','r5_lenswb.c','r5_dcal.c','job.c']]
     main_sources += [HERE/'shared'/name for name in manifest['main']if name!='r5_sound_menu437.c']
     sound_menu=HERE/'shared/r5_sound_menu437.c'
     sound_sources=[HERE/'shared'/name for name in manifest['sound']]
@@ -109,13 +109,13 @@ def main():
         edit(rel['sh_offset']+i*24+16,struct.pack('<q',symbols[row['symbol']]),struct.pack('<q',addend),row['symbol'])
     audit=dict(rx=RX,rw=RW,rx_bytes=len(code),bss_bytes=memory,symbols=symbols,relocations=relocations,sections=sections)
     image,rows,menu_report=patch_menu_parent(image,rxfile,code,audit,rx_capacity=CAPACITY);changes+=rows
-    plt=elf.get_section_by_name('.rela.plt');assert EXTRA_RX==plt['sh_addr']+96 and EXTRA_BYTES==plt['sh_size']-96
-    edit(plt['sh_offset']+96,extra['data'])
+    plt=elf.get_section_by_name('.rela.plt');assert EXTRA_RX==plt['sh_addr']+120 and EXTRA_BYTES==plt['sh_size']-120
+    edit(plt['sh_offset']+120,extra['data'])
     # Preserve native secondary identity for registered private menu IDs.
     at=align(menu_report['final_rx_bytes'],16);wrapper=RX+at;entry=0x1bd2020
-    delta=(0x5959000//4096)-((wrapper+40)//4096);assert -(1<<20)<=delta<(1<<20)
+    delta=(0x5959000//4096)-((wrapper+48)//4096);assert -(1<<20)<=delta<(1<<20)
     adrp=0x90000000|((delta&3)<<29)|(((delta>>2)&0x7ffff)<<5)
-    secondary=struct.pack('<10I',0x7100003f|(0x635<<10),0x540000e0,0x7100003f|(0x636<<10),0x540000a0,0x7100003f|(0x637<<10),0x54000060,0x7100003f|(0x638<<10),0x54000061,0x2a0103e0,0xd65f03c0)+struct.pack('<I',adrp)+branch(wrapper+44,entry+4)
+    secondary=struct.pack('<12I',0x7100003f|(0x635<<10),0x54000120,0x7100003f|(0x636<<10),0x540000e0,0x7100003f|(0x637<<10),0x540000a0,0x7100003f|(0x638<<10),0x54000060,0x7100003f|(0x639<<10),0x54000061,0x2a0103e0,0xd65f03c0)+struct.pack('<I',adrp)+branch(wrapper+52,entry+4)
     # Whitelist private MID 0x635 in Still/Movie Fn BK4 slot validator (apid 0x07ad..0x07c4)
     # so firmware updates do not reset Custom Filter out of user Fn slots.
     fn_val_at=align(at+len(secondary),16);fn_val_va=RX+fn_val_at;fn_val_orig=0x2905360
@@ -145,6 +145,6 @@ def main():
     for name in ['.dynsym','.dynstr','.init_array','.fini_array']:assert elf.get_section_by_name(name).data()==finalelf.get_section_by_name(name).data()
     (out/'appFw.so').write_bytes(image);(out/'runtime_rx.bin').write_bytes(code);(out/'runtime_extra_rx.bin').write_bytes(extra['data'])
     save(out/'module_audit.json',dict(**audit,commands=commands,section_gc=gc,extra_rx_bytes=len(extra['data']),sources={str(p.relative_to(HERE)):sha(p)for p in sorted(set(main_sources+[sound_menu]+sound_sources))}))
-    save(out/'ap_build.json',dict(passed=True,version='4.79',sha256=digest(image),bytes=len(image),stock_recipe=baseline_report,reverse_to_baseline_exact=True,patches=changes,menu_parent=menu_report,fn=fn_report,rx_bytes=final_rx_size,bss_bytes=memory,all_features_linked_once=True,legacy_bank_flow_present=False,device_tested=False))
-    print(json.dumps(dict(passed=True,version='4.79',AP_sha256=digest(image),bytes=len(image),rx_bytes=final_rx_size,bss_bytes=memory)))
+    save(out/'ap_build.json',dict(passed=True,version='4.81',sha256=digest(image),bytes=len(image),stock_recipe=baseline_report,reverse_to_baseline_exact=True,patches=changes,menu_parent=menu_report,fn=fn_report,rx_bytes=final_rx_size,bss_bytes=memory,all_features_linked_once=True,legacy_bank_flow_present=False,device_tested=False))
+    print(json.dumps(dict(passed=True,version='4.81',AP_sha256=digest(image),bytes=len(image),rx_bytes=final_rx_size,bss_bytes=memory)))
 if __name__=='__main__':main()

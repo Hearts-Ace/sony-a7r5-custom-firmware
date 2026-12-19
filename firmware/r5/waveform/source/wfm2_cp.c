@@ -1,6 +1,7 @@
 /* CP OPD 1200+ zone metering waveform collector (V2) for Sony ILCE-7RM5 4.00. */
 #include <stdint.h>
 #include "wfm2_protocol.h"
+#include "r5_dcal_proto.h"
 
 #define OPD_RUN_STATE_VA            0x0192b6b4u /* 2 == OPD active running state */
 #define OPD_SCALE_B2C_VA            0x01f13a1eu /* uint16_t readout-mode scale_b2c (nominal 113) */
@@ -24,6 +25,22 @@
 
 #define WFM2_STALE_MAX              6u          /* Max consecutive notify ticks without new OPD frame */
 
+struct dcal_cp_lcd_state {
+    uint32_t active;                     /* 1 when LCD calibration active; 0 = factory passthrough */
+    uint32_t flags;                      /* DCAL_F_* bitmask */
+    uint16_t gain_q8[3];                 /* R, G, B in Q8 (256 = 1.0x) */
+    int16_t  mtx2[9];                    /* 3x3 RGB row-major in Q9 (512 = 1.0x) */
+    uint16_t gamma[3][49];               /* R, G, B x 49 pts (0..2047 direct or Q10 scale) */
+    uint8_t  stock_gain_valid;
+    uint8_t  stock_mtx2_valid;
+    uint8_t  stock_gam_valid;
+    uint8_t  pad0;
+    uint8_t  stock_gain[3];
+    uint8_t  pad1;
+    uint16_t stock_mtx2[9];
+    uint16_t stock_gamma[3][49];
+};
+
 struct wfm2_cp_state {
     uint32_t pub_seq;                    /* Monotonic count of published OPD frames */
     uint32_t active_idx;                 /* Latest completed slot index (0 or 1) */
@@ -37,9 +54,10 @@ struct wfm2_cp_state {
     uint32_t lwb_last_crc;               /* FNV-1a of last observed BL_LENS_DATA+0x17b (IPC thread) */
     uint32_t lwb_active_rb;              /* Packed Q8 (b << 16) | r transmittance override (180..350) */
     struct wfm2_wire_frame slots[2] __attribute__((aligned(4)));
+    struct dcal_cp_lcd_state dcal __attribute__((aligned(4)));
 };
 
-_Static_assert(sizeof(struct wfm2_cp_state) <= 1600u, "CP WFM2 state must fit comfortably in 4 KiB RW");
+_Static_assert(sizeof(struct wfm2_cp_state) <= 3200u, "CP WFM2+DCAL state must fit comfortably in 4 KiB RW");
 _Static_assert((sizeof(struct wfm2_wire_frame) & 1u) == 0u, "Wire frame size must be 2-byte multiple");
 
 /* Placed at 0x00127000 (sole .bss object in CP module, zeroed by wfm2_cp_loader). */
@@ -296,12 +314,196 @@ void wfm2_cp_on_lens_wb(uint16_t *out_r, uint16_t *out_b) {
     *out_b = (uint16_t)(rb >> 16);
 }
 
+#define R5_VPH_WR_RGB_GAIN_FN 0x00ba6129u /* (u32 R, u32 G, u32 B, u32 phys_ch) */
+#define R5_VPH_WR_MTX2_FN     0x00ba617bu /* (const u16 *mtx9, u32 phys_ch) */
+#define R5_VPH_WR_GAMMA_FN    0x00ba627bu /* (const u16 *gam49x3, u32 phys_ch) */
+#define R5_VPH_P1_WIDTH_REG   0xf42a732cu /* 0x500 == EVF (L=2), else LCD (L=0) */
+
+typedef void (*r5_vph_rgb_gain_fn)(uint32_t r, uint32_t g, uint32_t b, uint32_t phys_ch);
+typedef void (*r5_vph_mtx2_fn)(const uint16_t *mtx9, uint32_t phys_ch);
+typedef void (*r5_vph_gamma_fn)(const uint16_t *gam49x3, uint32_t phys_ch);
+
+static inline int32_t dcal_sext_s11(uint16_t raw) {
+    int32_t v = (int32_t)(raw & 0x7ffu);
+    if (v & 0x400) v -= 0x800;
+    return v;
+}
+static inline uint16_t dcal_clamp_s11(int32_t v) {
+    if (v > 1023) v = 1023;
+    if (v < -1024) v = -1024;
+    return (uint16_t)(v & 0x7ff);
+}
+static inline uint32_t dcal_clamp_u8_gain(uint32_t v) {
+    if (v < 1u) return 1u;
+    if (v > 255u) return 255u;
+    return v;
+}
+static inline uint16_t dcal_clamp_u11(uint32_t v) {
+    return (v > 2047u) ? 2047u : (uint16_t)v;
+}
+static inline uint16_t dcal_get16(const uint8_t *p) {
+    return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
+}
+
+static void dcal_emit_gain(const struct dcal_cp_lcd_state *d, uint32_t r, uint32_t g, uint32_t b, uint32_t phys_ch) {
+    if (__atomic_load_n(&d->active, __ATOMIC_ACQUIRE) != 0u
+        && (d->flags & DCAL_F_ENABLE) != 0u
+        && (d->flags & DCAL_F_BYPASS) == 0u
+        && (d->flags & DCAL_F_GAIN) != 0u) {
+        r = dcal_clamp_u8_gain((r * (uint32_t)d->gain_q8[0] + 128u) >> 8);
+        g = dcal_clamp_u8_gain((g * (uint32_t)d->gain_q8[1] + 128u) >> 8);
+        b = dcal_clamp_u8_gain((b * (uint32_t)d->gain_q8[2] + 128u) >> 8);
+    }
+    ((r5_vph_rgb_gain_fn)(uintptr_t)R5_VPH_WR_RGB_GAIN_FN)(r, g, b, phys_ch);
+}
+
+static void dcal_emit_mtx2(const struct dcal_cp_lcd_state *d, const uint16_t *stock_mtx, uint32_t phys_ch) {
+    if (__atomic_load_n(&d->active, __ATOMIC_ACQUIRE) != 0u
+        && (d->flags & DCAL_F_ENABLE) != 0u
+        && (d->flags & DCAL_F_BYPASS) == 0u
+        && (d->flags & DCAL_F_MTX2) != 0u) {
+        uint16_t out[9];
+        int32_t b[9];
+        /* Hardware VPH MTX2 is column-major: hw[col*3+row] = M[row][col]. */
+        for (uint32_t row = 0u; row < 3u; ++row) {
+            for (uint32_t col = 0u; col < 3u; ++col) {
+                b[row * 3u + col] = dcal_sext_s11(stock_mtx[col * 3u + row]);
+            }
+        }
+        for (uint32_t row = 0u; row < 3u; ++row) {
+            int32_t a0 = (int32_t)d->mtx2[row * 3u + 0u];
+            int32_t a1 = (int32_t)d->mtx2[row * 3u + 1u];
+            int32_t a2 = (int32_t)d->mtx2[row * 3u + 2u];
+            for (uint32_t col = 0u; col < 3u; ++col) {
+                int32_t sum = a0 * b[0u + col] + a1 * b[3u + col] + a2 * b[6u + col];
+                out[col * 3u + row] = dcal_clamp_s11((sum + 256) >> 9);
+            }
+        }
+        ((r5_vph_mtx2_fn)(uintptr_t)R5_VPH_WR_MTX2_FN)(out, phys_ch);
+    } else {
+        ((r5_vph_mtx2_fn)(uintptr_t)R5_VPH_WR_MTX2_FN)(stock_mtx, phys_ch);
+    }
+}
+
+static void dcal_emit_gamma(const struct dcal_cp_lcd_state *d, const uint16_t *stock_gam, uint32_t phys_ch) {
+    if (__atomic_load_n(&d->active, __ATOMIC_ACQUIRE) != 0u) {
+        uint32_t f = d->flags;
+        if ((f & DCAL_F_ENABLE) != 0u
+            && (f & DCAL_F_BYPASS) == 0u
+            && (f & (DCAL_F_GAMMA_DIRECT | DCAL_F_GAMMA_SCALE)) != 0u) {
+            uint16_t out[3 * 49];
+            if ((f & DCAL_F_GAMMA_DIRECT) != 0u) {
+                for (uint32_t c = 0u; c < 3u; ++c) {
+                    for (uint32_t i = 0u; i < 49u; ++i) {
+                        out[c * 49u + i] = dcal_clamp_u11(d->gamma[c][i]);
+                    }
+                }
+            } else {
+                for (uint32_t c = 0u; c < 3u; ++c) {
+                    for (uint32_t i = 0u; i < 49u; ++i) {
+                        uint32_t gs = (uint32_t)(stock_gam[c * 49u + i] & 0x7ffu);
+                        uint32_t sc = (uint32_t)d->gamma[c][i];
+                        out[c * 49u + i] = dcal_clamp_u11((gs * sc + 512u) >> 10);
+                    }
+                }
+            }
+            ((r5_vph_gamma_fn)(uintptr_t)R5_VPH_WR_GAMMA_FN)(out, phys_ch);
+            return;
+        }
+    }
+    ((r5_vph_gamma_fn)(uintptr_t)R5_VPH_WR_GAMMA_FN)(stock_gam, phys_ch);
+}
+
+void dcal_cp_on_rgb_gain(uint32_t r, uint32_t g, uint32_t b, uint32_t phys_ch, uint32_t disp) {
+    if (disp != 0u || phys_ch != 1u) {
+        ((r5_vph_rgb_gain_fn)(uintptr_t)R5_VPH_WR_RGB_GAIN_FN)(r, g, b, phys_ch);
+        return;
+    }
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    d->stock_gain[0] = (uint8_t)r;
+    d->stock_gain[1] = (uint8_t)g;
+    d->stock_gain[2] = (uint8_t)b;
+    d->stock_gain_valid = 1u;
+    dcal_emit_gain(d, r, g, b, phys_ch);
+}
+
+void dcal_cp_on_mtx2(const uint16_t *mtx9, uint32_t phys_ch, uint32_t disp) {
+    if (disp != 0u || phys_ch != 1u || mtx9 == 0) {
+        ((r5_vph_mtx2_fn)(uintptr_t)R5_VPH_WR_MTX2_FN)(mtx9, phys_ch);
+        return;
+    }
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    for (uint32_t i = 0u; i < 9u; ++i) {
+        d->stock_mtx2[i] = mtx9[i];
+    }
+    d->stock_mtx2_valid = 1u;
+    dcal_emit_mtx2(d, mtx9, phys_ch);
+}
+
+void dcal_cp_on_gamma(const uint16_t *gam49x3, uint32_t phys_ch, uint32_t disp) {
+    if (disp != 0u || phys_ch != 1u || gam49x3 == 0) {
+        ((r5_vph_gamma_fn)(uintptr_t)R5_VPH_WR_GAMMA_FN)(gam49x3, phys_ch);
+        return;
+    }
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    for (uint32_t i = 0u; i < 3u * 49u; ++i) {
+        d->stock_gamma[0][i] = gam49x3[i];
+    }
+    d->stock_gam_valid = 1u;
+    dcal_emit_gamma(d, gam49x3, phys_ch);
+}
+
+static void dcal_apply_live_lcd(void) {
+    /* LCD-only: NEVER touch VPH P1 registers while EVF (width == 0x500) is active! */
+    if (*(const volatile uint32_t *)(uintptr_t)R5_VPH_P1_WIDTH_REG == 0x00000500u) {
+        return;
+    }
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    if (d->stock_gain_valid != 0u) {
+        dcal_emit_gain(d, d->stock_gain[0], d->stock_gain[1], d->stock_gain[2], 1u);
+    }
+    if (d->stock_mtx2_valid != 0u) {
+        dcal_emit_mtx2(d, d->stock_mtx2, 1u);
+    }
+    if (d->stock_gam_valid != 0u) {
+        dcal_emit_gamma(d, &d->stock_gamma[0][0], 1u);
+    }
+    __asm__ volatile ("dsb sy" ::: "memory");
+}
+
 uint32_t wfm2_cp_on_orient_msg(const uint8_t *p, uint32_t source) {
     if (source != WFM2_IPC_AP_SRC || p == 0) {
         return 0u;
     }
     typedef uint32_t (*fn_msg_size_t)(const void *);
     uint32_t n = ((fn_msg_size_t)(uintptr_t)0x00baad0du)(p);
+    if (p[0] == DCAL_IPC_TAG && n == DCAL_SET_LCD_LEN && lwb_get32(p + 4u) == DCAL_FILE_MAGIC) {
+        if (p[1] == DCAL_IPC_VER && p[2] == DCAL_OP_SET_LCD && lwb_get32(p + 12u) == lwb_fnv(p, n, 1u)) {
+            struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+            const uint8_t *lp = p + 16u;
+            __atomic_store_n(&d->active, 0u, __ATOMIC_RELEASE);
+            d->flags = lwb_get32(lp + 0u) & 0x3fu;
+            for (uint32_t c = 0u; c < 3u; ++c) {
+                uint16_t g = dcal_get16(lp + 4u + c * 2u);
+                d->gain_q8[c] = (g >= 1u && g <= 512u) ? g : 256u;
+            }
+            for (uint32_t i = 0u; i < 9u; ++i) {
+                int16_t m = (int16_t)dcal_get16(lp + 10u + i * 2u);
+                if (m > 1023) m = 1023;
+                if (m < -1024) m = -1024;
+                d->mtx2[i] = m;
+            }
+            for (uint32_t c = 0u; c < 3u; ++c) {
+                for (uint32_t i = 0u; i < 49u; ++i) {
+                    uint16_t gv = dcal_get16(lp + 28u + (c * 49u + i) * 2u);
+                    d->gamma[c][i] = (gv <= 2047u) ? gv : 2047u;
+                }
+            }
+            __atomic_store_n(&d->active, (p[3] != 0u) ? 1u : 0u, __ATOMIC_RELEASE);
+            dcal_apply_live_lcd();
+        }
+        return 1u;
+    }
     if (p[0] == LWB_IPC_TAG && n >= LWB_QUERY_LEN && lwb_get32(p + 4u) == LWB_MAGIC) {
         if (p[1] == LWB_IPC_VER && lwb_get32(p + 12u) == lwb_fnv(p, n, 1u)) {
             struct wfm2_cp_state *s = &g_wfm2_cp_state;

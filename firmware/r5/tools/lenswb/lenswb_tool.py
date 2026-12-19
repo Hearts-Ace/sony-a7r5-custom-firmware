@@ -253,20 +253,21 @@ def load_raw_frame(path: Path) -> RawFrame:
             bayer = raw.raw_image_visible.astype(np.uint16, copy=True)
             bl = float(np.mean(raw.black_level_per_channel))
             wl = float(raw.white_level)
-            pat_chars = raw.color_desc.decode('ascii', errors='ignore')
-            pat = ''.join(pat_chars[raw.raw_pattern[r, c]] for r in range(2) for c in range(2))
-            if pat not in ('RGGB', 'GRBG', 'GBRG', 'BGGR'):
-                pat = 'RGGB'
-            return RawFrame(
-                bayer=bayer,
-                pattern=pat,
-                black_level=bl,
-                white_level=wl,
-                lens_model=meta['lens_model'],
-                iso=meta['iso'],
-                exposure_s=meta['exposure_s'],
-                fnumber=meta['fnumber'],
-            )
+            if bl < float(np.percentile(bayer, 95)):
+                pat_chars = raw.color_desc.decode('ascii', errors='ignore')
+                pat = ''.join(pat_chars[raw.raw_pattern[r, c]] for r in range(2) for c in range(2))
+                if pat not in ('RGGB', 'GRBG', 'GBRG', 'BGGR'):
+                    pat = 'RGGB'
+                return RawFrame(
+                    bayer=bayer,
+                    pattern=pat,
+                    black_level=bl,
+                    white_level=wl,
+                    lens_model=meta['lens_model'],
+                    iso=meta['iso'],
+                    exposure_s=meta['exposure_s'],
+                    fnumber=meta['fnumber'],
+                )
     except ImportError:
         pass
 

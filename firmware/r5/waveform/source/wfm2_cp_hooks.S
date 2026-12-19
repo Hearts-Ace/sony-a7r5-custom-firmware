@@ -51,7 +51,7 @@ wfm2_cp_notify_hook:
     ldr     pc, =cp_native_notify_cont
     .ltorg
 
-/* 5. CP queue 0x90030001 early AP->CP orientation (0xe8) & LensWB (0xe7 LWBC) intercept at 0x00496022 */
+/* 5. CP queue 0x90030001 early AP->CP orientation (0xe8), LensWB (0xe7 LWBC) & DCAL (0xe7 DCL2) intercept at 0x00496022 */
 .section .text.wfm2_cp_orient_rx_hook, "ax", %progbits
 .balign 4
 .global wfm2_cp_orient_rx_hook
@@ -89,3 +89,38 @@ wfm2_cp_lenswb_hook:
     bl      wfm2_cp_on_lens_wb
     pop     {r0, r1}
     pop     {r4, r5, r7, pc}
+
+/* 7. 4.81 VPH P1 RGB Gain hook at 0x00ba0b9c (BL 0x00ba6128(r0=R, r1=G, r2=B, r3=phys_ch), r4=logical_disp) */
+.section .text.dcal_cp_gain_hook, "ax", %progbits
+.balign 4
+.global dcal_cp_gain_hook
+.thumb_func
+dcal_cp_gain_hook:
+    push    {r4, lr}
+    sub     sp, sp, #8
+    str     r4, [sp, #0]
+    bl      dcal_cp_on_rgb_gain
+    add     sp, sp, #8
+    pop     {r4, pc}
+
+/* 8. 4.81 VPH P1 3x3 MTX2 hook at 0x005303fc (BL 0x00ba617a(r0=mtx9, r1=phys_ch), r4=logical_disp) */
+.section .text.dcal_cp_mtx2_hook, "ax", %progbits
+.balign 4
+.global dcal_cp_mtx2_hook
+.thumb_func
+dcal_cp_mtx2_hook:
+    push    {r4, lr}
+    mov     r2, r4
+    bl      dcal_cp_on_mtx2
+    pop     {r4, pc}
+
+/* 9. 4.81 VPH P1 49x3 Gamma hook at 0x0053040c (BL 0x00ba627a(r0=gam49x3, r1=phys_ch), r4=logical_disp) */
+.section .text.dcal_cp_gamma_hook, "ax", %progbits
+.balign 4
+.global dcal_cp_gamma_hook
+.thumb_func
+dcal_cp_gamma_hook:
+    push    {r4, lr}
+    mov     r2, r4
+    bl      dcal_cp_on_gamma
+    pop     {r4, pc}
