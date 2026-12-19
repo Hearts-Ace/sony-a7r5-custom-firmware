@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LensWB Studio · Sony R5 副厂镜头色彩校准工具（跨平台免安装版）</title>
+<style>
+  :root {
+    --bg: #0c0d10;
+    --surface: #14161b;
+    --surface-2: #1c1f27;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --text: #f3f5f8;
+    --muted: #8a94a6;
+    --accent: #3b82f6;
+    --accent-hover: #5394ff;
+    --green: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+
+  /* Minimal Topbar */
+  header {
+    height: 56px; padding: 0 24px;
+    background: rgba(20,22,27,0.88); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    position: sticky; top: 0; z-index: 30;
+  }
+  .brand { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: var(--muted); font-weight: 400; font-size: 12px; }
+
+  .tabs {
+    display: inline-flex; background: var(--bg); padding: 3px; border-radius: 10px;
+    border: 1px solid var(--border); gap: 2px;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 6px 16px; border-radius: 7px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+  .tab-count {
+    display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 99px;
+    font-size: 11px; background: rgba(59,130,246,0.2); color: #93c5fd; font-family: var(--mono);
+  }
+
+  .header-right { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Buttons */
+  button, .btn {
+    appearance: none; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+  }
+  button:hover, .btn:hover { background: #262a35; border-color: rgba(255,255,255,0.24); }
+  button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover, .btn.primary:hover { background: var(--accent-hover); }
+  button.success { background: #16a34a; border-color: #16a34a; color: #fff; }
+  button.success:hover { background: #1db954; }
+  button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 5px 9px; font-size: 12px; }
+  button.ghost:hover { background: rgba(255,255,255,0.06); color: var(--text); border-color: transparent; }
+  button.danger-ghost { background: transparent; border-color: transparent; color: #f87171; padding: 5px 9px; font-size: 12px; }
+  button.danger-ghost:hover { background: rgba(239,68,68,0.12); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Calibration Tab */
+  .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .dual-grid { grid-template-columns: 1fr; } }
+
+  .photo-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; transition: border-color 0.15s;
+  }
+  .photo-card.dragover { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59,130,246,0.28); }
+  .photo-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 14px; border-bottom: 1px solid var(--border); min-height: 46px;
+  }
+  .photo-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #4b5563; flex-shrink: 0; }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(34,197,94,0.5); }
+  .dot.warn { background: var(--warn); }
+  .dot.err { background: var(--danger); }
+  .photo-label { font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+  .photo-sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+
+  .canvas-box {
+    position: relative; width: 100%; aspect-ratio: 3 / 2; background: #090a0d;
+    display: flex; align-items: center; justify-content: center; user-select: none;
+  }
+  .canvas-box canvas { width: 100%; height: 100%; display: block; }
+  .drop-empty {
+    position: absolute; inset: 14px; border: 1.5px dashed rgba(255,255,255,0.14); border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    color: var(--muted); cursor: pointer; transition: all 0.15s; padding: 12px; text-align: center;
+  }
+  .drop-empty:hover { border-color: var(--accent); background: rgba(59,130,246,0.06); color: var(--text); }
+  .drop-icon { font-size: 26px; opacity: 0.7; line-height: 1; }
+  .drop-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .drop-hint { font-size: 12px; color: var(--muted); }
+
+  /* Result Bar */
+  .result-bar {
+    margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 20px;
+  }
+  .result-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .result-metrics { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .metric .m-label { font-size: 11.5px; color: var(--muted); margin-bottom: 2px; }
+  .metric .m-val { font-size: 20px; font-weight: 700; font-family: var(--mono); letter-spacing: -0.3px; }
+  .metric .m-val.sm { font-size: 14px; font-weight: 600; }
+  .metric .m-sub { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+
+  .pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .pill.ok { background: rgba(34,197,94,0.14); color: #86efac; border-color: rgba(34,197,94,0.3); }
+  .pill.err { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+
+  .warn-strip {
+    margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 12px;
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.28); color: #fcd34d;
+  }
+
+  .details-toggle {
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .details-body { margin-top: 10px; overflow-x: auto; display: none; }
+  .details-body.open { display: block; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  td.mono { font-family: var(--mono); }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; vertical-align: middle; }
+
+  /* Library Tab */
+  .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 12px; }
+  .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; }
+
+  .more-wrap { position: relative; }
+  .more-menu {
+    display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 184px;
+    background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 4px; box-shadow: 0 12px 32px rgba(0,0,0,0.55); z-index: 50;
+  }
+  .more-menu.open { display: block; }
+  .more-menu button {
+    width: 100%; justify-content: flex-start; border: none; background: transparent;
+    padding: 8px 10px; border-radius: 7px; font-size: 12.5px;
+  }
+  .more-menu button:hover { background: rgba(255,255,255,0.07); }
+
+  /* Chart Tab */
+  .chart-stage {
+    max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; text-align: center;
+  }
+  .chart-preview {
+    width: 100%; border-radius: 10px; border: 1px solid var(--border); cursor: pointer;
+    display: block; transition: transform 0.15s;
+  }
+  .chart-preview:hover { transform: scale(1.005); }
+  .chart-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .chart-tips {
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+    display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+    z-index: 100; align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 420px; max-width: 92vw; background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal h3 { margin: 0 0 14px; font-size: 15px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text);
+    padding: 8px 10px; border-radius: 8px; font-family: var(--mono); font-size: 13px;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  /* Fullscreen Chart Overlay */
+  #chart-fs {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: #141414; align-items: center; justify-content: center;
+  }
+  #chart-fs.active { display: flex; }
+  #chart-fs img { max-width: 98vw; max-height: 98vh; object-fit: contain; pointer-events: none; user-select: none; }
+  #chart-fs-bar {
+    position: fixed; top: 16px; right: 18px; z-index: 10000;
+    display: flex; gap: 10px; align-items: center;
+    background: rgba(15,17,21,0.75); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 6px 12px;
+    transition: opacity 0.35s; font-size: 12px; color: #cbd5e1;
+  }
+  #chart-fs.idle #chart-fs-bar { opacity: 0.05; }
+  #chart-fs.idle { cursor: none; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(12px);
+    background: #1f2430; color: #fff; border: 1px solid var(--border-strong);
+    padding: 9px 18px; border-radius: 99px; font-size: 13px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+    transition: all 0.2s; z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Hidden native file pickers (100% offline, cross-platform) -->
+<input type="file" id="file-ref" accept=".arw,.ARW,.dng,.DNG,.tif,.tiff" style="display:none" />
+<input type="file" id="file-tgt" accept=".arw,.ARW,.dng,.DNG,.tif,.tiff" style="display:none" />
+<input type="file" id="file-bins" accept=".bin,.BIN" multiple style="display:none" />
+<input type="file" id="file-json" accept=".json" style="display:none" />
+
+<header>
+  <div class="brand">LensWB Studio <span>Sony R5 4.80 · 离线跨平台</span></div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="calibrate" onclick="switchTab('calibrate')">镜头校准</button>
+    <button class="tab-btn" data-tab="library" onclick="switchTab('library')">配置库 &amp; 合并<span id="tab-lib-cnt" class="tab-count">0</span></button>
+    <button class="tab-btn" data-tab="chart" onclick="switchTab('chart')">定位色卡</button>
+  </nav>
+  <div class="header-right">
+    <button class="primary" onclick="openChartFullscreen()">全屏展示色卡</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: CALIBRATE -->
+  <section id="tab-calibrate" class="tab-panel active">
+    <div class="dual-grid">
+      <div class="photo-card" id="ref-card">
+        <div class="photo-head">
+          <div class="photo-title">
+            <span id="ref-dot" class="dot"></span>
+            <span class="photo-label">目标 RAW（基准镜头）</span>
+            <span id="ref-sub" class="photo-sub">未选择</span>
+          </div>
+          <div class="photo-actions">
+            <button class="ghost" id="ref-rot-btn" onclick="rotateCorners('ref')" style="display:none;">旋转90°</button>
+            <button class="ghost" id="ref-rst-btn" onclick="resetAutoCorners('ref')" style="display:none;">重置</button>
+            <button class="ghost" onclick="triggerPick('ref')">选择文件</button>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="ref-canvas"></canvas>
+          <div id="ref-empty" class="drop-empty" onclick="triggerPick('ref')">
+            <div class="drop-icon">＋</div>
+            <div class="drop-title">点击或拖入目标 RAW（基准镜头 .ARW）</div>
+            <div class="drop-hint">支持未压缩 14-bit RAW · 纯本地计算不上传</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="photo-card" id="tgt-card">
+        <div class="photo-head">
+          <div class="photo-title">
+            <span id="tgt-dot" class="dot"></span>
+            <span class="photo-label">待矫正 RAW（副厂镜头）</span>
+            <span id="tgt-sub" class="photo-sub">未选择</span>
+          </div>
+          <div class="photo-actions">
+            <button class="ghost" id="tgt-rot-btn" onclick="rotateCorners('tgt')" style="display:none;">旋转90°</button>
+            <button class="ghost" id="tgt-rst-btn" onclick="resetAutoCorners('tgt')" style="display:none;">重置</button>
+            <button class="ghost" onclick="triggerPick('tgt')">选择文件</button>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="tgt-canvas"></canvas>
+          <div id="tgt-empty" class="drop-empty" onclick="triggerPick('tgt')">
+            <div class="drop-icon">＋</div>
+            <div class="drop-title">点击或拖入待矫正 RAW（副厂镜头 .ARW）</div>
+            <div class="drop-hint">自动识别四角定位标、读取型号并解算校准值</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-bar">
+      <div class="result-top">
+        <div class="result-metrics">
+          <div class="metric">
+            <div class="m-label">待矫正镜头</div>
+            <div id="res-lens" class="m-val sm">—</div>
+            <div id="res-ref" class="m-sub">选择两张 RAW 后自动解算</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">R 校准值</div>
+            <div id="res-r" class="m-val">—</div>
+            <div id="res-r-sub" class="m-sub">209 ~ 303</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">B 校准值</div>
+            <div id="res-b" class="m-val">—</div>
+            <div id="res-b-sub" class="m-sub">209 ~ 303</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">灰卡矫正残差</div>
+            <div id="res-err" class="m-val sm">—</div>
+            <div style="margin-top:3px;"><span id="res-pill" class="pill">待计算</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-save-lib" class="primary" onclick="saveSolvedToLibrary()" disabled>保存到配置库</button>
+          <button id="btn-quick-export" class="success" onclick="exportSingleSolved()" disabled>导出 LENSWB.BIN</button>
+        </div>
+      </div>
+
+      <div id="warn-strip" class="warn-strip" style="display:none;"></div>
+
+      <div class="details-toggle">
+        <button class="ghost" id="btn-toggle-details" onclick="toggleDetails()">▸ 查看四色块均值明细</button>
+        <span style="font-size:12px;color:var(--muted);">可拖动画面上 4 个黄点微调定位，松手自动重算</span>
+      </div>
+      <div id="details-body" class="details-body">
+        <table>
+          <thead>
+            <tr>
+              <th>色块</th>
+              <th>基准均值 (R / G / B)</th>
+              <th>待矫正均值 (R / G / B)</th>
+              <th>矫正前偏差 (R / B)</th>
+              <th>矫正后残差 (R / B)</th>
+              <th>曝光满阱</th>
+            </tr>
+          </thead>
+          <tbody id="patch-tbody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px;">暂无数据</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIBRARY & MERGE -->
+  <section id="tab-library" class="tab-panel">
+    <div class="panel-card">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;">
+            <input type="checkbox" id="chk-all" onchange="selectAllProfiles(this.checked)" />
+            <span>全选</span>
+          </label>
+          <span id="sel-pill" class="pill ok">已选 0 / 10 支镜头</span>
+        </div>
+        <div class="toolbar-right">
+          <button onclick="document.getElementById('file-bins').click()">导入 / 合并 .BIN</button>
+          <button onclick="openEditModal(-1)">手动添加</button>
+          <button id="btn-merge-dl" class="success" onclick="downloadSelectedBin()" disabled>合并导出 LENSWB.BIN</button>
+          <div class="more-wrap">
+            <button onclick="toggleMoreMenu(event)">···</button>
+            <div id="more-menu" class="more-menu">
+              <button onclick="downloadClearBin();closeMoreMenu()">生成 0 字节清空文件</button>
+              <button onclick="exportLibraryJson();closeMoreMenu()">导出配置库 JSON 备份</button>
+              <button onclick="document.getElementById('file-json').click();closeMoreMenu()">导入 JSON 备份</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;"></th>
+              <th>镜头型号 (EXIF 0xA434)</th>
+              <th>R / B 校准值</th>
+              <th>备注</th>
+              <th>状态</th>
+              <th style="width:110px;text-align:right;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="lib-tbody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">暂无数据</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="export-hint" style="margin-top:10px;font-size:12px;color:var(--muted);font-family:var(--mono);padding:0 4px;">
+      配置自动保存在本机浏览器存储中；导出的 LENSWB.BIN 拷入 SD 卡根目录后冷启动相机即可导入。
+    </div>
+  </section>
+
+  <!-- TAB 3: COLOR CHART -->
+  <section id="tab-chart" class="tab-panel">
+    <div class="chart-stage">
+      <img id="chart-preview-img" class="chart-preview" alt="4色定位卡" onclick="openChartFullscreen()" title="点击全屏展示" />
+      <div class="chart-actions">
+        <button class="primary" onclick="openChartFullscreen()">全屏展示色卡（对着屏幕拍）</button>
+        <button onclick="downloadChartPng()">下载打印版 PNG (A4 300dpi)</button>
+        <button onclick="downloadChartSvg()">下载矢量版 SVG</button>
+      </div>
+      <div class="chart-tips">
+        <span>1. 屏幕翻拍请关闭原彩 / 夜览，亮度固定 60%~80%</span>
+        <span>2. 相机设为未压缩 RAW、手动白平衡（如 5400K）</span>
+        <span>3. 确保 4 个角定位标完整入画</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Fullscreen Chart Overlay -->
+<div id="chart-fs" onmousemove="wakeFsBar()">
+  <img id="chart-fs-img" alt="4-Patch Fiducial Chart" />
+  <div id="chart-fs-bar">
+    <span>按 ESC 退出全屏</span>
+    <button onclick="closeChartFullscreen()">退出</button>
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+<div id="edit-modal" class="modal-backdrop" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal">
+    <h3 id="modal-title">编辑镜头配置</h3>
+    <div class="field">
+      <label>镜头型号（EXIF LensModel 0xA434 精确匹配）</label>
+      <input id="m-lens" type="text" placeholder="如：Viltrox AF 35/1.2 LAB FE" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>R_Q8（推荐 209..303）</label>
+        <input id="m-r" type="number" min="180" max="350" value="256" />
+      </div>
+      <div class="field">
+        <label>B_Q8（推荐 209..303）</label>
+        <input id="m-b" type="number" min="180" max="350" value="256" />
+      </div>
+    </div>
+    <div class="field">
+      <label>备注（可选）</label>
+      <input id="m-note" type="text" placeholder="如：基准 GM II · 5400K" />
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeEditModal()">取消</button>
+      <button class="primary" onclick="submitEditModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================================================================
+ * LensWB Studio — 100% Pure Client-Side Engine (Zero Dependencies)
+ *   - Sony Uncompressed 12/14/16-bit ARW / TIFF / EXIF Reader
+ *   - 4-Corner Concentric Square Fiducial Detector + 3x3 Homography + Auto-Orient
+ *   - 4-Patch 80% Trimmed-Mean Linear RGB Sampler & Sony CP Multiply Solver
+ *   - LENSWB.BIN (LWBC v1 + IEEE CRC32) Encoder & Decoder
+ * ============================================================================ */
+
+const LWB_MAGIC = 'LWBC';
+const LWB_VERSION = 1;
+const LWB_ENTRY_SIZE = 68;
+const LWB_HEADER_SIZE = 16;
+const LWB_MAX_ENTRIES = 10;
+const LWB_NAME_LEN = 64;
+const LWB_GAIN_MIN = 180;
+const LWB_GAIN_MAX = 350;
+const LWB_CP_MIN = 209;
+const LWB_CP_MAX = 303;
+const LWB_UNITY = 256;
+
+const CHART_ASPECT = 264.32 / 182.70;
+const PATCH_BOXES_UV = {
+  gray18: [0.1610, 0.1538, 0.3783, 0.3749],
+  red:    [0.6217, 0.1538, 0.8390, 0.3749],
+  green:  [0.1610, 0.6251, 0.3783, 0.8462],
+  blue:   [0.6217, 0.6251, 0.8390, 0.8462],
+};
+const PATCH_LABELS = {
+  gray18: '18% 灰卡 (TL)',
+  red:    '红色校验块 (TR)',
+  green:  '绿色校验块 (BL)',
+  blue:   '蓝色校验块 (BR)',
+};
+const PATCH_COLORS = { gray18: '#d4d4d8', red: '#ef4444', green: '#22c55e', blue: '#3b82f6' };
+const CORNER_LABELS = ['TL', 'TR', 'BR', 'BL'];
+
+const CHART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="297.0mm" height="210.0mm" viewBox="0 0 297.0 210.0">
+  <rect x="0" y="0" width="297.0" height="210.0" fill="#141414"/>
+  <rect x="28.21" y="19.95" width="240.57" height="170.10" fill="none" stroke="#b4b4b4" stroke-width="0.6"/>
+  <rect x="9.84" y="7.15" width="13.00" height="13.00" fill="#ebebeb"/>
+  <rect x="12.24" y="9.55" width="8.20" height="8.20" fill="#141414"/>
+  <rect x="14.54" y="11.85" width="3.60" height="3.60" fill="#ebebeb"/>
+  <rect x="274.16" y="7.15" width="13.00" height="13.00" fill="#ebebeb"/>
+  <rect x="276.56" y="9.55" width="8.20" height="8.20" fill="#141414"/>
+  <rect x="278.86" y="11.85" width="3.60" height="3.60" fill="#ebebeb"/>
+  <rect x="9.84" y="189.85" width="13.00" height="13.00" fill="#ebebeb"/>
+  <rect x="12.24" y="192.25" width="8.20" height="8.20" fill="#141414"/>
+  <rect x="14.54" y="194.55" width="3.60" height="3.60" fill="#ebebeb"/>
+  <rect x="274.16" y="189.85" width="13.00" height="13.00" fill="#ebebeb"/>
+  <rect x="276.56" y="192.25" width="8.20" height="8.20" fill="#141414"/>
+  <rect x="278.86" y="194.55" width="3.60" height="3.60" fill="#ebebeb"/>
+  <rect x="35.64" y="25.20" width="103.95" height="73.50" fill="#777777"/>
+  <rect x="157.41" y="25.20" width="103.95" height="73.50" fill="#b93434"/>
+  <rect x="35.64" y="111.30" width="103.95" height="73.50" fill="#3a9848"/>
+  <rect x="157.41" y="111.30" width="103.95" height="73.50" fill="#325cb2"/>
+  <text x="148.50" y="202.65" fill="#8a8a8a" font-family="Helvetica, Arial, sans-serif" font-size="4.2" text-anchor="middle">R5 4.80 LENS WB 4-PATCH TARGET (TL: 18% GRAY | TR: RED | BL: GREEN | BR: BLUE)</text>
+</svg>`;
+
+/* ---------- IEEE CRC32 & LENSWB.BIN Codec ---------- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function normalizeLensName(name) {
+  const s = String(name || '').split('\0')[0].replace(/ +$/, '');
+  if (!s) throw new Error('LensModel 不能为空');
+  if (s.length > LWB_NAME_LEN) throw new Error(`LensModel 超过 ${LWB_NAME_LEN} 字节`);
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code < 0x20 || code >= 0x7F) throw new Error(`LensModel 含非打印 ASCII 字符：${s}`);
+  }
+  return s;
+}
+
+function encodeLensWBBin(entries) {
+  if (entries.length > LWB_MAX_ENTRIES) throw new Error(`镜头数 ${entries.length} 超过上限 ${LWB_MAX_ENTRIES}`);
+  const seen = new Set();
+  const totalBytes = LWB_HEADER_SIZE + entries.length * LWB_ENTRY_SIZE;
+  const out = new Uint8Array(totalBytes);
+  const dv = new DataView(out.buffer);
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    const name = normalizeLensName(e.lens_model);
+    if (seen.has(name)) throw new Error(`重复镜头型号：${name}`);
+    seen.add(name);
+    const r = Math.round(Number(e.lens_r_q8));
+    const b = Math.round(Number(e.lens_b_q8));
+    if (r < LWB_GAIN_MIN || r > LWB_GAIN_MAX || b < LWB_GAIN_MIN || b > LWB_GAIN_MAX) {
+      throw new Error(`校准值超出允许范围 [${LWB_GAIN_MIN}, ${LWB_GAIN_MAX}]`);
+    }
+    const off = LWB_HEADER_SIZE + i * LWB_ENTRY_SIZE;
+    for (let j = 0; j < name.length; j++) out[off + j] = name.charCodeAt(j);
+    dv.setUint16(off + LWB_NAME_LEN, r, true);
+    dv.setUint16(off + LWB_NAME_LEN + 2, b, true);
+  }
+  const bodyCrc = crc32(out.subarray(LWB_HEADER_SIZE));
+  for (let i = 0; i < 4; i++) out[i] = LWB_MAGIC.charCodeAt(i);
+  dv.setUint16(4, LWB_VERSION, true);
+  dv.setUint16(6, LWB_ENTRY_SIZE, true);
+  dv.setUint16(8, entries.length, true);
+  dv.setUint16(10, 0, true);
+  dv.setUint32(12, bodyCrc, true);
+  return { bytes: out, crcHex: bodyCrc.toString(16).padStart(8, '0') };
+}
+
+function decodeLensWBBin(arrayBuffer) {
+  const u8 = new Uint8Array(arrayBuffer);
+  if (u8.length === 0) return [];
+  const maxSz = LWB_HEADER_SIZE + LWB_MAX_ENTRIES * LWB_ENTRY_SIZE;
+  if (u8.length < LWB_HEADER_SIZE || u8.length > maxSz) throw new Error(`文件长度异常：${u8.length} B`);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const magic = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);
+  const ver = dv.getUint16(4, true);
+  const esz = dv.getUint16(6, true);
+  const cnt = dv.getUint16(8, true);
+  const rsv = dv.getUint16(10, true);
+  const crc = dv.getUint32(12, true);
+  if (magic !== LWB_MAGIC || ver !== LWB_VERSION || esz !== LWB_ENTRY_SIZE || rsv !== 0) {
+    throw new Error('不是有效的 LENSWB.BIN (LWBC v1) 文件');
+  }
+  if (cnt > LWB_MAX_ENTRIES || u8.length !== LWB_HEADER_SIZE + cnt * LWB_ENTRY_SIZE) {
+    throw new Error('文件长度与条目数不匹配');
+  }
+  const calc = crc32(u8.subarray(LWB_HEADER_SIZE));
+  if (calc !== crc) throw new Error(`CRC32 校验失败 (0x${crc.toString(16)} != 0x${calc.toString(16)})`);
+  const entries = [];
+  for (let i = 0; i < cnt; i++) {
+    const off = LWB_HEADER_SIZE + i * LWB_ENTRY_SIZE;
+    let s = '';
+    for (let j = 0; j < LWB_NAME_LEN; j++) {
+      if (u8[off + j] === 0) break;
+      s += String.fromCharCode(u8[off + j]);
+    }
+    entries.push({
+      lens_model: normalizeLensName(s),
+      lens_r_q8: dv.getUint16(off + LWB_NAME_LEN, true),
+      lens_b_q8: dv.getUint16(off + LWB_NAME_LEN + 2, true),
+    });
+  }
+  return entries;
+}
+
+/* ---------- Pure-JS Sony Uncompressed ARW / TIFF / EXIF Reader ---------- */
+const TYPE_SIZES = { 1:1, 2:1, 3:2, 4:4, 5:8, 6:1, 7:1, 8:2, 9:4, 10:8, 11:4, 12:8 };
+
+function readIFD(dv, u8, offset, le) {
+  const entries = new Map();
+  if (!offset || offset + 2 > u8.length) return entries;
+  const count = dv.getUint16(offset, le);
+  let pos = offset + 2;
+  for (let i = 0; i < count; i++) {
+    if (pos + 12 > u8.length) break;
+    const tag = dv.getUint16(pos, le);
+    const typ = dv.getUint16(pos + 2, le);
+    const cnt = dv.getUint32(pos + 4, le);
+    const sz = (TYPE_SIZES[typ] || 1) * cnt;
+    let dataOff = pos + 8;
+    if (sz > 4) dataOff = dv.getUint32(pos + 8, le);
+    if (dataOff + sz <= u8.length) entries.set(tag, { typ, cnt, off: dataOff, sz });
+    pos += 12;
+  }
+  return entries;
+}
+
+function readInts(dv, entry, le) {
+  if (!entry) return [];
+  const { typ, cnt, off } = entry;
+  const out = [];
+  for (let i = 0; i < cnt; i++) {
+    if (typ === 1) out.push(dv.getUint8(off + i));
+    else if (typ === 3) out.push(dv.getUint16(off + i * 2, le));
+    else if (typ === 4) out.push(dv.getUint32(off + i * 4, le));
+    else if (typ === 6) out.push(dv.getInt8(off + i));
+    else if (typ === 8) out.push(dv.getInt16(off + i * 2, le));
+    else if (typ === 9) out.push(dv.getInt32(off + i * 4, le));
+    else break;
+  }
+  return out;
+}
+
+function readAscii(u8, entry) {
+  if (!entry) return '';
+  let s = '';
+  for (let i = 0; i < entry.sz; i++) {
+    const c = u8[entry.off + i];
+    if (c === 0) break;
+    s += String.fromCharCode(c);
+  }
+  return s.replace(/ +$/, '');
+}
+
+function readRational(dv, entry, le) {
+  if (!entry || entry.sz < 8) return null;
+  const num = entry.typ === 5 ? dv.getUint32(entry.off, le) : dv.getInt32(entry.off, le);
+  const den = entry.typ === 5 ? dv.getUint32(entry.off + 4, le) : dv.getInt32(entry.off + 4, le);
+  return den ? num / den : 0;
+}
+
+function parseARW(arrayBuffer, fileName) {
+  const u8 = new Uint8Array(arrayBuffer);
+  const dv = new DataView(arrayBuffer);
+  if (u8.length < 16) throw new Error('文件过小，不是有效的 RAW');
+  const b0 = u8[0], b1 = u8[1];
+  let le = true;
+  if (b0 === 0x49 && b1 === 0x49) le = true;       // II
+  else if (b0 === 0x4D && b1 === 0x4D) le = false; // MM
+  else throw new Error(`不是有效的 TIFF/ARW 文件：${fileName}`);
+
+  const ifd0Off = dv.getUint32(4, le);
+  const ifd0 = readIFD(dv, u8, ifd0Off, le);
+
+  const meta = {
+    lens_model: '', camera_model: readAscii(u8, ifd0.get(0x0110)), software: readAscii(u8, ifd0.get(0x0131)),
+    iso: null, shutter: '', fnumber: null, black_level: 512, white_level: 16383, pattern: 'RGGB',
+  };
+
+  if (ifd0.has(0x8769)) {
+    const exifOff = readInts(dv, ifd0.get(0x8769), le)[0];
+    const exif = readIFD(dv, u8, exifOff, le);
+    meta.lens_model = readAscii(u8, exif.get(0xA434));
+    const isos = readInts(dv, exif.get(0x8827), le);
+    if (isos.length) meta.iso = isos[0];
+    const exp = readRational(dv, exif.get(0x829A), le);
+    if (exp) meta.shutter = exp < 1 ? `1/${Math.round(1 / exp)}s` : `${exp.toFixed(1)}s`;
+    const fn = readRational(dv, exif.get(0x829D), le);
+    if (fn) meta.fnumber = fn.toFixed(1);
+  }
+
+  const candidates = [ifd0];
+  if (ifd0.has(0x014A)) {
+    for (const subOff of readInts(dv, ifd0.get(0x014A), le)) {
+      const sub = readIFD(dv, u8, subOff, le);
+      candidates.push(sub);
+      const bl = readInts(dv, sub.get(0x7310) || sub.get(0xC61A), le);
+      if (bl.length) meta.black_level = bl.reduce((a, b) => a + b, 0) / bl.length;
+      const wl = readInts(dv, sub.get(0x7316) || sub.get(0xC61D), le);
+      if (wl.length) meta.white_level = wl[0];
+    }
+  }
+
+  let bestIfd = null, bestPx = 0, foundComp = null;
+  for (const ifd of candidates) {
+    if (ifd.has(0x0100) && ifd.has(0x0101) && ifd.has(0x0111)) {
+      const w = readInts(dv, ifd.get(0x0100), le)[0];
+      const h = readInts(dv, ifd.get(0x0101), le)[0];
+      const comp = ifd.has(0x0103) ? readInts(dv, ifd.get(0x0103), le)[0] : 1;
+      const bps = ifd.has(0x0102) ? readInts(dv, ifd.get(0x0102), le)[0] : 16;
+      if (w * h > 1000000) foundComp = comp;
+      if (comp === 1 && (bps === 12 || bps === 14 || bps === 16) && w * h > bestPx) {
+        bestPx = w * h;
+        bestIfd = ifd;
+      }
+    }
+  }
+
+  if (!bestIfd) {
+    throw new Error(
+      `暂不支持压缩 RAW（Compression=${foundComp ?? '未知'}）。请在相机菜单中将画质设为「未压缩 RAW」拍摄色卡，以保证 14-bit 线性数据无损。`
+    );
+  }
+
+  const W = readInts(dv, bestIfd.get(0x0100), le)[0];
+  const H = readInts(dv, bestIfd.get(0x0101), le)[0];
+  const bl2 = readInts(dv, bestIfd.get(0x7310) || bestIfd.get(0xC61A), le);
+  if (bl2.length) meta.black_level = bl2.reduce((a, b) => a + b, 0) / bl2.length;
+
+  const cfaEntry = bestIfd.get(0x828E);
+  if (cfaEntry && cfaEntry.sz >= 4) {
+    const cmap = ['R', 'G', 'B'];
+    const p = [0,1,2,3].map(i => cmap[u8[cfaEntry.off + i]] || 'G').join('');
+    if (['RGGB','GRBG','GBRG','BGGR'].includes(p)) meta.pattern = p;
+  }
+
+  const stripOffs = readInts(dv, bestIfd.get(0x0111), le);
+  const stripCnts = bestIfd.has(0x0117) ? readInts(dv, bestIfd.get(0x0117), le) : [W * H * 2];
+
+  // Assemble contiguous Bayer Uint16Array (zero-copy fast path for single aligned LE strip!)
+  let bayerU16;
+  if (stripOffs.length === 1 && le && (stripOffs[0] % 2 === 0)) {
+    bayerU16 = new Uint16Array(arrayBuffer, stripOffs[0], W * H);
+  } else {
+    const rawBytes = new Uint8Array(W * H * 2);
+    let dst = 0;
+    for (let i = 0; i < stripOffs.length; i++) {
+      const len = Math.min(stripCnts[i], rawBytes.length - dst);
+      rawBytes.set(u8.subarray(stripOffs[i], stripOffs[i] + len), dst);
+      dst += len;
+    }
+    if (le) {
+      bayerU16 = new Uint16Array(rawBytes.buffer);
+    } else {
+      bayerU16 = new Uint16Array(W * H);
+      const rdv = new DataView(rawBytes.buffer);
+      for (let i = 0; i < W * H; i++) bayerU16[i] = rdv.getUint16(i * 2, false);
+    }
+  }
+
+  // Convert Bayer -> Half-res Linear RGB (Uint16Array, BlackLevel subtracted)
+  const hw = W >> 1, hh = H >> 1;
+  const rgb = new Uint16Array(hw * hh * 3);
+  const bl = Math.round(meta.black_level);
+  const pat = meta.pattern;
+  let di = 0;
+  for (let y = 0; y < hh; y++) {
+    const row0 = (y * 2) * W;
+    const row1 = row0 + W;
+    for (let x = 0; x < hw; x++) {
+      const x2 = x * 2;
+      const c00 = Math.max(0, bayerU16[row0 + x2] - bl);
+      const c01 = Math.max(0, bayerU16[row0 + x2 + 1] - bl);
+      const c10 = Math.max(0, bayerU16[row1 + x2] - bl);
+      const c11 = Math.max(0, bayerU16[row1 + x2 + 1] - bl);
+      if (pat === 'RGGB') {
+        rgb[di++] = c00; rgb[di++] = (c01 + c10) >> 1; rgb[di++] = c11;
+      } else if (pat === 'GRBG') {
+        rgb[di++] = c01; rgb[di++] = (c00 + c11) >> 1; rgb[di++] = c10;
+      } else if (pat === 'GBRG') {
+        rgb[di++] = c10; rgb[di++] = (c00 + c11) >> 1; rgb[di++] = c01;
+      } else {
+        rgb[di++] = c11; rgb[di++] = (c01 + c10) >> 1; rgb[di++] = c00;
+      }
+    }
+  }
+
+  meta.width = W;
+  meta.height = H;
+  return { rgb, hw, hh, meta };
+}
+
+function renderPreviewCanvas(rgb, hw, hh, maxDim = 960) {
+  const step = Math.max(1, Math.round(Math.max(hw, hh) / maxDim));
+  const pw = Math.floor(hw / step), ph = Math.floor(hh / step);
+  const gSamples = [];
+  for (let y = 0; y < ph; y += 2) {
+    for (let x = 0; x < pw; x += 2) {
+      gSamples.push(rgb[((y * step) * hw + (x * step)) * 3 + 1]);
+    }
+  }
+  gSamples.sort((a, b) => a - b);
+  const p99 = Math.max(1, gSamples[Math.floor(gSamples.length * 0.99)] || 1) * 1.15;
+
+  const off = document.createElement('canvas');
+  off.width = pw; off.height = ph;
+  const ctx = off.getContext('2d');
+  const imgData = ctx.createImageData(pw, ph);
+  const out = imgData.data;
+
+  // sRGB LUT for fast preview rendering
+  const srgbLut = new Uint8Array(4096);
+  for (let i = 0; i < 4096; i++) {
+    const v = i / 4095;
+    const s = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    srgbLut[i] = Math.min(255, Math.max(0, Math.round(s * 255)));
+  }
+
+  let oi = 0;
+  for (let y = 0; y < ph; y++) {
+    const sy = y * step;
+    for (let x = 0; x < pw; x++) {
+      const si = (sy * hw + x * step) * 3;
+      const r = Math.min(4095, Math.floor((rgb[si] * 2.35 / p99) * 4095));
+      const g = Math.min(4095, Math.floor((rgb[si + 1] / p99) * 4095));
+      const b = Math.min(4095, Math.floor((rgb[si + 2] * 1.70 / p99) * 4095));
+      out[oi++] = srgbLut[r];
+      out[oi++] = srgbLut[g];
+      out[oi++] = srgbLut[b];
+      out[oi++] = 255;
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return off;
+}
+
+/* ---------- 3x3 Homography (8x8 Gaussian Elimination) ---------- */
+function solveHomography(src, dst) {
+  const M = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    M.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
+    M.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+  }
+  for (let col = 0; col < 8; col++) {
+    let piv = col;
+    for (let r = col + 1; r < 8; r++) {
+      if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+    }
+    [M[col], M[piv]] = [M[piv], M[col]];
+    const diag = M[col][col] || 1e-12;
+    for (let c = col; c <= 8; c++) M[col][c] /= diag;
+    for (let r = 0; r < 8; r++) {
+      if (r === col) continue;
+      const f = M[r][col];
+      for (let c = col; c <= 8; c++) M[r][c] -= f * M[col][c];
+    }
+  }
+  return [
+    M[0][8], M[1][8], M[2][8],
+    M[3][8], M[4][8], M[5][8],
+    M[6][8], M[7][8], 1.0,
+  ];
+}
+
+function applyH(H, u, v) {
+  const w = H[6] * u + H[7] * v + H[8];
+  const inv = Math.abs(w) > 1e-12 ? 1 / w : 1;
+  return [(H[0] * u + H[1] * v + H[2]) * inv, (H[3] * u + H[4] * v + H[5]) * inv];
+}
+
+function orderQuadCW(pts) {
+  const cx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4;
+  const cy = (pts[0][1] + pts[1][1] + pts[2][1] + pts[3][1]) / 4;
+  const sorted = pts.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+  let tl = 0, best = Infinity;
+  for (let i = 0; i < 4; i++) {
+    const s = sorted[i][0] + sorted[i][1];
+    if (s < best) { best = s; tl = i; }
+  }
+  return [sorted[tl], sorted[(tl + 1) % 4], sorted[(tl + 2) % 4], sorted[(tl + 3) % 4]];
+}
+
+function quadArea(q) {
+  let a = 0;
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    a += q[i][0] * q[j][1] - q[j][0] * q[i][1];
+  }
+  return Math.abs(a) * 0.5;
+}
+
+/* ---------- 4-Corner Concentric Square Fiducial Detector ---------- */
+function scan1DFinderRuns(arr, len) {
+  const starts = [0], vals = [arr[0]], lens = [];
+  for (let i = 1; i < len; i++) {
+    if (arr[i] !== arr[i - 1]) {
+      lens.push(i - starts[starts.length - 1]);
+      starts.push(i);
+      vals.push(arr[i]);
+    }
+  }
+  lens.push(len - starts[starts.length - 1]);
+  const hits = [];
+  for (let i = 0; i <= vals.length - 5; i++) {
+    if (vals[i] && !vals[i + 1] && vals[i + 2] && !vals[i + 3] && vals[i + 4]) {
+      const r0 = lens[i], r1 = lens[i + 1], r2 = lens[i + 2], r3 = lens[i + 3], r4 = lens[i + 4];
+      const total = r0 + r1 + r2 + r3 + r4;
+      if (total < 7 || total > len * 0.25) continue;
+      const u = total / 13.0;
+      if (
+        r0 >= 0.7 * u && r0 <= 4.5 * u &&
+        r4 >= 0.7 * u && r4 <= 4.5 * u &&
+        r1 >= 0.7 * u && r1 <= 4.2 * u &&
+        r3 >= 0.7 * u && r3 <= 4.2 * u &&
+        r2 >= 1.2 * u && r2 <= 6.2 * u &&
+        Math.max(r0, r4) <= 2.3 * Math.min(r0, r4) &&
+        Math.max(r1, r3) <= 2.3 * Math.min(r1, r3)
+      ) {
+        hits.push([starts[i + 2] + 0.5 * r2, total]);
+      }
+    }
+  }
+  return hits;
+}
+
+function medianOf(arr) {
+  if (!arr.length) return 0;
+  arr.sort((a, b) => a - b);
+  return arr[arr.length >> 1];
+}
+
+function verifyMarker2D(gray, sw, sh, cx, cy, size) {
+  const half = size * 0.5;
+  if (cx - half * 1.2 < 0 || cx + half * 1.2 >= sw || cy - half * 1.2 < 0 || cy + half * 1.2 >= sh) return 0;
+  const x0 = Math.max(0, Math.floor(cx - half * 1.35));
+  const x1 = Math.min(sw - 1, Math.ceil(cx + half * 1.35));
+  const y0 = Math.max(0, Math.floor(cy - half * 1.35));
+  const y1 = Math.min(sh - 1, Math.ceil(cy + half * 1.35));
+  const sIn = [], sDk = [], sOb = [], sSu = [];
+  const invH = 1 / Math.max(half, 1);
+  for (let y = y0; y <= y1; y++) {
+    const dy = Math.abs(y - cy) * invH;
+    const row = y * sw;
+    for (let x = x0; x <= x1; x++) {
+      const r = Math.max(Math.abs(x - cx) * invH, dy);
+      const v = gray[row + x];
+      if (r <= 0.24) sIn.push(v);
+      else if (r >= 0.36 && r <= 0.56) sDk.push(v);
+      else if (r >= 0.70 && r <= 0.92) sOb.push(v);
+      else if (r >= 1.12 && r <= 1.32) sSu.push(v);
+    }
+  }
+  if (sIn.length < 2 || sDk.length < 4 || sOb.length < 8 || sSu.length < 8) return 0;
+  const vIn = medianOf(sIn), vDk = medianOf(sDk), vOb = medianOf(sOb), vSu = medianOf(sSu);
+  const brightMin = Math.min(vIn, vOb), darkMax = Math.max(vDk, vSu);
+  if (brightMin <= darkMax * 1.35) return 0;
+  if (Math.max(vIn, vOb) > Math.min(vIn, vOb) * 2.2) return 0;
+  return (brightMin - darkMax) / Math.max(brightMin, 1e-6);
+}
+
+function refineMarkerCenter(gray, sw, sh, cx, cy, size) {
+  const rad = Math.max(2, Math.round(size * 0.22));
+  const x0 = Math.max(0, Math.round(cx) - rad), x1 = Math.min(sw - 1, Math.round(cx) + rad);
+  const y0 = Math.max(0, Math.round(cy) - rad), y1 = Math.min(sh - 1, Math.round(cy) + rad);
+  let mn = Infinity, mx = -Infinity;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const v = gray[y * sw + x];
+      if (v < mn) mn = v; if (v > mx) mx = v;
+    }
+  }
+  const thr = mn + 0.5 * (mx - mn);
+  let sx = 0, sy = 0, swt = 0;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const wt = Math.max(0, gray[y * sw + x] - thr);
+      sx += x * wt; sy += y * wt; swt += wt;
+    }
+  }
+  return swt > 1e-9 ? [sx / swt, sy / swt] : [cx, cy];
+}
+
+function autoOrientQuad(rgb, hw, hh, quadCW) {
+  const canon = [[0,0], [1,0], [1,1], [0,1]];
+  let bestScore = -1e9, bestQuad = quadCW;
+  for (let rot = 0; rot < 4; rot++) {
+    const q = [0,1,2,3].map(i => quadCW[(i + rot) % 4]);
+    const H = solveHomography(canon, q);
+    const med = {};
+    let ok = true;
+    for (const [name, [u0, v0, u1, v1]] of Object.entries(PATCH_BOXES_UV)) {
+      const rs = [], gs = [], bs = [];
+      for (let iy = 0; iy < 5; iy++) {
+        const v = v0 + (v1 - v0) * (iy / 4);
+        for (let ix = 0; ix < 5; ix++) {
+          const u = u0 + (u1 - u0) * (ix / 4);
+          const [px, py] = applyH(H, u, v);
+          const x = Math.min(hw - 1, Math.max(0, Math.round(px)));
+          const y = Math.min(hh - 1, Math.max(0, Math.round(py)));
+          const idx = (y * hw + x) * 3;
+          rs.push(rgb[idx]); gs.push(rgb[idx + 1]); bs.push(rgb[idx + 2]);
+        }
+      }
+      const gm = medianOf(gs);
+      if (gm <= 1e-6) { ok = false; break; }
+      med[name] = [medianOf(rs), gm, medianOf(bs)];
+    }
+    if (!ok) continue;
+    const gr = Math.max(med.gray18[0], 1e-6), gg = Math.max(med.gray18[1], 1e-6), gb = Math.max(med.gray18[2], 1e-6);
+    const rn = [med.red[0] / gr, med.red[1] / gg, med.red[2] / gb];
+    const gn = [med.green[0] / gr, med.green[1] / gg, med.green[2] / gb];
+    const bn = [med.blue[0] / gr, med.blue[1] / gg, med.blue[2] / gb];
+    const score =
+      (rn[0] / Math.max(rn[1], 1e-4) - 1) +
+      (gn[1] / Math.max(0.5 * (gn[0] + gn[2]), 1e-4) - 1) +
+      (bn[2] / Math.max(bn[1], 1e-4) - 1);
+    if (score > bestScore) { bestScore = score; bestQuad = q; }
+  }
+  return { corners: bestQuad, confidence: Math.min(1, Math.max(0, bestScore / 3)) };
+}
+
+function detectChartQuad(rgb, hw, hh) {
+  const step = Math.max(1, Math.round(Math.max(hw, hh) / 880));
+  const sw = Math.floor(hw / step), sh = Math.floor(hh / step);
+  const small = new Float32Array(sw * sh);
+  const sampleVals = [];
+  for (let y = 0; y < sh; y++) {
+    const sy = y * step;
+    for (let x = 0; x < sw; x++) {
+      const v = rgb[(sy * hw + x * step) * 3 + 1];
+      small[y * sw + x] = v;
+      if ((x & 3) === 0 && (y & 3) === 0) sampleVals.push(v);
+    }
+  }
+  sampleVals.sort((a, b) => a - b);
+  const p99 = Math.max(1, sampleVals[Math.floor(sampleVals.length * 0.995)] || 1);
+  const gray = new Float32Array(sw * sh);
+  const gSorted = new Float32Array(sampleVals.length);
+  for (let i = 0; i < small.length; i++) gray[i] = Math.sqrt(Math.min(1, small[i] / p99));
+  for (let i = 0; i < sampleVals.length; i++) gSorted[i] = Math.sqrt(Math.min(1, sampleVals[i] / p99));
+
+  const pct = (q) => gSorted[Math.min(gSorted.length - 1, Math.floor(gSorted.length * q))];
+  const bw = new Uint8Array(sw * sh);
+  const rowBuf = new Uint8Array(sw), colBuf = new Uint8Array(sh);
+  const rawHits = [];
+
+  for (const [ql, qh, alpha] of [[0.10, 0.95, 0.35], [0.10, 0.95, 0.50], [0.05, 0.98, 0.25], [0.20, 0.95, 0.60]]) {
+    const lo = pct(ql), hi = pct(qh);
+    if (hi <= lo + 0.05) continue;
+    const thr = lo + alpha * (hi - lo);
+    for (let i = 0; i < gray.length; i++) bw[i] = gray[i] > thr ? 1 : 0;
+    for (let y = 2; y < sh - 2; y += 2) {
+      const off = y * sw;
+      for (let x = 0; x < sw; x++) rowBuf[x] = bw[off + x];
+      const hHits = scan1DFinderRuns(rowBuf, sw);
+      for (const [cx, sz] of hHits) {
+        const ix = Math.round(cx);
+        if (ix < 2 || ix >= sw - 2) continue;
+        for (let yy = 0; yy < sh; yy++) colBuf[yy] = bw[yy * sw + ix];
+        const vHits = scan1DFinderRuns(colBuf, sh);
+        for (const [cy, vsz] of vHits) {
+          if (Math.abs(cy - y) <= sz * 0.35 && sz / Math.max(vsz, 1e-6) >= 0.6 && sz / Math.max(vsz, 1e-6) <= 1.65) {
+            rawHits.push([cx, cy, 0.5 * (sz + vsz)]);
+          }
+        }
+      }
+    }
+  }
+
+  // Cluster hits
+  const clusters = [];
+  for (const [cx, cy, sz] of rawHits) {
+    let merged = false;
+    for (const cl of clusters) {
+      if (Math.hypot(cx - cl.x, cy - cl.y) <= Math.max(6, 0.45 * cl.s)) {
+        const n = cl.n;
+        cl.x = (cl.x * n + cx) / (n + 1);
+        cl.y = (cl.y * n + cy) / (n + 1);
+        cl.s = (cl.s * n + sz) / (n + 1);
+        cl.n = n + 1;
+        merged = true; break;
+      }
+    }
+    if (!merged) clusters.push({ x: cx, y: cy, s: sz, n: 1 });
+  }
+
+  const valid = [];
+  for (const cl of clusters) {
+    if (cl.n < 2) continue;
+    const sc = verifyMarker2D(gray, sw, sh, cl.x, cl.y, cl.s);
+    if (sc > 0.18) {
+      const [rx, ry] = refineMarkerCenter(gray, sw, sh, cl.x, cl.y, cl.s);
+      valid.push({ x: rx * step, y: ry * step, s: cl.s * step, score: sc * Math.log(1 + cl.n) });
+    }
+  }
+  valid.sort((a, b) => b.score - a.score);
+  const top = valid.slice(0, 12);
+
+  let bestQuad = null, bestQScore = -1;
+  if (top.length >= 4) {
+    for (let a = 0; a < top.length; a++)
+      for (let b = a + 1; b < top.length; b++)
+        for (let c = b + 1; c < top.length; c++)
+          for (let d = c + 1; d < top.length; d++) {
+            const ids = [a, b, c, d];
+            const szs = ids.map(i => top[i].s);
+            if (Math.max(...szs) > Math.min(...szs) * 2.2) continue;
+            const q = orderQuadCW(ids.map(i => [top[i].x, top[i].y]));
+            // Convexity
+            let pos = 0, neg = 0;
+            const lens = [];
+            for (let i = 0; i < 4; i++) {
+              const p0 = q[i], p1 = q[(i + 1) % 4], p2 = q[(i + 2) % 4];
+              const ex = p1[0] - p0[0], ey = p1[1] - p0[1];
+              const fx = p2[0] - p1[0], fy = p2[1] - p1[1];
+              const cr = ex * fy - ey * fx;
+              if (cr > 0) pos++; else if (cr < 0) neg++;
+              lens.push(Math.hypot(ex, ey));
+            }
+            if (!(pos === 4 || neg === 4)) continue;
+            if (quadArea(q) < hw * hh * 0.02) continue;
+            const wa = 0.5 * (lens[0] + lens[2]), ha = 0.5 * (lens[1] + lens[3]);
+            if (Math.min(wa, ha) < 10) continue;
+            const ar = Math.max(wa, ha) / Math.min(wa, ha);
+            if (ar < 0.85 || ar > 2.4) continue;
+            const relSz = (szs[0] + szs[1] + szs[2] + szs[3]) / (4 * Math.max(wa, ha));
+            if (relSz < 0.022 || relSz > 0.11) continue;
+            const arPen = Math.abs(ar - CHART_ASPECT) / CHART_ASPECT;
+            const qScore = ids.reduce((s, i) => s + top[i].score, 0) / (1 + 2 * arPen);
+            if (qScore > bestQScore) { bestQScore = qScore; bestQuad = q; }
+          }
+  }
+
+  if (bestQuad) {
+    const ori = autoOrientQuad(rgb, hw, hh, bestQuad);
+    return { corners: ori.corners, method: 'fiducial_4corner', confidence: ori.confidence };
+  }
+
+  // Fallback: centered 70% frame
+  return {
+    corners: [[hw * 0.15, hh * 0.15], [hw * 0.85, hh * 0.15], [hw * 0.85, hh * 0.85], [hw * 0.15, hh * 0.85]],
+    method: 'center_fallback',
+    confidence: 0.1,
+  };
+}
+
+/* ---------- 4-Patch Linear Trimmed-Mean Sampling & Solver ---------- */
+function samplePatchesFromQuad(rgb, hw, hh, corners, whiteLevel, blackLevel) {
+  const canon = [[0,0], [1,0], [1,1], [0,1]];
+  const H = solveHomography(canon, corners);
+  const fullWell = Math.max(1, whiteLevel - blackLevel);
+  const satThr = fullWell * 0.92;
+  const N = 36;
+  const out = {};
+
+  for (const [name, [u0, v0, u1, v1]] of Object.entries(PATCH_BOXES_UV)) {
+    const rs = new Float64Array(N * N), gs = new Float64Array(N * N), bs = new Float64Array(N * N);
+    let k = 0;
+    for (let iy = 0; iy < N; iy++) {
+      const v = v0 + (v1 - v0) * (iy / (N - 1));
+      for (let ix = 0; ix < N; ix++) {
+        const u = u0 + (u1 - u0) * (ix / (N - 1));
+        const [px, py] = applyH(H, u, v);
+        const x = Math.min(hw - 1, Math.max(0, Math.round(px)));
+        const y = Math.min(hh - 1, Math.max(0, Math.round(py)));
+        const idx = (y * hw + x) * 3;
+        rs[k] = rgb[idx]; gs[k] = rgb[idx + 1]; bs[k] = rgb[idx + 2];
+        k++;
+      }
+    }
+    rs.sort(); gs.sort(); bs.sort();
+    const lo = Math.floor(k * 0.10), hi = Math.max(lo + 1, Math.floor(k * 0.90));
+    let sr = 0, sg = 0, sb = 0;
+    for (let i = lo; i < hi; i++) { sr += rs[i]; sg += gs[i]; sb += bs[i]; }
+    const cnt = hi - lo;
+    const R = sr / cnt, G = sg / cnt, B = sb / cnt;
+    const p99 = Math.floor(k * 0.99);
+    const clipped = rs[p99] >= satThr || gs[p99] >= satThr || bs[p99] >= satThr;
+    const roi_poly = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => applyH(H, u, v));
+    out[name] = {
+      label: PATCH_LABELS[name], R, G, B,
+      R_over_G: G > 1e-6 ? R / G : 0,
+      B_over_G: G > 1e-6 ? B / G : 0,
+      clipped,
+      level_pct: (G / fullWell) * 100,
+      roi_poly,
+    };
+  }
+  return out;
+}
+
+/* ============================================================================
+ * UI State & Interactions
+ * ============================================================================ */
+const LIB_KEY = 'lenswb_studio_profiles_v1';
+const ui = {
+  ref: { rgb: null, hw: 0, hh: 0, meta: null, preview: null, autoCorners: null, corners: null, patches: null, dragIdx: -1 },
+  tgt: { rgb: null, hw: 0, hh: 0, meta: null, preview: null, autoCorners: null, corners: null, patches: null, dragIdx: -1 },
+  lastSolved: null,
+  profiles: [],
+  editingIdx: -1,
+};
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  if (name === 'calibrate') setTimeout(() => { drawCanvas('ref'); drawCanvas('tgt'); }, 20);
+}
+
+/* Chart Preview, Fullscreen & Downloads */
+const CHART_SVG_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CHART_SVG);
+document.getElementById('chart-preview-img').src = CHART_SVG_URL;
+document.getElementById('chart-fs-img').src = CHART_SVG_URL;
+
+let _fsTimer = null;
+function wakeFsBar() {
+  const el = document.getElementById('chart-fs');
+  el.classList.remove('idle');
+  clearTimeout(_fsTimer);
+  _fsTimer = setTimeout(() => { if (el.classList.contains('active')) el.classList.add('idle'); }, 2000);
+}
+function openChartFullscreen() {
+  const el = document.getElementById('chart-fs');
+  el.classList.add('active');
+  wakeFsBar();
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+}
+function closeChartFullscreen() {
+  document.getElementById('chart-fs').classList.remove('active', 'idle');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) document.getElementById('chart-fs').classList.remove('active', 'idle');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeChartFullscreen(); closeEditModal(); closeMoreMenu(); } });
+
+function downloadChartSvg() {
+  downloadBlob(new Blob([CHART_SVG], { type: 'image/svg+xml;charset=utf-8' }), 'lenswb_chart_4patch_a4.svg');
+  toast('已下载矢量色卡 SVG');
+}
+function downloadChartPng() {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 3508; c.height = 2480; // A4 300dpi
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(blob => {
+      downloadBlob(blob, 'lenswb_chart_4patch_a4_300dpi.png');
+      toast('已生成并下载 A4 300dpi PNG 色卡');
+    }, 'image/png');
+  };
+  img.src = CHART_SVG_URL;
+}
+
+/* More menu & Details */
+function toggleMoreMenu(ev) { ev.stopPropagation(); document.getElementById('more-menu').classList.toggle('open'); }
+function closeMoreMenu() { document.getElementById('more-menu').classList.remove('open'); }
+document.addEventListener('click', closeMoreMenu);
+
+function toggleDetails() {
+  const body = document.getElementById('details-body');
+  const open = body.classList.toggle('open');
+  document.getElementById('btn-toggle-details').textContent = (open ? '▾ 收起' : '▸ 查看') + '四色块均值明细';
+}
+
+/* RAW Pick & Drag-and-Drop */
+function triggerPick(role) { document.getElementById('file-' + role).click(); }
+document.getElementById('file-ref').addEventListener('change', e => { if (e.target.files[0]) loadRawFile('ref', e.target.files[0]); e.target.value = ''; });
+document.getElementById('file-tgt').addEventListener('change', e => { if (e.target.files[0]) loadRawFile('tgt', e.target.files[0]); e.target.value = ''; });
+
+['ref', 'tgt'].forEach(role => {
+  const card = document.getElementById(role + '-card');
+  card.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('dragover'); });
+  card.addEventListener('dragleave', () => card.classList.remove('dragover'));
+  card.addEventListener('drop', e => {
+    e.preventDefault(); card.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) loadRawFile(role, e.dataTransfer.files[0]);
+  });
+});
+
+async function loadRawFile(role, file) {
+  const dot = document.getElementById(role + '-dot');
+  const sub = document.getElementById(role + '-sub');
+  dot.className = 'dot warn';
+  sub.textContent = '解析 RAW 中...';
+  try {
+    const buf = await file.arrayBuffer();
+    const { rgb, hw, hh, meta } = parseARW(buf, file.name);
+    const det = detectChartQuad(rgb, hw, hh);
+    const preview = renderPreviewCanvas(rgb, hw, hh, 960);
+    const patches = samplePatchesFromQuad(rgb, hw, hh, det.corners, meta.white_level, meta.black_level);
+
+    const s = ui[role];
+    s.rgb = rgb; s.hw = hw; s.hh = hh; s.meta = meta; s.preview = preview;
+    s.autoCorners = det.corners.map(c => [c[0], c[1]]);
+    s.corners = det.corners.map(c => [c[0], c[1]]);
+    s.detectMethod = det.method;
+    s.patches = patches;
+
+    document.getElementById(role + '-empty').style.display = 'none';
+    document.getElementById(role + '-rot-btn').style.display = '';
+    document.getElementById(role + '-rst-btn').style.display = '';
+
+    sub.textContent = `${meta.lens_model || file.name} · ISO ${meta.iso ?? '-'} ${meta.shutter || ''}`;
+    dot.className = det.method === 'fiducial_4corner' ? 'dot ok' : 'dot warn';
+    drawCanvas(role);
+
+    if (ui.ref.rgb && ui.tgt.rgb) solveNow();
+  } catch (e) {
+    dot.className = 'dot err';
+    sub.textContent = '解析失败';
+    toast(e.message);
+  }
+}
+
+function drawCanvas(role) {
+  const s = ui[role];
+  const canvas = document.getElementById(role + '-canvas');
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = window.devicePixelRatio || 1;
+  const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, cw, ch);
+  if (!s.preview || !s.hw || !s.hh) return;
+
+  const scale = Math.min(cw / s.hw, ch / s.hh);
+  const ox = (cw - s.hw * scale) / 2, oy = (ch - s.hh * scale) / 2;
+  s._view = { scale, ox, oy, dpr };
+  ctx.drawImage(s.preview, ox, oy, s.hw * scale, s.hh * scale);
+  const toC = ([x, y]) => [ox + x * scale, oy + y * scale];
+
+  if (s.corners) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(250,204,21,0.75)'; ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([5 * dpr, 4 * dpr]);
+    ctx.beginPath();
+    s.corners.forEach((pt, i) => { const [x, y] = toC(pt); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.closePath(); ctx.stroke(); ctx.restore();
+  }
+  if (s.patches) {
+    for (const [k, p] of Object.entries(s.patches)) {
+      const col = PATCH_COLORS[k] || '#fff';
+      ctx.save();
+      ctx.strokeStyle = col; ctx.fillStyle = col + '26'; ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+      p.roi_poly.forEach((pt, i) => { const [x, y] = toC(pt); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+  }
+  if (s.corners) {
+    s.corners.forEach((pt, idx) => {
+      const [cx, cy] = toC(pt);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, 7.5 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = idx === s.dragIdx ? '#ef4444' : '#facc15'; ctx.fill();
+      ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#0c0d10'; ctx.stroke();
+      ctx.font = `700 ${10 * dpr}px ui-monospace, monospace`; ctx.fillStyle = '#facc15';
+      ctx.fillText(CORNER_LABELS[idx], cx + 10 * dpr, cy - 7 * dpr);
+      ctx.restore();
+    });
+  }
+}
+
+function setupDrag(role) {
+  const canvas = document.getElementById(role + '-canvas');
+  const getPt = (ev) => {
+    const s = ui[role]; if (!s._view) return null;
+    const r = canvas.getBoundingClientRect();
+    const { scale, ox, oy, dpr } = s._view;
+    return [((ev.clientX - r.left) * dpr - ox) / scale, ((ev.clientY - r.top) * dpr - oy) / scale];
+  };
+  canvas.addEventListener('pointerdown', ev => {
+    const s = ui[role]; if (!s.corners || !s._view) return;
+    const pt = getPt(ev); if (!pt) return;
+    const tol = 18 * s._view.dpr / s._view.scale;
+    let best = -1, bestD = tol;
+    s.corners.forEach((c, i) => { const d = Math.hypot(c[0] - pt[0], c[1] - pt[1]); if (d < bestD) { bestD = d; best = i; } });
+    if (best >= 0) { s.dragIdx = best; canvas.setPointerCapture(ev.pointerId); drawCanvas(role); }
+  });
+  canvas.addEventListener('pointermove', ev => {
+    const s = ui[role]; if (s.dragIdx < 0) return;
+    const pt = getPt(ev); if (!pt) return;
+    s.corners[s.dragIdx] = [Math.max(0, Math.min(s.hw - 1, pt[0])), Math.max(0, Math.min(s.hh - 1, pt[1]))];
+    drawCanvas(role);
+  });
+  canvas.addEventListener('pointerup', () => {
+    const s = ui[role]; if (s.dragIdx < 0) return;
+    s.dragIdx = -1; s.detectMethod = 'manual';
+    if (ui.ref.rgb && ui.tgt.rgb) solveNow();
+    else {
+      s.patches = samplePatchesFromQuad(s.rgb, s.hw, s.hh, s.corners, s.meta.white_level, s.meta.black_level);
+      drawCanvas(role);
+    }
+  });
+}
+
+function rotateCorners(role) {
+  const s = ui[role]; if (!s.corners) return;
+  s.corners = [s.corners[3], s.corners[0], s.corners[1], s.corners[2]];
+  if (ui.ref.rgb && ui.tgt.rgb) solveNow();
+  else { s.patches = samplePatchesFromQuad(s.rgb, s.hw, s.hh, s.corners, s.meta.white_level, s.meta.black_level); drawCanvas(role); }
+}
+function resetAutoCorners(role) {
+  const s = ui[role]; if (!s.autoCorners) return;
+  s.corners = s.autoCorners.map(c => [c[0], c[1]]);
+  if (ui.ref.rgb && ui.tgt.rgb) solveNow();
+  else { s.patches = samplePatchesFromQuad(s.rgb, s.hw, s.hh, s.corners, s.meta.white_level, s.meta.black_level); drawCanvas(role); }
+}
+
+function solveNow() {
+  const ref = ui.ref, tgt = ui.tgt;
+  if (!ref.rgb || !tgt.rgb) return;
+  ref.patches = samplePatchesFromQuad(ref.rgb, ref.hw, ref.hh, ref.corners, ref.meta.white_level, ref.meta.black_level);
+  tgt.patches = samplePatchesFromQuad(tgt.rgb, tgt.hw, tgt.hh, tgt.corners, tgt.meta.white_level, tgt.meta.black_level);
+  drawCanvas('ref'); drawCanvas('tgt');
+
+  const gr = ref.patches.gray18, gt = tgt.patches.gray18;
+  if (gr.G <= 1 || gt.G <= 1 || gr.R_over_G <= 0 || gt.R_over_G <= 0 || gr.B_over_G <= 0 || gt.B_over_G <= 0) {
+    toast('18% 灰块信号无效，请拖动四个黄点对齐定位标'); return;
+  }
+
+  const rExact = LWB_UNITY * (gr.R_over_G / gt.R_over_G);
+  const bExact = LWB_UNITY * (gr.B_over_G / gt.B_over_G);
+  const rQ8 = Math.round(rExact), bQ8 = Math.round(bExact);
+  const legal = rQ8 >= LWB_CP_MIN && rQ8 <= LWB_CP_MAX && bQ8 >= LWB_CP_MIN && bQ8 <= LWB_CP_MAX;
+
+  const warnings = [];
+  if (rQ8 < LWB_CP_MIN || rQ8 > LWB_CP_MAX) warnings.push(`R=${rQ8} 超出机内合法区间 209..303`);
+  if (bQ8 < LWB_CP_MIN || bQ8 > LWB_CP_MAX) warnings.push(`B=${bQ8} 超出机内合法区间 209..303`);
+  for (const [tag, pm] of [['基准 RAW', ref.patches], ['待矫正 RAW', tgt.patches]]) {
+    for (const p of Object.values(pm)) if (p.clipped) warnings.push(`${tag} ${p.label} 高光溢出`);
+    if (pm.gray18.level_pct < 3.0) warnings.push(`${tag} 灰块偏暗 (${pm.gray18.level_pct.toFixed(1)}%)`);
+  }
+  if (ref.detectMethod !== 'fiducial_4corner' && ref.detectMethod !== 'manual') warnings.push('基准 RAW 未自动锁定全部四角标，可拖动黄点微调');
+  if (tgt.detectMethod !== 'fiducial_4corner' && tgt.detectMethod !== 'manual') warnings.push('待矫正 RAW 未自动锁定全部四角标，可拖动黄点微调');
+
+  const effR = rQ8 / 256, effB = bQ8 / 256;
+  const fmt = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+  const rows = [];
+  let gErrStr = '—';
+  for (const k of ['gray18', 'red', 'green', 'blue']) {
+    const rp = ref.patches[k], tp = tgt.patches[k];
+    const er0 = (tp.R_over_G - rp.R_over_G) / Math.max(1e-6, rp.R_over_G) * 100;
+    const eb0 = (tp.B_over_G - rp.B_over_G) / Math.max(1e-6, rp.B_over_G) * 100;
+    const er1 = (tp.R_over_G * effR - rp.R_over_G) / Math.max(1e-6, rp.R_over_G) * 100;
+    const eb1 = (tp.B_over_G * effB - rp.B_over_G) / Math.max(1e-6, rp.B_over_G) * 100;
+    if (k === 'gray18') gErrStr = `${fmt(er1)} / ${fmt(eb1)}`;
+    rows.push(`<tr>
+      <td><span class="swatch" style="background:${PATCH_COLORS[k]}"></span>${rp.label}</td>
+      <td class="mono">${rp.R.toFixed(0)} / ${rp.G.toFixed(0)} / ${rp.B.toFixed(0)}</td>
+      <td class="mono">${tp.R.toFixed(0)} / ${tp.G.toFixed(0)} / ${tp.B.toFixed(0)}</td>
+      <td class="mono" style="color:#fcd34d;">${fmt(er0)} / ${fmt(eb0)}</td>
+      <td class="mono" style="color:#86efac;font-weight:600;">${fmt(er1)} / ${fmt(eb1)}</td>
+      <td class="mono">${rp.level_pct.toFixed(1)}% / ${tp.level_pct.toFixed(1)}%</td>
+    </tr>`);
+  }
+
+  ui.lastSolved = {
+    lens_model: tgt.meta.lens_model, ref_lens_model: ref.meta.lens_model,
+    lens_r_q8: rQ8, lens_b_q8: bQ8,
+  };
+
+  document.getElementById('res-lens').textContent = tgt.meta.lens_model || '未知镜头';
+  document.getElementById('res-ref').textContent = '基准：' + (ref.meta.lens_model || '—');
+  document.getElementById('res-r').textContent = rQ8;
+  document.getElementById('res-r-sub').textContent = `×${effR.toFixed(4)} (精确 ${rExact.toFixed(2)})`;
+  document.getElementById('res-b').textContent = bQ8;
+  document.getElementById('res-b-sub').textContent = `×${effB.toFixed(4)} (精确 ${bExact.toFixed(2)})`;
+  document.getElementById('res-err').textContent = gErrStr;
+
+  const pill = document.getElementById('res-pill');
+  pill.className = 'pill ' + (legal ? 'ok' : 'err');
+  pill.textContent = legal ? 'CP 区间合法' : '超出 209..303';
+
+  const ws = document.getElementById('warn-strip');
+  if (warnings.length) { ws.style.display = 'block'; ws.textContent = '提示：' + warnings.join('；'); }
+  else ws.style.display = 'none';
+
+  document.getElementById('patch-tbody').innerHTML = rows.join('');
+  document.getElementById('btn-save-lib').disabled = false;
+  document.getElementById('btn-quick-export').disabled = false;
+}
+
+/* ---------- Local Profile Library (localStorage) & Merge ---------- */
+function loadLibrary() {
+  try {
+    const raw = localStorage.getItem(LIB_KEY);
+    if (raw) { ui.profiles = JSON.parse(raw); }
+    else {
+      // Seed with verified Viltrox 35/1.2 LAB FE profile on first launch
+      ui.profiles = [{
+        lens_model: 'Viltrox AF 35/1.2 LAB FE', lens_r_q8: 250, lens_b_q8: 270,
+        note: 'R5 4.80 实机校准 (基准 GM II)', updated_at: '2026-12-18', selected: true
+      }];
+      persistLibrary();
+    }
+  } catch { ui.profiles = []; }
+  renderLibrary();
+}
+function persistLibrary() { try { localStorage.setItem(LIB_KEY, JSON.stringify(ui.profiles)); } catch {} }
+function getSelected() { return ui.profiles.filter(p => p.selected); }
+
+function renderLibrary() {
+  document.getElementById('tab-lib-cnt').textContent = ui.profiles.length;
+  const sel = getSelected();
+  const pill = document.getElementById('sel-pill');
+  pill.textContent = `已选 ${sel.length} / 10 支镜头`;
+  pill.className = 'pill ' + (sel.length > 10 ? 'err' : (sel.length ? 'ok' : ''));
+  document.getElementById('btn-merge-dl').disabled = !(sel.length > 0 && sel.length <= 10);
+  document.getElementById('chk-all').checked = ui.profiles.length > 0 && sel.length === Math.min(10, ui.profiles.length);
+
+  const tbody = document.getElementById('lib-tbody');
+  if (!ui.profiles.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">暂无本地配置 — 请在校准页保存或点击「导入 / 合并 .BIN」</td></tr>';
+    return;
+  }
+  tbody.innerHTML = ui.profiles.map((p, i) => {
+    const ok = p.lens_r_q8 >= LWB_CP_MIN && p.lens_r_q8 <= LWB_CP_MAX && p.lens_b_q8 >= LWB_CP_MIN && p.lens_b_q8 <= LWB_CP_MAX;
+    return `<tr>
+      <td><input type="checkbox" ${p.selected ? 'checked' : ''} onchange="toggleProfile(${i}, this.checked)" /></td>
+      <td class="mono" style="font-weight:600;">${p.lens_model}</td>
+      <td class="mono">R=${p.lens_r_q8} · B=${p.lens_b_q8}</td>
+      <td style="color:var(--muted);font-size:12px;">${p.note || '—'} <span style="opacity:0.6;">${p.updated_at || ''}</span></td>
+      <td><span class="pill ${ok ? 'ok' : 'err'}">${ok ? '合法' : '超限'}</span></td>
+      <td style="text-align:right;white-space:nowrap;">
+        <button class="ghost" onclick="openEditModal(${i})">编辑</button>
+        <button class="danger-ghost" onclick="deleteProfile(${i})">删除</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleProfile(i, checked) {
+  if (checked && getSelected().length >= 10) { toast('单次最多合并 10 支镜头'); renderLibrary(); return; }
+  ui.profiles[i].selected = checked;
+  renderLibrary(); persistLibrary();
+}
+function selectAllProfiles(flag) {
+  let c = 0;
+  ui.profiles.forEach(p => { p.selected = flag && c < 10 ? (c++, true) : false; });
+  renderLibrary(); persistLibrary();
+}
+function deleteProfile(i) {
+  const name = ui.profiles[i].lens_model;
+  ui.profiles.splice(i, 1);
+  renderLibrary(); persistLibrary();
+  toast('已删除：' + name);
+}
+
+function saveSolvedToLibrary() {
+  const s = ui.lastSolved; if (!s) return;
+  const name = s.lens_model || prompt('请输入镜头 EXIF 型号 (LensModel):');
+  if (!name) return;
+  const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  const idx = ui.profiles.findIndex(p => p.lens_model === name);
+  const item = {
+    lens_model: name, lens_r_q8: s.lens_r_q8, lens_b_q8: s.lens_b_q8,
+    note: s.ref_lens_model ? ('基准: ' + s.ref_lens_model) : '',
+    updated_at: now, selected: idx >= 0 ? ui.profiles[idx].selected : (getSelected().length < 10),
+  };
+  if (idx >= 0) ui.profiles[idx] = item; else ui.profiles.push(item);
+  renderLibrary(); persistLibrary();
+  toast('已保存到配置库：' + name);
+}
+
+function exportSingleSolved() {
+  const s = ui.lastSolved; if (!s || !s.lens_model) { toast('缺少镜头型号'); return; }
+  try {
+    const { bytes, crcHex } = encodeLensWBBin([s]);
+    downloadBlob(new Blob([bytes], { type: 'application/octet-stream' }), 'LENSWB.BIN');
+    toast(`已导出 LENSWB.BIN (${bytes.length} B, CRC32=0x${crcHex})`);
+  } catch (e) { toast('导出失败：' + e.message); }
+}
+
+function downloadSelectedBin() {
+  const sel = getSelected();
+  if (!sel.length || sel.length > 10) { toast('请勾选 1~10 支镜头'); return; }
+  try {
+    const { bytes, crcHex } = encodeLensWBBin(sel);
+    downloadBlob(new Blob([bytes], { type: 'application/octet-stream' }), 'LENSWB.BIN');
+    document.getElementById('export-hint').textContent =
+      `已合并导出：LENSWB.BIN (${bytes.length} B · ${sel.length} 支镜头 · CRC32=0x${crcHex}) — 拷入 SD 卡根目录冷启动相机即可导入。`;
+    toast(`已合并导出 ${sel.length} 支镜头到 LENSWB.BIN`);
+  } catch (e) { toast('导出失败：' + e.message); }
+}
+
+function downloadClearBin() {
+  downloadBlob(new Blob([], { type: 'application/octet-stream' }), 'LENSWB.BIN');
+  toast('已下载 0 字节清空文件 LENSWB.BIN');
+}
+
+function exportLibraryJson() {
+  downloadBlob(new Blob([JSON.stringify({ profiles: ui.profiles }, null, 2)], { type: 'application/json' }), 'lenswb_profiles_backup.json');
+  toast('已导出本地配置库备份 JSON');
+}
+
+document.getElementById('file-bins').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (!files.length) return;
+  const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  let added = 0, updated = 0;
+  try {
+    for (const f of files) {
+      const entries = decodeLensWBBin(await f.arrayBuffer());
+      for (const item of entries) {
+        const idx = ui.profiles.findIndex(p => p.lens_model === item.lens_model);
+        if (idx >= 0) {
+          ui.profiles[idx].lens_r_q8 = item.lens_r_q8;
+          ui.profiles[idx].lens_b_q8 = item.lens_b_q8;
+          ui.profiles[idx].updated_at = now;
+          updated++;
+        } else {
+          ui.profiles.push({
+            lens_model: item.lens_model, lens_r_q8: item.lens_r_q8, lens_b_q8: item.lens_b_q8,
+            note: '导入自 ' + f.name, updated_at: now, selected: getSelected().length < 10,
+          });
+          added++;
+        }
+      }
+    }
+    renderLibrary(); persistLibrary();
+    toast(`合并导入完成：新增 ${added} 支，更新 ${updated} 支`);
+  } catch (err) { toast('导入失败：' + err.message); }
+});
+
+document.getElementById('file-json').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const list = Array.isArray(data) ? data : (data.profiles || []);
+    let cnt = 0;
+    for (const item of list) {
+      if (!item.lens_model) continue;
+      const idx = ui.profiles.findIndex(p => p.lens_model === item.lens_model);
+      if (idx >= 0) ui.profiles[idx] = { ...ui.profiles[idx], ...item };
+      else ui.profiles.push({ selected: getSelected().length < 10, ...item });
+      cnt++;
+    }
+    renderLibrary(); persistLibrary();
+    toast(`已从 JSON 导入 ${cnt} 条配置`);
+  } catch (err) { toast('JSON 解析失败：' + err.message); }
+});
+
+/* Modal */
+function openEditModal(idx) {
+  ui.editingIdx = idx;
+  if (idx >= 0) {
+    const p = ui.profiles[idx];
+    document.getElementById('modal-title').textContent = '编辑镜头配置';
+    document.getElementById('m-lens').value = p.lens_model;
+    document.getElementById('m-r').value = p.lens_r_q8;
+    document.getElementById('m-b').value = p.lens_b_q8;
+    document.getElementById('m-note').value = p.note || '';
+  } else {
+    document.getElementById('modal-title').textContent = '手动添加镜头配置';
+    document.getElementById('m-lens').value = '';
+    document.getElementById('m-r').value = 256;
+    document.getElementById('m-b').value = 256;
+    document.getElementById('m-note').value = '';
+  }
+  document.getElementById('edit-modal').classList.add('open');
+}
+function closeEditModal() { document.getElementById('edit-modal').classList.remove('open'); }
+function submitEditModal() {
+  const name = document.getElementById('m-lens').value.trim();
+  const r = parseInt(document.getElementById('m-r').value, 10);
+  const b = parseInt(document.getElementById('m-b').value, 10);
+  const note = document.getElementById('m-note').value.trim();
+  if (!name) { toast('请填写镜头型号'); return; }
+  if (isNaN(r) || isNaN(b) || r < LWB_GAIN_MIN || r > LWB_GAIN_MAX || b < LWB_GAIN_MIN || b > LWB_GAIN_MAX) {
+    toast(`R / B 必须在 ${LWB_GAIN_MIN}..${LWB_GAIN_MAX} 之间`); return;
+  }
+  const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  if (ui.editingIdx >= 0) {
+    Object.assign(ui.profiles[ui.editingIdx], { lens_model: name, lens_r_q8: r, lens_b_q8: b, note, updated_at: now });
+  } else {
+    const dup = ui.profiles.findIndex(p => p.lens_model === name);
+    const entry = { lens_model: name, lens_r_q8: r, lens_b_q8: b, note, updated_at: now, selected: getSelected().length < 10 };
+    if (dup >= 0) ui.profiles[dup] = entry; else ui.profiles.push(entry);
+  }
+  closeEditModal(); renderLibrary(); persistLibrary();
+  toast('已保存：' + name);
+}
+
+setupDrag('ref');
+setupDrag('tgt');
+window.addEventListener('resize', () => { drawCanvas('ref'); drawCanvas('tgt'); });
+loadLibrary();
+</script>
+</body>
+</html>
