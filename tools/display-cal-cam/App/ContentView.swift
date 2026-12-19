@@ -337,6 +337,10 @@ struct ContentView: View {
                     .clipShape(Capsule())
             }
 
+            if engine.mode == .contactPatches {
+                contactExposureGuideBar
+            }
+
             let showClip = engine.mode == .contactPatches ? engine.meter.isCenterClipped : engine.meter.isClipped
             if showClip {
                 Text("高光过曝！请降 ISO 或加快快门（先用 09 白块定曝光）")
@@ -348,6 +352,72 @@ struct ContentView: View {
                     .clipShape(Capsule())
             }
         }
+    }
+
+    private var contactExposureGuideBar: some View {
+        HStack(spacing: 8) {
+            if !engine.contactExposureLocked {
+                let goodPeak = engine.meter.centerPeakPct >= 55 && engine.meter.centerPeakPct <= 90
+                Text("① 相机放09白块→调快门至峰70–85%")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.92))
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Button("锁定白场基准") {
+                    engine.lockContactWhiteReference()
+                }
+                .font(.system(size: 11, weight: .bold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(goodPeak ? Color.green : Color.orange)
+                .foregroundStyle(.black)
+                .clipShape(Capsule())
+            } else if engine.contactScreen == .lcd {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.green)
+                Text(String(format: "② 曝光已锁(1/%d ISO %d) · 采完A7R5 18块", Int(engine.shutterDenom), Int(engine.isoValue)))
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.green)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Button("重定") {
+                    engine.unlockContactExposure()
+                }
+                .font(.system(size: 10, weight: .bold))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.white.opacity(0.16))
+                .foregroundStyle(.white)
+                .clipShape(Capsule())
+            } else {
+                let matched = engine.isContactMacBrightnessMatched
+                let dEV = engine.contactDeltaEV ?? 0
+                Circle()
+                    .fill(matched ? Color.green : Color.yellow)
+                    .frame(width: 7, height: 7)
+                Text(String(format: "③ Mac白块对齐 %+.2f EV", dEV))
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white)
+                Text(matched ? "已对齐" : (dEV > 0 ? "调暗Mac" : "调亮Mac"))
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(matched ? .green : .yellow)
+                Spacer(minLength: 4)
+                Button("重定") {
+                    engine.unlockContactExposure()
+                }
+                .font(.system(size: 10, weight: .bold))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.white.opacity(0.16))
+                .foregroundStyle(.white)
+                .clipShape(Capsule())
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color.white.opacity(0.10))
+        .clipShape(Capsule())
     }
 
     // MARK: - Contact Mode Controls
@@ -427,12 +497,12 @@ struct ContentView: View {
                     }
                 }
 
-                // Row 3: Shutter pills (contact speeds)
+                // Row 3: Shutter pills (locked once white reference is set)
                 HStack(spacing: 6) {
-                    Text("快门")
+                    Text(engine.contactExposureLocked ? "🔒快门" : "快门")
                         .font(.caption.bold())
-                        .foregroundStyle(.white.opacity(0.75))
-                        .frame(width: 34, alignment: .leading)
+                        .foregroundStyle(engine.contactExposureLocked ? .green : .white.opacity(0.75))
+                        .frame(width: 44, alignment: .leading)
                     ForEach(contactShutterOptions, id: \.self) { denom in
                         Button("1/\(Int(denom))") {
                             engine.updateExposure(shutterDenom: denom, iso: engine.isoValue)
@@ -445,8 +515,10 @@ struct ContentView: View {
                         .clipShape(Capsule())
                     }
                 }
+                .disabled(engine.contactExposureLocked)
+                .opacity(engine.contactExposureLocked ? 0.5 : 1.0)
 
-                // Row 4: Manual ISO slider
+                // Row 4: Manual ISO slider (locked once white reference is set)
                 HStack(spacing: 6) {
                     Text(String(format: "ISO %d", Int(engine.isoValue)))
                         .font(.system(size: 11, weight: .bold, design: .monospaced))
@@ -461,6 +533,8 @@ struct ContentView: View {
                     )
                     .tint(.orange)
                 }
+                .disabled(engine.contactExposureLocked)
+                .opacity(engine.contactExposureLocked ? 0.5 : 1.0)
             }
             .padding(10)
             .background(Color.white.opacity(0.08))

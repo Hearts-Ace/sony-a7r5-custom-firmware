@@ -147,6 +147,19 @@ final class CameraEngine: NSObject, ObservableObject {
     @Published var lcdSamples: [Int: ContactSample] = [:]
     @Published var macSamples: [Int: ContactSample] = [:]
     @Published var lastContactExportURL: URL?
+    @Published var contactExposureLocked: Bool = false
+    @Published var refWhiteLumaPct: Double? = nil
+    @Published var refWhitePeakPct: Double? = nil
+
+    var contactDeltaEV: Double? {
+        guard let ref = refWhiteLumaPct, ref > 0.5, meter.centerLumaPct > 0.1 else { return nil }
+        return log2(meter.centerLumaPct / ref)
+    }
+
+    var isContactMacBrightnessMatched: Bool {
+        guard let dEV = contactDeltaEV else { return false }
+        return abs(dEV) <= 0.08
+    }
 
     private let sessionQueue = DispatchQueue(label: "com.lutgo.displaycalcam.session")
     private let meterQueue = DispatchQueue(label: "com.lutgo.displaycalcam.meter")
@@ -254,6 +267,32 @@ final class CameraEngine: NSObject, ObservableObject {
                 )
             }
         }
+    }
+
+    func lockContactWhiteReference() {
+        let curLuma = meter.centerLumaPct
+        let curPeak = meter.centerPeakPct
+        guard curLuma > 2.0 else {
+            statusText = "请先让相机显示 09 白块并贴紧屏幕"
+            return
+        }
+        guard curPeak < 95.0 else {
+            statusText = "白块过曝(峰≥95%)，请先加快快门再锁定"
+            return
+        }
+        refWhiteLumaPct = curLuma
+        refWhitePeakPct = curPeak
+        contactExposureLocked = true
+        contactScreen = .lcd
+        contactPatchIndex = 0
+        statusText = String(format: "已锁曝光(1/%d ISO %d · 峰%.0f%%)，请从 #1 采 A7R5", Int(shutterDenom), Int(isoValue), curPeak)
+    }
+
+    func unlockContactExposure() {
+        contactExposureLocked = false
+        refWhiteLumaPct = nil
+        refWhitePeakPct = nil
+        statusText = "已解锁曝光：请用 A7R5 09 白块重新定基准"
     }
 
     func clearCurrentContactScreen() {
@@ -431,6 +470,7 @@ final class CameraEngine: NSObject, ObservableObject {
     }
 
     func updateExposure(shutterDenom: Double, iso: Float) {
+        if mode == .contactPatches && contactExposureLocked { return }
         self.shutterDenom = shutterDenom
         self.isoValue = iso
         sessionQueue.async { [weak self] in
