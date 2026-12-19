@@ -54,3 +54,5 @@ publication/colorlab-*/
 
 !lenswb/*.BIN
 !lenswb/**/*.BIN
+
+!tools/display-cal-cam/charts/*.JPG
