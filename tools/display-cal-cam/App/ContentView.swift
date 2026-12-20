@@ -57,7 +57,7 @@ struct ContentView: View {
 
     private let dualShutterOptions: [Double] = [30, 50, 60, 100, 200]
     private let contactShutterOptions: [Double] = [50, 100, 200, 400, 1000, 2000]
-    private let isoOptions: [Float] = [50, 100, 200, 400, 800]
+    private let isoOptions: [Float] = [34, 50, 100, 200, 400, 800]
     private let zoomOptions: [CGFloat] = [1.0, 2.0, 3.0]
 
     var body: some View {
