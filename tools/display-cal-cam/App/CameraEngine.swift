@@ -61,6 +61,9 @@ struct ContactSample: Codable {
     let shutterDenom: Double
     let iso: Float
     let bayerOrder: String
+    let burstCount: Int
+    let spreadPct: Double
+    let cameraLens: String
 }
 
 struct ContactExportPayload: Codable {
@@ -68,6 +71,8 @@ struct ContactExportPayload: Codable {
     let timestamp: String
     let roiFraction: Double
     let lensPosition: Float
+    let cameraLens: String
+    let burstFrames: Int
     let lcd: [ContactSample]
     let mac: [ContactSample]
 }
@@ -150,6 +155,8 @@ final class CameraEngine: NSObject, ObservableObject {
     @Published var contactExposureLocked: Bool = false
     @Published var refWhiteLumaPct: Double? = nil
     @Published var refWhitePeakPct: Double? = nil
+    @Published var activeLensLabel: String = "1× 主摄"
+    @Published var burstProgressText: String? = nil
 
     var contactDeltaEV: Double? {
         guard let ref = refWhiteLumaPct, ref > 0.5, meter.centerLumaPct > 0.1 else { return nil }
@@ -163,8 +170,11 @@ final class CameraEngine: NSObject, ObservableObject {
 
     private let sessionQueue = DispatchQueue(label: "com.lutgo.displaycalcam.session")
     private let meterQueue = DispatchQueue(label: "com.lutgo.displaycalcam.meter")
+    private let contactBurstCount = 4
 
     private var videoDevice: AVCaptureDevice?
+    private var currentDeviceInput: AVCaptureDeviceInput?
+    private var activeLensType: AVCaptureDevice.DeviceType = .builtInWideAngleCamera
     private var focusObserver: NSKeyValueObservation?
     private var lensPosObserver: NSKeyValueObservation?
     private let photoOutput = AVCapturePhotoOutput()
@@ -174,12 +184,22 @@ final class CameraEngine: NSObject, ObservableObject {
     private var activeMeterOffset: Double = 0.20
     private var activeZoomFactor: Double = 3.0
 
-    // Snapshot of pending contact capture context
+    // Snapshot of pending 4-frame contact burst context
+    private struct BurstFrame {
+        let r: Double
+        let g: Double
+        let b: Double
+        let maxADU: Int
+        let order: String
+    }
     private struct PendingContactJob {
         let screen: ContactScreen
         let patchIdx: Int
         let shutterDenom: Double
         let iso: Float
+        let cameraLens: String
+        let totalFrames: Int
+        var frames: [BurstFrame]
     }
     private var pendingContactJob: PendingContactJob?
 
@@ -230,45 +250,29 @@ final class CameraEngine: NSObject, ObservableObject {
         guard mode != newMode else { return }
         mode = newMode
         if newMode == .contactPatches {
-            // Contact mode: strictly lock focus at infinity (1.0), 1.0x view, fast shutter & minISO to avoid close-up clipping
+            // Contact mode: switch to 5x Telephoto (f/2.8, narrow FOV, ideal for contact metering), lock AF ∞
             focusLocked = true
             lensPosition = 1.0
             zoomFactor = 1.0
             if !contactExposureLocked {
-                if shutterDenom < 1000 { shutterDenom = 1000 }
+                if shutterDenom < 500 { shutterDenom = 500 }
                 isoValue = minISO
             }
             meterQueue.async { [weak self] in self?.activeZoomFactor = 1.0 }
-            statusText = String(format: "贴屏模式：AF ∞ 锁定 · 1/%d ISO %d", Int(shutterDenom), Int(isoValue))
+            statusText = "正在切换 5× 长焦 (AF ∞ · 4帧连拍)…"
             sessionQueue.async { [weak self] in
                 guard let self else { return }
-                self.applyDeviceControls(
-                    shutterDenom: self.shutterDenom,
-                    iso: self.isoValue,
-                    target: .center,
-                    lockFocus: true,
-                    lensPos: 1.0,
-                    triggerSingleAF: false,
-                    lockWB: true
-                )
+                self.switchCamera(to: .builtInTelephotoCamera, lockInfinity: true)
             }
         } else {
-            // Restore dual-chart defaults (3.0x portrait crop, AF on top screen)
+            // Restore dual-chart defaults (1x main wide + 3.0x portrait crop, AF on top screen)
             focusLocked = false
             zoomFactor = 3.0
             meterQueue.async { [weak self] in self?.activeZoomFactor = 3.0 }
-            statusText = "双屏色卡模式：3× 竖屏裁切就绪"
+            statusText = "正在切回 1× 主摄 (3× 竖屏裁切)…"
             sessionQueue.async { [weak self] in
                 guard let self else { return }
-                self.applyDeviceControls(
-                    shutterDenom: self.shutterDenom,
-                    iso: self.isoValue,
-                    target: self.focusTarget,
-                    lockFocus: false,
-                    lensPos: self.lensPosition,
-                    triggerSingleAF: true,
-                    lockWB: false
-                )
+                self.switchCamera(to: .builtInWideAngleCamera, lockInfinity: false)
             }
         }
     }
@@ -332,10 +336,12 @@ final class CameraEngine: NSObject, ObservableObject {
         df.dateFormat = "yyyyMMdd_HHmmss"
         let ts = df.string(from: Date())
         let payload = ContactExportPayload(
-            format: "DCAL_CONTACT_V1",
+            format: "DCAL_CONTACT_V2",
             timestamp: ts,
             roiFraction: 0.10,
             lensPosition: lensPosition,
+            cameraLens: activeLensLabel,
+            burstFrames: contactBurstCount,
             lcd: lcdSamples.values.sorted { $0.index < $1.index },
             mac: macSamples.values.sorted { $0.index < $1.index }
         )
@@ -355,15 +361,9 @@ final class CameraEngine: NSObject, ObservableObject {
         }
     }
 
-    private func configureAndStart() {
-        guard !session.isRunning else { return }
-
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
-            DispatchQueue.main.async { self.errorMessage = "未找到后置主摄像头" }
-            return
-        }
-        videoDevice = device
-
+    private func bindObservers(to device: AVCaptureDevice) {
+        focusObserver?.invalidate()
+        lensPosObserver?.invalidate()
         focusObserver = device.observe(\.isAdjustingFocus, options: [.new]) { [weak self] dev, _ in
             let adjusting = dev.isAdjustingFocus
             DispatchQueue.main.async { self?.isAdjustingFocus = adjusting }
@@ -376,6 +376,115 @@ final class CameraEngine: NSObject, ObservableObject {
                 }
             }
         }
+    }
+
+    private func switchCamera(to preferredType: AVCaptureDevice.DeviceType, lockInfinity: Bool) {
+        let targetDevice: AVCaptureDevice
+        let resolvedType: AVCaptureDevice.DeviceType
+        if let preferred = AVCaptureDevice.default(preferredType, for: .video, position: .back) {
+            targetDevice = preferred
+            resolvedType = preferredType
+        } else if let fallback = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) {
+            targetDevice = fallback
+            resolvedType = .builtInWideAngleCamera
+        } else {
+            DispatchQueue.main.async { self.statusText = "未找到可用后置摄像头" }
+            return
+        }
+
+        let label = (resolvedType == .builtInTelephotoCamera) ? "5× 长焦" : "1× 主摄"
+        if activeLensType == resolvedType, videoDevice?.uniqueID == targetDevice.uniqueID {
+            applyDeviceControls(
+                shutterDenom: shutterDenom,
+                iso: isoValue,
+                target: lockInfinity ? .center : focusTarget,
+                lockFocus: lockInfinity ? true : focusLocked,
+                lensPos: lockInfinity ? 1.0 : lensPosition,
+                triggerSingleAF: !lockInfinity,
+                lockWB: lockInfinity
+            )
+            DispatchQueue.main.async {
+                self.activeLensLabel = label
+                self.statusText = lockInfinity
+                    ? String(format: "%@ · AF ∞ · 4帧连拍 · 1/%d ISO %d", label, Int(self.shutterDenom), Int(self.isoValue))
+                    : "双屏色卡模式：1× 主摄 · 3× 竖屏裁切就绪"
+            }
+            return
+        }
+
+        session.beginConfiguration()
+        if let oldInput = currentDeviceInput {
+            session.removeInput(oldInput)
+        }
+        do {
+            let newInput = try AVCaptureDeviceInput(device: targetDevice)
+            if session.canAddInput(newInput) {
+                session.addInput(newInput)
+                currentDeviceInput = newInput
+                videoDevice = targetDevice
+                activeLensType = resolvedType
+            } else if let oldInput = currentDeviceInput, session.canAddInput(oldInput) {
+                session.addInput(oldInput)
+            }
+        } catch {
+            if let oldInput = currentDeviceInput, session.canAddInput(oldInput) {
+                session.addInput(oldInput)
+            }
+            session.commitConfiguration()
+            DispatchQueue.main.async { self.statusText = "切换镜头失败：\(error.localizedDescription)" }
+            return
+        }
+
+        if let vConn = videoOutput.connection(with: .video), vConn.isVideoRotationAngleSupported(90) {
+            vConn.videoRotationAngle = 90
+        }
+        if photoOutput.isAppleProRAWSupported {
+            photoOutput.isAppleProRAWEnabled = false
+        }
+        session.commitConfiguration()
+
+        bindObservers(to: targetDevice)
+        bayerRawFormat = resolveBayerRawFormat()
+
+        let fmtMinISO = targetDevice.activeFormat.minISO
+        let fmtMaxISO = min(targetDevice.activeFormat.maxISO, 1600)
+        let targetISO = lockInfinity ? fmtMinISO : max(fmtMinISO, min(isoValue, fmtMaxISO))
+
+        applyDeviceControls(
+            shutterDenom: shutterDenom,
+            iso: targetISO,
+            target: lockInfinity ? .center : focusTarget,
+            lockFocus: lockInfinity ? true : focusLocked,
+            lensPos: lockInfinity ? 1.0 : lensPosition,
+            triggerSingleAF: !lockInfinity,
+            lockWB: lockInfinity
+        )
+
+        DispatchQueue.main.async {
+            self.activeLensLabel = label
+            self.minISO = fmtMinISO
+            self.maxISO = fmtMaxISO
+            self.isoValue = targetISO
+            if self.bayerRawFormat == 0 {
+                self.statusText = "\(label) 不支持 Bayer RAW"
+            } else {
+                self.statusText = lockInfinity
+                    ? String(format: "%@ · AF ∞ · 4帧连拍 · 1/%d ISO %d", label, Int(self.shutterDenom), Int(targetISO))
+                    : "双屏色卡模式：1× 主摄 · 3× 竖屏裁切就绪"
+            }
+        }
+    }
+
+    private func configureAndStart() {
+        guard !session.isRunning else { return }
+
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
+            DispatchQueue.main.async { self.errorMessage = "未找到后置主摄像头" }
+            return
+        }
+        videoDevice = device
+        activeLensType = .builtInWideAngleCamera
+        bindObservers(to: device)
 
         session.beginConfiguration()
         session.sessionPreset = .photo
@@ -384,6 +493,7 @@ final class CameraEngine: NSObject, ObservableObject {
             let input = try AVCaptureDeviceInput(device: device)
             if session.canAddInput(input) {
                 session.addInput(input)
+                currentDeviceInput = input
             } else {
                 throw NSError(domain: "DisplayCalCam", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法添加主摄输入"])
             }
@@ -634,11 +744,22 @@ final class CameraEngine: NSObject, ObservableObject {
         }
     }
 
+    private func fireNextContactFrame(liveFormat: OSType) {
+        let settings = AVCapturePhotoSettings(rawPixelFormatType: liveFormat, processedFormat: nil)
+        settings.photoQualityPrioritization = .speed
+        if photoOutput.supportedFlashModes.contains(.off) {
+            settings.flashMode = .off
+        }
+        photoOutput.capturePhoto(with: settings, delegate: self)
+    }
+
     func captureContactPatch() {
         let screen = contactScreen
         let pIdx = max(0, min(ContactPatchDef.all18.count - 1, contactPatchIndex))
         let sh = shutterDenom
         let iso = isoValue
+        let lens = activeLensLabel
+        let total = contactBurstCount
         sessionQueue.async { [weak self] in
             guard let self, self.session.isRunning, !self.isCapturing else { return }
             let liveFormat = self.resolveBayerRawFormat()
@@ -655,18 +776,22 @@ final class CameraEngine: NSObject, ObservableObject {
                 }
                 dev.unlockForConfiguration()
             }
-            self.pendingContactJob = PendingContactJob(screen: screen, patchIdx: pIdx, shutterDenom: sh, iso: iso)
+            self.pendingContactJob = PendingContactJob(
+                screen: screen,
+                patchIdx: pIdx,
+                shutterDenom: sh,
+                iso: iso,
+                cameraLens: lens,
+                totalFrames: total,
+                frames: []
+            )
             DispatchQueue.main.async {
                 self.isCapturing = true
                 let def = ContactPatchDef.all18[pIdx]
-                self.statusText = "正在采集 \(screen.rawValue) #\(def.index) \(def.shortLabel)…"
+                self.burstProgressText = "连拍 1/\(total)"
+                self.statusText = "正在连拍 1/\(total) · \(screen.rawValue) #\(def.index) \(def.shortLabel)…"
             }
-            let settings = AVCapturePhotoSettings(rawPixelFormatType: liveFormat, processedFormat: nil)
-            settings.photoQualityPrioritization = .speed
-            if self.photoOutput.supportedFlashModes.contains(.off) {
-                settings.flashMode = .off
-            }
-            self.photoOutput.capturePhoto(with: settings, delegate: self)
+            self.fireNextContactFrame(liveFormat: liveFormat)
         }
     }
 
@@ -853,52 +978,90 @@ extension CameraEngine: AVCapturePhotoCaptureDelegate {
     }
 
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
-        let contactJob = self.pendingContactJob
-        self.pendingContactJob = nil
-
-        defer {
-            DispatchQueue.main.async { self.isCapturing = false }
-        }
         if let error {
-            DispatchQueue.main.async { self.statusText = "拍摄失败：\(error.localizedDescription)" }
+            self.pendingContactJob = nil
+            DispatchQueue.main.async {
+                self.burstProgressText = nil
+                self.isCapturing = false
+                self.statusText = "拍摄失败：\(error.localizedDescription)"
+            }
             return
         }
 
-        if let job = contactJob {
+        if var job = self.pendingContactJob {
             guard photo.isRawPhoto, let pb = photo.pixelBuffer else {
-                DispatchQueue.main.async { self.statusText = "未获取到线性 Bayer 像素缓存" }
+                self.pendingContactJob = nil
+                DispatchQueue.main.async {
+                    self.burstProgressText = nil
+                    self.isCapturing = false
+                    self.statusText = "未获取到线性 Bayer 像素缓存"
+                }
                 return
             }
             let res = Self.sampleCenterBayer10Pct(pixelBuffer: pb)
+            job.frames.append(BurstFrame(r: res.r, g: res.g, b: res.b, maxADU: res.maxADU, order: res.order))
             let def = ContactPatchDef.all18[job.patchIdx]
+
+            if job.frames.count < job.totalFrames {
+                self.pendingContactJob = job
+                let nextNum = job.frames.count + 1
+                let fmt = self.bayerRawFormat
+                DispatchQueue.main.async {
+                    self.burstProgressText = "连拍 \(nextNum)/\(job.totalFrames)"
+                    self.statusText = "正在连拍 \(nextNum)/\(job.totalFrames) · \(job.screen.rawValue) #\(def.index) \(def.shortLabel)…"
+                }
+                self.sessionQueue.async { [weak self] in
+                    guard let self else { return }
+                    self.fireNextContactFrame(liveFormat: fmt)
+                }
+                return
+            }
+
+            // All 4 frames captured: average & compute PWM/flicker spread
+            self.pendingContactJob = nil
+            let n = Double(job.frames.count)
+            let meanR = job.frames.reduce(0.0) { $0 + $1.r } / n
+            let meanG = job.frames.reduce(0.0) { $0 + $1.g } / n
+            let meanB = job.frames.reduce(0.0) { $0 + $1.b } / n
+            let maxADU = job.frames.map(\.maxADU).max() ?? 0
+            let gMin = job.frames.map(\.g).min() ?? meanG
+            let gMax = job.frames.map(\.g).max() ?? meanG
+            let spreadPct = (meanG > 560.0) ? ((gMax - gMin) / max(meanG - 528.0, 1.0)) * 100.0 : 0.0
+            let roundedSpread = (spreadPct * 100.0).rounded() / 100.0
+
             let sample = ContactSample(
                 index: def.index,
                 name: def.name,
                 targetRGB: def.rgb,
-                rADU: (res.r * 100.0).rounded() / 100.0,
-                gADU: (res.g * 100.0).rounded() / 100.0,
-                bADU: (res.b * 100.0).rounded() / 100.0,
-                maxADU: res.maxADU,
+                rADU: (meanR * 100.0).rounded() / 100.0,
+                gADU: (meanG * 100.0).rounded() / 100.0,
+                bADU: (meanB * 100.0).rounded() / 100.0,
+                maxADU: maxADU,
                 shutterDenom: job.shutterDenom,
                 iso: job.iso,
-                bayerOrder: res.order
+                bayerOrder: res.order,
+                burstCount: job.frames.count,
+                spreadPct: roundedSpread,
+                cameraLens: job.cameraLens
             )
 
             DispatchQueue.main.async {
+                self.burstProgressText = nil
+                self.isCapturing = false
                 if job.screen == .lcd {
                     self.lcdSamples[def.index] = sample
                 } else {
                     self.macSamples[def.index] = sample
                 }
-                let haptic = UIImpactFeedbackGenerator(style: res.maxADU >= 4090 ? .heavy : .light)
+                let haptic = UIImpactFeedbackGenerator(style: maxADU >= 4090 ? .heavy : .light)
                 haptic.impactOccurred()
 
-                if res.maxADU >= 4090 {
-                    self.statusText = "⚠️ #\(def.index) 过曝(ADU=\(res.maxADU))，请加快快门重拍"
+                if maxADU >= 4090 {
+                    self.statusText = "⚠️ #\(def.index) 过曝(峰ADU=\(maxADU))，请加快快门重拍"
                 } else {
                     self.statusText = String(
-                        format: "✓ %@ #%d %@  R:%.0f G:%.0f B:%.0f (峰%d)",
-                        job.screen.rawValue, def.index, def.shortLabel, res.r, res.g, res.b, res.maxADU
+                        format: "✓ %@ #%d %@ 4帧均值 R:%.0f G:%.0f B:%.0f (波动%.1f%% 峰%d)",
+                        job.screen.rawValue, def.index, def.shortLabel, meanR, meanG, meanB, roundedSpread, maxADU
                     )
                     if self.contactPatchIndex < ContactPatchDef.all18.count - 1 {
                         self.contactPatchIndex += 1
@@ -906,6 +1069,10 @@ extension CameraEngine: AVCapturePhotoCaptureDelegate {
                 }
             }
             return
+        }
+
+        defer {
+            DispatchQueue.main.async { self.isCapturing = false }
         }
 
         guard photo.isRawPhoto, let dngData = photo.fileDataRepresentation() else {

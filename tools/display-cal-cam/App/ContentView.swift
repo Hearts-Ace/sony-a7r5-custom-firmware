@@ -161,7 +161,7 @@ struct ContentView: View {
                 .frame(width: 5, height: 5)
         }
         .overlay(alignment: .top) {
-            Text("AF ∞ 锁定 · 中心10%采集")
+            Text("\(engine.activeLensLabel) · AF ∞ · 4帧连拍")
                 .font(.system(size: 10, weight: .bold, design: .monospaced))
                 .fixedSize()
                 .padding(.horizontal, 8)
@@ -568,14 +568,19 @@ struct ContentView: View {
                 Button {
                     engine.captureAction()
                 } label: {
-                    Circle()
-                        .fill(engine.isCapturing ? Color.gray : Color.green)
-                        .frame(width: 58, height: 58)
-                        .overlay(
-                            Circle()
-                                .stroke(Color.white, lineWidth: 3)
-                                .frame(width: 68, height: 68)
-                        )
+                    ZStack {
+                        Circle()
+                            .fill(engine.isCapturing ? Color.orange : Color.green)
+                            .frame(width: 58, height: 58)
+                        Text(engine.burstProgressText ?? "4连")
+                            .font(.system(size: engine.burstProgressText != nil ? 10 : 12, weight: .bold, design: .monospaced))
+                            .foregroundStyle(.black)
+                    }
+                    .overlay(
+                        Circle()
+                            .stroke(Color.white, lineWidth: 3)
+                            .frame(width: 68, height: 68)
+                    )
                 }
                 .disabled(engine.isCapturing || !engine.isRunning)
 
