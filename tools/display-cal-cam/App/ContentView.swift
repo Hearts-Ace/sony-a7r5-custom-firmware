@@ -108,11 +108,6 @@ struct ContentView: View {
         }
         .onAppear { engine.start() }
         .onDisappear { engine.stop() }
-        .onChange(of: engine.lastMacroPhotoURL) { _, newURL in
-            if let url = newURL {
-                shareURL = url
-            }
-        }
         .sheet(isPresented: Binding(
             get: { shareURL != nil },
             set: { if !$0 { shareURL = nil } }

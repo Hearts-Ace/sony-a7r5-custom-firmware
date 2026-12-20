@@ -23,7 +23,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>用于调用后置主摄像头拍摄屏幕校色用线性 Bayer DNG 文件。</string>
+	<string>用于调用后置摄像头拍摄屏幕校色用线性 Bayer RAW 及微距放大图。</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于将放大镜模式拍摄的微距照片直接保存到系统相册。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

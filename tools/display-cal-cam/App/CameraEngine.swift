@@ -2,6 +2,7 @@ import AVFoundation
 import Combine
 import CoreMedia
 import Foundation
+import Photos
 import UIKit
 
 enum AppCameraMode: String, CaseIterable, Identifiable {
@@ -319,7 +320,7 @@ final class CameraEngine: NSObject, ObservableObject {
                 self.statusText = "正在拍摄微距放大图…"
             }
             let settings = AVCapturePhotoSettings()
-            settings.photoQualityPrioritization = .quality
+            settings.photoQualityPrioritization = self.photoOutput.maxPhotoQualityPrioritization
             if self.photoOutput.supportedFlashModes.contains(.off) {
                 settings.flashMode = .off
             }
@@ -475,6 +476,7 @@ final class CameraEngine: NSObject, ObservableObject {
 
             if session.canAddOutput(photoOutput) {
                 session.addOutput(photoOutput)
+                photoOutput.maxPhotoQualityPrioritization = .quality
                 if photoOutput.isAppleProRAWSupported {
                     photoOutput.isAppleProRAWEnabled = false
                 }
@@ -880,22 +882,9 @@ extension CameraEngine: AVCapturePhotoCaptureDelegate {
                 let ts = df.string(from: Date())
                 let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
                 let url = docs.appendingPathComponent("MACRO_\(ts).jpg")
-                do {
-                    try data.write(to: url, options: .atomic)
-                    DispatchQueue.main.async {
-                        self.isCapturing = false
-                        self.lastMacroPhotoURL = url
-                        self.statusText = "✓ 已拍微距图：\(url.lastPathComponent)"
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    }
-                    return
-                } catch {
-                    DispatchQueue.main.async {
-                        self.isCapturing = false
-                        self.statusText = "保存微距图失败：\(error.localizedDescription)"
-                    }
-                    return
-                }
+                try? data.write(to: url, options: .atomic)
+                self.saveMacroDataToPhotos(data: data, localURL: url)
+                return
             }
             DispatchQueue.main.async {
                 self.isCapturing = false
@@ -991,6 +980,35 @@ extension CameraEngine: AVCapturePhotoCaptureDelegate {
                 )
                 if self.contactPatchIndex < ContactPatchDef.all18.count - 1 {
                     self.contactPatchIndex += 1
+                }
+            }
+        }
+    }
+}
+
+private extension CameraEngine {
+    func saveMacroDataToPhotos(data: Data, localURL: URL) {
+        let finish: (String, Bool) -> Void = { msg, ok in
+            DispatchQueue.main.async {
+                self.isCapturing = false
+                self.lastMacroPhotoURL = localURL
+                self.statusText = msg
+                UIImpactFeedbackGenerator(style: ok ? .light : .heavy).impactOccurred()
+            }
+        }
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            guard status == .authorized || status == .limited else {
+                finish("✓ 已存App目录（相册无权限，点右下角分享）", true)
+                return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                let req = PHAssetCreationRequest.forAsset()
+                req.addResource(with: .photo, data: data, options: nil)
+            }) { success, err in
+                if success {
+                    finish("✓ 微距图已保存到系统相册", true)
+                } else {
+                    finish("存相册失败（可点右下角分享）：\(err?.localizedDescription ?? "")", false)
                 }
             }
         }
