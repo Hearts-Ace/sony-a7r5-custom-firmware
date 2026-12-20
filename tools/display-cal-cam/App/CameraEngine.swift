@@ -279,20 +279,21 @@ final class CameraEngine: NSObject, ObservableObject {
 
     func autoExposeContactWhite() {
         guard !contactExposureLocked else { return }
-        let peak = meter.centerPeakPct
+        let peak = meter.centerPeakPct   // linearized average max-channel %
         let nextDenom: Double
-        if peak >= 95.0 {
-            // Heavily clipped: jump 2x faster (up to 1/32000s)
-            nextDenom = min(32000, max(shutterDenom * 2.0, 1000))
+        if peak >= 92.0 {
+            // Heavily clipped: step 2x faster (up to 1/32000s)
+            nextDenom = min(32000, max(shutterDenom * 2.0, 200))
         } else if peak <= 2.0 {
             nextDenom = max(50, shutterDenom * 0.5)
         } else {
-            // Linear scaling toward ~75% peak (safe headroom below 4095 ADU)
-            let raw = shutterDenom * pow(peak / 75.0, 2.2)
-            nextDenom = min(32000, max(50, (raw / 50.0).rounded() * 50.0))
+            // Linear scaling directly toward ~70% linear peak (~3000/4095 ADU safe headroom)
+            let raw = shutterDenom * (peak / 70.0)
+            let rounded = raw >= 200 ? (raw / 50.0).rounded() * 50.0 : (raw / 10.0).rounded() * 10.0
+            nextDenom = min(32000, max(50, rounded))
         }
         updateExposure(shutterDenom: nextDenom, iso: minISO)
-        statusText = String(format: "自动调曝光：1/%d · ISO %d（峰%.0f%%）", Int(nextDenom), Int(minISO), peak)
+        statusText = String(format: "自动调曝光：1/%d · ISO %d（线性峰%.0f%%）", Int(nextDenom), Int(minISO), peak)
     }
 
     func lockContactWhiteReference() {
@@ -697,6 +698,19 @@ final class CameraEngine: NSObject, ObservableObject {
                 let clampedD = CMTimeMaximum(minD, CMTimeMinimum(rawDuration, maxD))
                 let clampedISO = max(device.activeFormat.minISO, min(iso, device.activeFormat.maxISO))
                 device.setExposureModeCustom(duration: clampedD, iso: clampedISO, completionHandler: nil)
+
+                let actualSec = CMTimeGetSeconds(clampedD)
+                if actualSec > 0 {
+                    let actualDenom = (1.0 / actualSec).rounded()
+                    DispatchQueue.main.async {
+                        if abs(self.shutterDenom - actualDenom) > 2.0 {
+                            self.shutterDenom = actualDenom
+                        }
+                        if abs(self.isoValue - clampedISO) > 0.5 {
+                            self.isoValue = clampedISO
+                        }
+                    }
+                }
             }
 
             if lockFocus {
@@ -852,7 +866,7 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
             let y0 = max(0, cy - side / 2)
             let y1 = min(height, cy + side / 2)
             var sumLin = 0.0
-            var peak = 0.0
+            var sumPeakLin = 0.0
             var count = 0
             var y = y0
             while y < y1 {
@@ -863,17 +877,18 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
                     let b = Double(row[off]) / 255.0
                     let g = Double(row[off + 1]) / 255.0
                     let r = Double(row[off + 2]) / 255.0
-                    let mx = max(r, max(g, b))
-                    if mx > peak { peak = mx }
-                    let lin = 0.2126 * pow(r, 2.2) + 0.7152 * pow(g, 2.2) + 0.0722 * pow(b, 2.2)
-                    sumLin += lin
+                    let rLin = pow(r, 2.2)
+                    let gLin = pow(g, 2.2)
+                    let bLin = pow(b, 2.2)
+                    sumPeakLin += max(rLin, max(gLin, bLin))
+                    sumLin += 0.2126 * rLin + 0.7152 * gLin + 0.0722 * bLin
                     count += 1
                     x += 1
                 }
                 y += 1
             }
-            let avgPct = count > 0 ? (sumLin / Double(count)) * 100.0 : 0.0
-            return (avgPct, peak * 100.0)
+            let d = Double(max(1, count))
+            return ((sumLin / d) * 100.0, (sumPeakLin / d) * 100.0)
         }
 
         let off = max(0.10, min(0.40, activeMeterOffset)) / z
