@@ -56,7 +56,7 @@ struct ContentView: View {
     @State private var shareURL: URL?
 
     private let dualShutterOptions: [Double] = [30, 50, 60, 100, 200]
-    private let contactShutterOptions: [Double] = [30, 50, 100, 200, 400]
+    private let contactShutterOptions: [Double] = [250, 500, 1000, 2000, 4000, 8000]
     private let zoomOptions: [CGFloat] = [1.0, 2.0, 3.0]
 
     var body: some View {
@@ -368,19 +368,28 @@ struct ContentView: View {
     }
 
     private var contactExposureGuideBar: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             if !engine.contactExposureLocked {
                 let goodPeak = engine.meter.centerPeakPct >= 55 && engine.meter.centerPeakPct <= 90
-                Text("① 相机放09白块→调快门至峰70–85%")
+                Text("① 09白块定曝光")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.92))
                     .lineLimit(1)
-                Spacer(minLength: 4)
+                Spacer(minLength: 2)
+                Button("自动调快门") {
+                    engine.autoExposeContactWhite()
+                }
+                .font(.system(size: 11, weight: .bold))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Color.cyan)
+                .foregroundStyle(.black)
+                .clipShape(Capsule())
                 Button("锁定白场基准") {
                     engine.lockContactWhiteReference()
                 }
                 .font(.system(size: 11, weight: .bold))
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 9)
                 .padding(.vertical, 5)
                 .background(goodPeak ? Color.green : Color.orange)
                 .foregroundStyle(.black)
@@ -510,21 +519,22 @@ struct ContentView: View {
                     }
                 }
 
-                // Row 3: Shutter pills (locked once white reference is set)
-                HStack(spacing: 6) {
-                    Text(engine.contactExposureLocked ? "🔒快门" : "快门")
-                        .font(.caption.bold())
-                        .foregroundStyle(engine.contactExposureLocked ? .green : .white.opacity(0.75))
-                        .frame(width: 44, alignment: .leading)
+                // Row 3: High-speed shutter pills (up to 1/8000s, plus auto-expose up to 1/32000s)
+                HStack(spacing: 4) {
+                    Text(String(format: "%@1/%d", engine.contactExposureLocked ? "🔒" : "", Int(engine.shutterDenom)))
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundStyle(engine.contactExposureLocked ? .green : .white.opacity(0.85))
+                        .frame(width: 56, alignment: .leading)
                     ForEach(contactShutterOptions, id: \.self) { denom in
-                        Button("1/\(Int(denom))") {
+                        let lbl = denom >= 1000 ? "\(Int(denom / 1000))k" : "\(Int(denom))"
+                        Button(lbl) {
                             engine.updateExposure(shutterDenom: denom, iso: engine.isoValue)
                         }
-                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 5)
-                        .background(engine.shutterDenom == denom ? Color.white : Color.white.opacity(0.15))
-                        .foregroundStyle(engine.shutterDenom == denom ? .black : .white)
+                        .background(abs(engine.shutterDenom - denom) < 1 ? Color.white : Color.white.opacity(0.15))
+                        .foregroundStyle(abs(engine.shutterDenom - denom) < 1 ? .black : .white)
                         .clipShape(Capsule())
                     }
                 }

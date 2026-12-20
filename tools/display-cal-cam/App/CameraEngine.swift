@@ -230,12 +230,16 @@ final class CameraEngine: NSObject, ObservableObject {
         guard mode != newMode else { return }
         mode = newMode
         if newMode == .contactPatches {
-            // Contact mode: strictly lock focus at infinity (1.0) & 1.0x full-frame view for center-only sampling
+            // Contact mode: strictly lock focus at infinity (1.0), 1.0x view, fast shutter & minISO to avoid close-up clipping
             focusLocked = true
             lensPosition = 1.0
             zoomFactor = 1.0
+            if !contactExposureLocked {
+                if shutterDenom < 1000 { shutterDenom = 1000 }
+                isoValue = minISO
+            }
             meterQueue.async { [weak self] in self?.activeZoomFactor = 1.0 }
-            statusText = "贴屏模式：焦距已锁死无限远 (∞)"
+            statusText = String(format: "贴屏模式：AF ∞ 锁定 · 1/%d ISO %d", Int(shutterDenom), Int(isoValue))
             sessionQueue.async { [weak self] in
                 guard let self else { return }
                 self.applyDeviceControls(
@@ -267,6 +271,24 @@ final class CameraEngine: NSObject, ObservableObject {
                 )
             }
         }
+    }
+
+    func autoExposeContactWhite() {
+        guard !contactExposureLocked else { return }
+        let peak = meter.centerPeakPct
+        let nextDenom: Double
+        if peak >= 95.0 {
+            // Heavily clipped: jump 2x faster (up to 1/32000s)
+            nextDenom = min(32000, max(shutterDenom * 2.0, 1000))
+        } else if peak <= 2.0 {
+            nextDenom = max(50, shutterDenom * 0.5)
+        } else {
+            // Linear scaling toward ~75% peak (safe headroom below 4095 ADU)
+            let raw = shutterDenom * pow(peak / 75.0, 2.2)
+            nextDenom = min(32000, max(50, (raw / 50.0).rounded() * 50.0))
+        }
+        updateExposure(shutterDenom: nextDenom, iso: minISO)
+        statusText = String(format: "自动调曝光：1/%d · ISO %d（峰%.0f%%）", Int(nextDenom), Int(minISO), peak)
     }
 
     func lockContactWhiteReference() {
