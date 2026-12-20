@@ -57,6 +57,7 @@ struct ContentView: View {
 
     private let dualShutterOptions: [Double] = [30, 50, 60, 100, 200]
     private let contactShutterOptions: [Double] = [50, 100, 200, 400, 1000, 2000]
+    private let isoOptions: [Float] = [50, 100, 200, 400, 800]
     private let zoomOptions: [CGFloat] = [1.0, 2.0, 3.0]
 
     var body: some View {
@@ -541,20 +542,25 @@ struct ContentView: View {
                 .disabled(engine.contactExposureLocked)
                 .opacity(engine.contactExposureLocked ? 0.5 : 1.0)
 
-                // Row 4: Manual ISO slider (locked once white reference is set)
-                HStack(spacing: 6) {
-                    Text(String(format: "ISO %d", Int(engine.isoValue)))
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundStyle(.white)
+                // Row 4: Discrete ISO pills (locked once white reference is set)
+                HStack(spacing: 4) {
+                    Text(String(format: "%@ISO", engine.contactExposureLocked ? "🔒" : ""))
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundStyle(engine.contactExposureLocked ? .green : .white.opacity(0.85))
                         .frame(width: 56, alignment: .leading)
-                    Slider(
-                        value: Binding(
-                            get: { Double(engine.isoValue) },
-                            set: { engine.updateExposure(shutterDenom: engine.shutterDenom, iso: Float($0)) }
-                        ),
-                        in: Double(engine.minISO)...Double(max(engine.minISO + 1, engine.maxISO))
-                    )
-                    .tint(.orange)
+                    ForEach(isoOptions, id: \.self) { iso in
+                        let clamped = max(engine.minISO, min(iso, engine.maxISO))
+                        let selected = abs(engine.isoValue - clamped) < 1.0 && iso >= engine.minISO - 1.0
+                        Button("\(Int(iso))") {
+                            engine.updateExposure(shutterDenom: engine.shutterDenom, iso: clamped)
+                        }
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(selected ? Color.orange : Color.white.opacity(0.15))
+                        .foregroundStyle(selected ? .black : .white)
+                        .clipShape(Capsule())
+                    }
                 }
                 .disabled(engine.contactExposureLocked)
                 .opacity(engine.contactExposureLocked ? 0.5 : 1.0)
@@ -684,36 +690,41 @@ struct ContentView: View {
                     }
                 }
 
-                HStack(spacing: 10) {
-                    HStack(spacing: 4) {
-                        Text(String(format: "ISO %d", Int(engine.isoValue)))
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                            .foregroundStyle(.white)
-                            .frame(width: 54, alignment: .leading)
-                        Slider(
-                            value: Binding(
-                                get: { Double(engine.isoValue) },
-                                set: { engine.updateExposure(shutterDenom: engine.shutterDenom, iso: Float($0)) }
-                            ),
-                            in: Double(engine.minISO)...Double(max(engine.minISO + 1, engine.maxISO))
-                        )
-                        .tint(.orange)
+                // Row 3: Discrete ISO pills
+                HStack(spacing: 4) {
+                    Text("ISO")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white.opacity(0.75))
+                        .frame(width: 34, alignment: .leading)
+                    ForEach(isoOptions, id: \.self) { iso in
+                        let clamped = max(engine.minISO, min(iso, engine.maxISO))
+                        let selected = abs(engine.isoValue - clamped) < 1.0 && iso >= engine.minISO - 1.0
+                        Button("\(Int(iso))") {
+                            engine.updateExposure(shutterDenom: engine.shutterDenom, iso: clamped)
+                        }
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(selected ? Color.orange : Color.white.opacity(0.15))
+                        .foregroundStyle(selected ? .black : .white)
+                        .clipShape(Capsule())
                     }
+                }
 
-                    HStack(spacing: 4) {
-                        Text(String(format: "上下 %d%%", Int(round(engine.meterOffset * 200))))
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                            .foregroundStyle(.cyan)
-                            .frame(width: 56, alignment: .leading)
-                        Slider(
-                            value: Binding(
-                                get: { Double(engine.meterOffset) },
-                                set: { engine.setMeterOffset(CGFloat($0)) }
-                            ),
-                            in: 0.12...0.38
-                        )
-                        .tint(.cyan)
-                    }
+                // Row 4: Top/Bottom guide spacing slider
+                HStack(spacing: 6) {
+                    Text(String(format: "上下 %d%%", Int(round(engine.meterOffset * 200))))
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.cyan)
+                        .frame(width: 58, alignment: .leading)
+                    Slider(
+                        value: Binding(
+                            get: { Double(engine.meterOffset) },
+                            set: { engine.setMeterOffset(CGFloat($0)) }
+                        ),
+                        in: 0.12...0.38
+                    )
+                    .tint(.cyan)
                 }
 
                 if engine.focusLocked {
