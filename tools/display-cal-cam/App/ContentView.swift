@@ -56,7 +56,7 @@ struct ContentView: View {
     @State private var shareURL: URL?
 
     private let dualShutterOptions: [Double] = [30, 50, 60, 100, 200]
-    private let contactShutterOptions: [Double] = [50, 100, 200, 400, 1000, 2000]
+    private let contactShutterOptions: [Double] = [50, 100, 150, 200, 400, 1000, 2000]
     private let isoOptions: [Float] = [34, 50, 100, 200, 400, 800]
     private let zoomOptions: [CGFloat] = [1.0, 2.0, 3.0]
 
