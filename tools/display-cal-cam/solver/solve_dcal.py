@@ -40,6 +40,11 @@ DCAL_FILE_VERSION = 1
 DCAL_FILE_SIZE = 712
 NODE_WHITE = 40               # Verified A7R5 VPH P1 SDR 255 -> node 40 (41..48 = HDR headroom)
 
+# Empirically verified non-uniform Sony VPH P1 49-node Gamma index mapping
+# (measured via R1->R2->R3 differential response on ILCE-7RM5 FW 4.81)
+HW_GAMMA_CODE_XS = [0.0, 26.0, 64.0, 102.0, 128.0, 166.0, 191.0, 230.0, 255.0]
+HW_GAMMA_NODE_YS = [0.0, 8.0, 15.0, 23.0, 26.5, 30.0, 32.5, 36.0, 40.0]
+
 SRGB_TO_XYZ = [
     [0.4124564, 0.3575761, 0.1804375],
     [0.2126729, 0.7151522, 0.0721750],
@@ -384,8 +389,8 @@ def solve_open_loop(json_path: Path, out_path: Path, name: str) -> None:
         xs = [0.0]
         ys = [1024.0]
         for idx in gray_ids:
-            code = lcd_map[idx]["targetRGB"][0] / 255.0
-            node_x = code * NODE_WHITE
+            code_u8 = float(lcd_map[idx]["targetRGB"][0])
+            node_x = interp1d(HW_GAMMA_CODE_XS, HW_GAMMA_NODE_YS, code_u8)
             if L_map[idx][c] > 1e-9 and Mn[idx][c] > 1e-9:
                 # Total drive scale needed in gamma-2.2 domain, divided by pre-gamma gain_f[c]
                 need = ((Mn[idx][c] / L_map[idx][c]) ** (1.0 / 2.2)) / gain_f[c]
@@ -429,8 +434,8 @@ def solve_refine(json_path: Path, prev_bin: Path, out_path: Path, name: str, dam
         xs = [0.0]
         mults = [1.0]
         for idx in gray_ids:
-            code = lcd_map[idx]["targetRGB"][0] / 255.0
-            node_x = code * NODE_WHITE
+            code_u8 = float(lcd_map[idx]["targetRGB"][0])
+            node_x = interp1d(HW_GAMMA_CODE_XS, HW_GAMMA_NODE_YS, code_u8)
             if L_map[idx][c] > 1e-9 and Mn[idx][c] > 1e-9:
                 corr = (Mn[idx][c] / L_map[idx][c]) ** (damping / 2.2)
                 xs.append(node_x)
