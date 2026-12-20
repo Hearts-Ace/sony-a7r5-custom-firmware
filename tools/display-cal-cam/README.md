@@ -1,40 +1,42 @@
-# DisplayCalCam — Sony ILCE-7RM5 (4.81+) 屏幕硬件校色套件
+# DisplayCalCam — Sony A7R5 (ILCE-7RM5) 4.81 硬件屏幕贴屏校色套件
 
-配合 Sony A7R5 4.81 固件的硬件显示校准管线（`VPH P1`：`Gain` + 非线性电压域 `MTX2` + 49 节点 `Gamma Scale`，配置文件 `DCAL.BIN`），使用 iPhone 主摄单帧纯线性 12-bit Bayer DNG 同时拍摄相机屏与参考屏（如 MacBook Pro），实现免校色仪的硬件级灰阶、白平衡与色彩标定。
+基于 iPhone 5× 长焦线性 Bayer RAW（14-bit，4 帧连拍平均，AF 锁死 ∞）+ 20% 居中窗口色块 + MacBook Pro 参考屏，直接标定 Sony A7R5 4.81 自定义固件的 BIONZ XR **VPH P1 硬件显示管线**（`Gain` + 3×3 `MTX2` + 49 节点 `Gamma Scale`，输出 712 字节 `DCL2` 格式 `DCAL.BIN`）。
 
 ## 目录结构
 
-- `App/` + `DisplayCalCam.xcodeproj`：iOS 竖屏拍摄 App（3× 中心裁切、上下双屏虚线参考框、固定中心实时 18% 灰上下测光与 EV 差值提示、纯线性 Bayer DNG 输出）。
-- `charts/`：
-  - `DSC09001.JPG`：A7R5 机身原生可识别的 4:2:2 Baseline + Sony Exif/MPF 45 色块色卡（放入 SD 卡 `DCIM/100MSDCF/`，在机内回放打开）。
-  - `mac_ref_chart_topright_1fifth.png`：带 sRGB ICC 描述文件的 Mac 全屏参考色卡（大黑边 + 右上角 1/5 尺寸，物理大小与 A7R5 3.2" LCD 匹配）。
-  - `display_cal_chart_single_portrait.png`：原始 45 色块参考真值图（供 `solve_dcal.py` 读取精确色块坐标与 sRGB 真值）。
-- `solver/`：
-  - `dng_bayer_dec.c`：纯 C 12-bit Apple Lossless JPEG (`SOF3`) DNG 原始 Bayer 解码器。
-  - `solve_dcal.py`：零第三方依赖的 Python 解算器，输入单张 DNG 自动在 VPH P1 非线性电压域优化 `Gain + MTX2 + Gamma` 并输出 712 字节 `'DCL2'` `DCAL.BIN`；支持 `--verify` 直接测算实拍前后 `CIEDE2000 (ΔE₀₀)`。
+- `App/` — **DisplayCalCam** iOS 贴屏测色仪 App（仅保留 5× 长焦贴屏逐色模式，4 帧连拍 RAW 均值采样，导出 `DCAL_CONTACT_V2` JSON）。
+- `charts/mac_18_patches.html` — Mac 参考屏 18 色块浏览器（默认 20% 居中窗口 + 18% 中性灰背景，键盘左右键切换，`F` 全屏，`H` 隐藏 HUD）。
+- `solver/solve_dcal.py` — 零依赖 Python 3 求解与验证脚本（支持 1 轮开环直出、2 轮闭环微调 `--refine`、完整/纯色度 `--verify`）。
 
-## 使用步骤
+## 已实证的 A7R5 硬件物理特性
 
-1. **准备参考屏与色卡**：
-   - 把 `charts/DSC09001.JPG` 拷入相机 SD 卡 `DCIM/100MSDCF/` 并在机内全屏回放（回放菜单取消显示参数叠加）。
-   - 在 Mac `系统设置 -> 显示器` 中：**关闭原彩显示（True Tone）与夜览**，颜色描述文件必须保持 **`Display P3`**（或原厂 `Apple XDR Display (P3-600 nits)`），**不要**选 `sRGB IEC61966-2.1`（否则 ColorSync 会跳过 P3 映射导致 sRGB 色卡过饱和），然后全屏打开 `charts/mac_ref_chart_topright_1fifth.png`。
-2. **拍摄线性 DNG**：在 Xcode 中打开 `DisplayCalCam.xcodeproj` 运行到 iPhone，竖屏 3× 模式下约 45 cm 距离将两块屏上下贴平对进虚线框，调至 `1/50s`、`ISO 50`（确保不弹高光过曝红条、上下屏 EV 差在 `±0.2 EV` 内），拍 1 张 DNG 并隔空投送到 Mac。
+1. **Gamma 节点映射**：`VPH P1` 的 49 节点 Gamma 表将 SDR `0..255` 映射到节点 **`0..40`**（节点 `41..48` 为 >100% HDR 余量，需与节点 `40` 保持齐平）。
+2. **像素级 RGBW（WhiteMagic）非加性**：A7R5 屏幕在白/灰/低饱和肤色开启透明 W 子像素提亮，纯饱和六原色（RGBCMY）关闭 W 子像素导致亮度固定压暗，与色块显示面积无关。
+3. **亮色解耦编码域 `MTX2`**：`MTX2` 工作在 `γ ≈ 2.2` 编码域；严格保持每行和为 `512` 可确保中性灰与白场零扰动，同时以正的非对角混色系数将偏宽的原生绿/红平稳收缩至 sRGB 参考色度。
+
+## 使用流程（1～2 轮即可收敛）
+
+1. **准备色块**：将 18 张 20% 窗口原生 JPG（`A7R5_18_Window_Patches/DSC09001.JPG..DSC09018.JPG`）放入相机 SD 卡 `DCIM/100MSDCF/`；在 Mac 上全屏打开 `charts/mac_18_patches.html`。
+2. **贴屏采集**：打开 **DisplayCalCam**，用相机 `#9 白块` 贴紧 5× 镜头点「自动调快门 → 锁定白场基准」，依次采完 A7R5 18 块后切到 Mac 屏对齐亮度并采完 18 块，导出 `DCAL_CONTACT_*.json`。
 3. **生成 `DCAL.BIN`**：
    ```bash
-   python3 solver/solve_dcal.py ~/Downloads/DCAL_xxxx.dng ~/Downloads/DCAL.BIN --name R5_MAC_V4_SRGB
-   ```
-4. **上机生效与复测**：将生成的 `DCAL.BIN` 拷入相机 SD 卡根目录，开机在 4.81 菜单中开启屏幕校准；再拍一张同条件 DNG 后可运行验证：
-   ```bash
-   python3 solver/solve_dcal.py ~/Downloads/DCAL_after.dng --verify
-   ```
+   # 第 1 轮（开环直出）
+   python3 solver/solve_dcal.py DCAL_CONTACT_uncal.json -o DCAL.BIN
 
-## 实测结果（A7R5 4.81，Mac `Display P3` 参考，`CIEDE2000`）
+   # 验证完整 ΔE00 与纯色度 ΔE00 / Δu'v'
+   python3 solver/solve_dcal.py DCAL_CONTACT_after.json --verify
 
-| 指标 | 未校准 | v4 校准后 | 改善 |
-| --- | ---: | ---: | ---: |
-| 全部 44 色块均值 ΔE₀₀ | 3.71 | **2.77** | -25.3% |
-| 10 级灰阶均值 ΔE₀₀ | 4.30 | **2.44** | -43.3% |
-| 50% / 75% 灰均值 ΔE₀₀ | 4.04 | **1.92** | -52.5% |
-| 白点 ΔE₀₀ | 4.79 | **2.08** | -56.6% |
-| RGB 三原色均值 ΔE₀₀ | 3.25 | **3.15** | -3.1% |
-| 天空蓝 ΔE₀₀ | 5.52 | **1.48** | -73.2% |
+   # 可选第 2 轮（基于验证数据闭环精修高灰与白场）
+   python3 solver/solve_dcal.py DCAL_CONTACT_after.json --refine DCAL.BIN -o DCAL_v2.BIN
+   ```
+4. **上机加载**：将生成的 `DCAL.BIN` 放入 SD 卡根目录，开机即自动生效。
+
+## 实测精度（v14 `DCAL_CONTACT_20261220_180820` vs 未校准 `173323`）
+
+| 评估维度 | 完整 ΔE₀₀ | 纯色度 ΔE₀₀（去亮度） | CIE 1976 Δu'v' |
+| :--- | :---: | :---: | :---: |
+| **全部 17 色块** | 5.18 → **3.25** (-37.3%) | 3.56 → **1.80** (-49.4%) | 0.0141 → **0.0097** |
+| **11 常规色块（去 RGBCMY）** | 3.90 → **1.13** (-71.0%) | 3.33 → **1.04** (-68.8%) | 0.0082 → **0.0029** |
+| **灰阶 25–100%（7 级）** | 4.45 → **0.96** (-78.4%) | 4.04 → **0.85** (-79.0%) | 0.0078 → **0.0011** |
+| **白场 100% (`#9`)** | 4.47 → **0.59** (-86.8%) | 4.45 → **0.59** (-86.7%) | 0.0056 → **0.0004** |
+| **自然色 3 块（天空蓝/肤色/草绿）** | 3.00 → **1.12** (-62.7%) | 2.25 → **1.12** (-50.2%) | 0.0082 → **0.0039** |
