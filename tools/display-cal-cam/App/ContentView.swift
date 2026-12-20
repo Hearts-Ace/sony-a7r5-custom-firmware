@@ -8,6 +8,7 @@ struct CameraPreviewView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> PreviewUIView {
         let view = PreviewUIView()
+        view.isUserInteractionEnabled = false
         view.videoPreviewLayer.session = session
         view.videoPreviewLayer.videoGravity = .resizeAspect
         view.applyPortraitRotation()
@@ -64,7 +65,9 @@ struct ContentView: View {
 
             VStack(spacing: 8) {
                 modePickerBar
+                    .zIndex(10)
                 topStatusBar
+                    .zIndex(10)
 
                 GeometryReader { geo in
                     let frameW = min(geo.size.width, geo.size.height * (3.0 / 4.0))
@@ -88,14 +91,20 @@ struct ContentView: View {
                     }
                     .frame(width: frameW, height: frameH)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .allowsHitTesting(false)
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 }
+                .allowsHitTesting(false)
+                .zIndex(0)
 
-                if engine.mode == .contactPatches {
-                    contactBottomControls
-                } else {
-                    dualBottomControls
+                Group {
+                    if engine.mode == .contactPatches {
+                        contactBottomControls
+                    } else {
+                        dualBottomControls
+                    }
                 }
+                .zIndex(10)
             }
             .padding(.horizontal, 12)
             .padding(.top, 4)
@@ -118,15 +127,19 @@ struct ContentView: View {
         HStack(spacing: 6) {
             ForEach(CaptureMode.allCases) { m in
                 let active = engine.mode == m
-                Button(m.rawValue) {
+                Button {
                     engine.setMode(m)
+                } label: {
+                    Text(m.rawValue)
+                        .font(.system(size: 13, weight: .bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(active ? Color.white : Color.white.opacity(0.14))
+                        .foregroundStyle(active ? .black : .white)
+                        .clipShape(Capsule())
+                        .contentShape(Capsule())
                 }
-                .font(.system(size: 12, weight: .bold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                .background(active ? Color.white : Color.white.opacity(0.12))
-                .foregroundStyle(active ? .black : .white)
-                .clipShape(Capsule())
+                .buttonStyle(.plain)
             }
         }
     }
