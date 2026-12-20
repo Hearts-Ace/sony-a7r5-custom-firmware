@@ -1039,9 +1039,14 @@ extension CameraEngine: AVCapturePhotoCaptureDelegate {
             let meanG = job.frames.reduce(0.0) { $0 + $1.g } / n
             let meanB = job.frames.reduce(0.0) { $0 + $1.b } / n
             let maxADU = job.frames.map(\.maxADU).max() ?? 0
+            let meanMax = max(meanR, max(meanG, meanB))
+            // Auto-detect 12-bit (4095) vs 14-bit (16383) sensor buffer, and NEVER flag a single hot pixel!
+            let fullScale: Double = maxADU > 4200 ? 16383.0 : 4095.0
+            let isReallyClipped = meanMax >= (fullScale * 0.96)
             let gMin = job.frames.map(\.g).min() ?? meanG
             let gMax = job.frames.map(\.g).max() ?? meanG
-            let spreadPct = (meanG > 560.0) ? ((gMax - gMin) / max(meanG - 528.0, 1.0)) * 100.0 : 0.0
+            let blackEst: Double = maxADU > 4200 ? 2112.0 : 528.0
+            let spreadPct = (meanG > blackEst + 80.0) ? ((gMax - gMin) / max(meanG - blackEst, 1.0)) * 100.0 : 0.0
             let roundedSpread = (spreadPct * 100.0).rounded() / 100.0
 
             let sample = ContactSample(
@@ -1068,15 +1073,18 @@ extension CameraEngine: AVCapturePhotoCaptureDelegate {
                 } else {
                     self.macSamples[def.index] = sample
                 }
-                let haptic = UIImpactFeedbackGenerator(style: maxADU >= 4090 ? .heavy : .light)
+                let haptic = UIImpactFeedbackGenerator(style: isReallyClipped ? .heavy : .light)
                 haptic.impactOccurred()
 
-                if maxADU >= 4090 {
-                    self.statusText = "⚠️ #\(def.index) 过曝(峰ADU=\(maxADU))，请加快快门重拍"
+                if isReallyClipped {
+                    self.statusText = String(
+                        format: "⚠️ #%d 真过曝(R:%.0f G:%.0f B:%.0f /%.0f)，请加快快门",
+                        def.index, meanR, meanG, meanB, fullScale
+                    )
                 } else {
                     self.statusText = String(
-                        format: "✓ %@ #%d %@ 4帧均值 R:%.0f G:%.0f B:%.0f (波动%.1f%% 峰%d)",
-                        job.screen.rawValue, def.index, def.shortLabel, meanR, meanG, meanB, roundedSpread, maxADU
+                        format: "✓ %@ #%d %@ R:%.0f G:%.0f B:%.0f /%.0f (波动%.1f%%)",
+                        job.screen.rawValue, def.index, def.shortLabel, meanR, meanG, meanB, fullScale, roundedSpread
                     )
                     if self.contactPatchIndex < ContactPatchDef.all18.count - 1 {
                         self.contactPatchIndex += 1
