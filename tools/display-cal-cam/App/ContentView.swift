@@ -57,6 +57,7 @@ struct ContentView: View {
 
     private let contactShutterOptions: [Double] = [50, 100, 150, 200, 400, 1000, 2000]
     private let isoOptions: [Float] = [34, 50, 100, 200, 400, 800]
+    private let macroZoomPresets: [CGFloat] = [2, 4, 6, 10, 15]
 
     var body: some View {
         ZStack {
@@ -75,7 +76,11 @@ struct ContentView: View {
                             .frame(width: frameW, height: frameH)
                             .clipped()
 
-                        contactPreviewOverlay(frameW: frameW, frameH: frameH)
+                        if engine.appMode == .calibration {
+                            contactPreviewOverlay(frameW: frameW, frameH: frameH)
+                        } else {
+                            magnifierPreviewOverlay(frameW: frameW, frameH: frameH)
+                        }
 
                         RoundedRectangle(cornerRadius: 8)
                             .stroke(Color.white.opacity(0.22), lineWidth: 1)
@@ -89,8 +94,13 @@ struct ContentView: View {
                 .allowsHitTesting(false)
                 .zIndex(0)
 
-                contactBottomControls
-                    .zIndex(10)
+                if engine.appMode == .calibration {
+                    contactBottomControls
+                        .zIndex(10)
+                } else {
+                    magnifierBottomControls
+                        .zIndex(10)
+                }
             }
             .padding(.horizontal, 12)
             .padding(.top, 4)
@@ -98,6 +108,11 @@ struct ContentView: View {
         }
         .onAppear { engine.start() }
         .onDisappear { engine.stop() }
+        .onChange(of: engine.lastMacroPhotoURL) { _, newURL in
+            if let url = newURL {
+                shareURL = url
+            }
+        }
         .sheet(isPresented: Binding(
             get: { shareURL != nil },
             set: { if !$0 { shareURL = nil } }
@@ -108,7 +123,39 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Preview Overlay
+    // MARK: - Magnifier Preview Overlay
+    @ViewBuilder
+    private func magnifierPreviewOverlay(frameW: CGFloat, frameH: CGFloat) -> some View {
+        ZStack {
+            // Subtle center crosshair for subpixel inspection
+            Rectangle()
+                .fill(Color.yellow.opacity(0.65))
+                .frame(width: 24, height: 1)
+            Rectangle()
+                .fill(Color.yellow.opacity(0.65))
+                .frame(width: 1, height: 24)
+            Circle()
+                .stroke(Color.yellow.opacity(0.55), lineWidth: 1)
+                .frame(width: 44, height: 44)
+        }
+        .position(x: frameW * 0.50, y: frameH * 0.50)
+
+        HStack(spacing: 8) {
+            Text("强制微距")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(.yellow)
+            Text(String(format: "对焦 %.2f · %.1f× · %+.1f EV", engine.macroFocusPosition, Double(engine.macroZoomFactor), engine.macroExposureBias))
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.white)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Color.black.opacity(0.75))
+        .clipShape(Capsule())
+        .position(x: frameW * 0.50, y: 24)
+    }
+
+    // MARK: - Calibration Preview Overlay
     @ViewBuilder
     private func contactPreviewOverlay(frameW: CGFloat, frameH: CGFloat) -> some View {
         let roiSide = max(36, min(frameW, frameH) * 0.14)
@@ -175,21 +222,34 @@ struct ContentView: View {
     // MARK: - Top Status Bar
     private var topStatusBar: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(Color.green)
-                        .frame(width: 7, height: 7)
-                    Text("A7R5 \(engine.lcdSamples.count)/18 · Mac \(engine.macSamples.count)/18")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundStyle(.white)
+            HStack(spacing: 6) {
+                // Mode switcher: 校色仪 / 放大镜
+                HStack(spacing: 2) {
+                    ForEach(AppCameraMode.allCases) { mode in
+                        let selected = engine.appMode == mode
+                        Button {
+                            engine.switchAppMode(to: mode)
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: mode == .calibration ? "scope" : "magnifyingglass")
+                                    .font(.system(size: 10, weight: .bold))
+                                Text(mode.rawValue)
+                                    .font(.system(size: 11, weight: .bold))
+                            }
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(selected ? (mode == .magnifier ? Color.yellow : Color.green) : Color.clear)
+                            .foregroundStyle(selected ? .black : .white.opacity(0.85))
+                            .clipShape(Capsule())
+                        }
+                        .disabled(engine.isCapturing)
+                    }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color.white.opacity(0.12))
+                .padding(2)
+                .background(Color.white.opacity(0.14))
                 .clipShape(Capsule())
 
-                Spacer()
+                Spacer(minLength: 4)
 
                 Text(engine.errorMessage ?? engine.statusText)
                     .font(.system(size: 11))
@@ -201,17 +261,147 @@ struct ContentView: View {
                     .clipShape(Capsule())
             }
 
-            contactExposureGuideBar
+            if engine.appMode == .calibration {
+                contactExposureGuideBar
 
-            if engine.meter.isCenterClipped {
-                Text("高光过曝！请降 ISO 或加快快门（先用 09 白块定曝光）")
-                    .font(.caption.bold())
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 5)
-                    .background(Color.red.opacity(0.85))
-                    .foregroundStyle(.white)
-                    .clipShape(Capsule())
+                if engine.meter.isCenterClipped {
+                    Text("高光过曝！请降 ISO 或加快快门（先用 09 白块定曝光）")
+                        .font(.caption.bold())
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(Color.red.opacity(0.85))
+                        .foregroundStyle(.white)
+                        .clipShape(Capsule())
+                }
             }
+        }
+    }
+
+    // MARK: - Magnifier Bottom Controls
+    private var magnifierBottomControls: some View {
+        VStack(spacing: 8) {
+            VStack(spacing: 8) {
+                // Zoom presets
+                HStack(spacing: 5) {
+                    Text(String(format: "%.1f×", Double(engine.macroZoomFactor)))
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.yellow)
+                        .frame(width: 44, alignment: .leading)
+                    ForEach(macroZoomPresets, id: \.self) { z in
+                        let clamped = min(z, engine.macroMaxZoomFactor)
+                        let active = abs(engine.macroZoomFactor - clamped) < 0.3
+                        Button("\(Int(z))×") {
+                            engine.updateMacroZoom(clamped)
+                        }
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .background(active ? Color.yellow : Color.white.opacity(0.15))
+                        .foregroundStyle(active ? .black : .white)
+                        .clipShape(Capsule())
+                    }
+                }
+
+                // Focus lock slider (default 0.00 = absolute closest macro distance)
+                HStack(spacing: 8) {
+                    Text("对焦")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .frame(width: 30, alignment: .leading)
+                    Slider(
+                        value: Binding(
+                            get: { Double(engine.macroFocusPosition) },
+                            set: { engine.updateMacroFocus(Float($0)) }
+                        ),
+                        in: 0.0...0.30
+                    )
+                    .tint(.yellow)
+                    Button("最近") {
+                        engine.updateMacroFocus(0.0)
+                    }
+                    .font(.system(size: 11, weight: .bold))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(engine.macroFocusPosition < 0.005 ? Color.yellow : Color.white.opacity(0.16))
+                    .foregroundStyle(engine.macroFocusPosition < 0.005 ? .black : .white)
+                    .clipShape(Capsule())
+                }
+
+                // Exposure bias slider (helps prevent subpixel overexposure)
+                HStack(spacing: 8) {
+                    Text("曝光")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .frame(width: 30, alignment: .leading)
+                    Slider(
+                        value: Binding(
+                            get: { Double(engine.macroExposureBias) },
+                            set: { engine.updateMacroExposureBias(Float($0)) }
+                        ),
+                        in: -2.5...1.0
+                    )
+                    .tint(.cyan)
+                    Text(String(format: "%+.1f", engine.macroExposureBias))
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.cyan)
+                        .frame(width: 38, alignment: .trailing)
+                }
+            }
+            .padding(10)
+            .background(Color.white.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+
+            ZStack {
+                Button {
+                    engine.captureMacroPhoto()
+                } label: {
+                    ZStack {
+                        Circle()
+                            .fill(engine.isCapturing ? Color.orange : Color.yellow)
+                            .frame(width: 58, height: 58)
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.black)
+                    }
+                    .overlay(
+                        Circle()
+                            .stroke(Color.white, lineWidth: 3)
+                            .frame(width: 68, height: 68)
+                    )
+                }
+                .disabled(engine.isCapturing || !engine.isRunning)
+
+                HStack {
+                    Button {
+                        engine.toggleMacroTorch()
+                    } label: {
+                        Label(engine.macroTorchOn ? "关灯" : "补光", systemImage: engine.macroTorchOn ? "flashlight.on.fill" : "flashlight.off.fill")
+                            .font(.caption.bold())
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 8)
+                            .background(engine.macroTorchOn ? Color.yellow : Color.white.opacity(0.14))
+                            .foregroundStyle(engine.macroTorchOn ? .black : .white)
+                            .clipShape(Capsule())
+                    }
+
+                    Spacer()
+
+                    if let lastPhoto = engine.lastMacroPhotoURL {
+                        Button {
+                            shareURL = lastPhoto
+                        } label: {
+                            Label("分享图", systemImage: "square.and.arrow.up")
+                                .font(.caption.bold())
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 8)
+                                .background(Color.blue.opacity(0.9))
+                                .foregroundStyle(.white)
+                                .clipShape(Capsule())
+                        }
+                    }
+                }
+            }
+            .frame(height: 70)
         }
     }
 
@@ -290,7 +480,7 @@ struct ContentView: View {
         .clipShape(Capsule())
     }
 
-    // MARK: - Bottom Controls
+    // MARK: - Calibration Bottom Controls
     private var contactBottomControls: some View {
         VStack(spacing: 8) {
             VStack(spacing: 8) {

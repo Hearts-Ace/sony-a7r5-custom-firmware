@@ -4,6 +4,13 @@ import CoreMedia
 import Foundation
 import UIKit
 
+enum AppCameraMode: String, CaseIterable, Identifiable {
+    case calibration = "校色仪"
+    case magnifier = "放大镜"
+
+    var id: String { rawValue }
+}
+
 enum ContactScreen: String, CaseIterable, Identifiable, Codable {
     case lcd = "A7R5 屏"
     case mac = "Mac 屏"
@@ -82,16 +89,25 @@ struct MeterReading {
 final class CameraEngine: NSObject, ObservableObject {
     let session = AVCaptureSession()
 
+    @Published var appMode: AppCameraMode = .calibration
     @Published var meter = MeterReading()
     @Published var isRunning = false
     @Published var errorMessage: String?
 
-    // Manual exposure controls (locked once white reference is set)
+    // Manual exposure controls (calibration mode, locked once white reference is set)
     @Published var shutterDenom: Double = 50
     @Published var isoValue: Float = 34
     @Published var minISO: Float = 34
     @Published var maxISO: Float = 800
     @Published var lensPosition: Float = 1.0
+
+    // Magnifier (forced macro ultra-wide, closest focus 0.0) controls
+    @Published var macroZoomFactor: CGFloat = 6.0
+    @Published var macroMaxZoomFactor: CGFloat = 15.0
+    @Published var macroFocusPosition: Float = 0.0   // 0.0 = absolute closest focus distance
+    @Published var macroExposureBias: Float = -0.7   // Slightly underexposed to avoid subpixel blowout
+    @Published var macroTorchOn: Bool = false
+    @Published var lastMacroPhotoURL: URL?
 
     // Contact-mode (5x telephoto, AF ∞, 4-frame burst) state
     @Published var isCapturing = false
@@ -130,10 +146,12 @@ final class CameraEngine: NSObject, ObservableObject {
     private let contactBurstCount = 4
 
     private var videoDevice: AVCaptureDevice?
+    private var currentInput: AVCaptureDeviceInput?
     private let photoOutput = AVCapturePhotoOutput()
     private let videoOutput = AVCaptureVideoDataOutput()
     private var bayerRawFormat: OSType = 0
     private var lastMeterTime: CFTimeInterval = 0
+    private var pendingMacroPhoto: Bool = false
 
     private struct BurstFrame {
         let r: Double
@@ -178,10 +196,134 @@ final class CameraEngine: NSObject, ObservableObject {
     func stop() {
         sessionQueue.async { [weak self] in
             guard let self else { return }
+            self.setTorchInternal(false)
             if self.session.isRunning {
                 self.session.stopRunning()
             }
-            DispatchQueue.main.async { self.isRunning = false }
+            DispatchQueue.main.async {
+                self.macroTorchOn = false
+                self.isRunning = false
+            }
+        }
+    }
+
+    func switchAppMode(to mode: AppCameraMode) {
+        guard mode != appMode, !isCapturing else { return }
+        appMode = mode
+        let targetZoom = macroZoomFactor
+        let targetFocus = macroFocusPosition
+        let targetBias = macroExposureBias
+        let calShutter = shutterDenom
+        let calISO = isoValue
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.reconfigureForMode(
+                mode,
+                calShutter: calShutter,
+                calISO: calISO,
+                macroZoom: targetZoom,
+                macroFocus: targetFocus,
+                macroBias: targetBias
+            )
+        }
+    }
+
+    func updateMacroZoom(_ zoom: CGFloat) {
+        let clamped = max(1.0, min(zoom, macroMaxZoomFactor))
+        macroZoomFactor = clamped
+        guard appMode == .magnifier else { return }
+        sessionQueue.async { [weak self] in
+            guard let self, let dev = self.videoDevice else { return }
+            do {
+                try dev.lockForConfiguration()
+                defer { dev.unlockForConfiguration() }
+                let maxZ = min(dev.activeFormat.videoMaxZoomFactor, 20.0)
+                dev.videoZoomFactor = max(1.0, min(clamped, maxZ))
+                // Re-assert closest locked focus so zoom never triggers AF hunt
+                if dev.isFocusModeSupported(.locked) {
+                    dev.setFocusModeLocked(lensPosition: self.macroFocusPosition, completionHandler: nil)
+                }
+            } catch {}
+        }
+    }
+
+    func updateMacroFocus(_ position: Float) {
+        let clamped = max(0.0, min(position, 0.5))
+        macroFocusPosition = clamped
+        guard appMode == .magnifier else { return }
+        sessionQueue.async { [weak self] in
+            guard let self, let dev = self.videoDevice else { return }
+            do {
+                try dev.lockForConfiguration()
+                defer { dev.unlockForConfiguration() }
+                if dev.isFocusModeSupported(.locked) {
+                    dev.setFocusModeLocked(lensPosition: clamped, completionHandler: nil)
+                }
+            } catch {}
+        }
+    }
+
+    func updateMacroExposureBias(_ bias: Float) {
+        let clamped = max(-3.0, min(bias, 2.0))
+        macroExposureBias = clamped
+        guard appMode == .magnifier else { return }
+        sessionQueue.async { [weak self] in
+            guard let self, let dev = self.videoDevice else { return }
+            do {
+                try dev.lockForConfiguration()
+                defer { dev.unlockForConfiguration() }
+                let lo = dev.minExposureTargetBias
+                let hi = dev.maxExposureTargetBias
+                dev.setExposureTargetBias(max(lo, min(clamped, hi)), completionHandler: nil)
+            } catch {}
+        }
+    }
+
+    func toggleMacroTorch() {
+        guard appMode == .magnifier else { return }
+        let next = !macroTorchOn
+        macroTorchOn = next
+        sessionQueue.async { [weak self] in
+            self?.setTorchInternal(next)
+        }
+    }
+
+    private func setTorchInternal(_ on: Bool) {
+        guard let dev = videoDevice, dev.hasTorch, dev.isTorchAvailable else { return }
+        do {
+            try dev.lockForConfiguration()
+            defer { dev.unlockForConfiguration() }
+            if on && dev.isTorchModeSupported(.on) {
+                try dev.setTorchModeOn(level: 0.35)
+            } else if dev.isTorchModeSupported(.off) {
+                dev.torchMode = .off
+            }
+        } catch {}
+    }
+
+    func captureMacroPhoto() {
+        guard appMode == .magnifier, !isCapturing else { return }
+        let focus = macroFocusPosition
+        sessionQueue.async { [weak self] in
+            guard let self, self.session.isRunning, !self.isCapturing else { return }
+            if let dev = self.videoDevice {
+                try? dev.lockForConfiguration()
+                if dev.isFocusModeSupported(.locked) {
+                    dev.setFocusModeLocked(lensPosition: focus, completionHandler: nil)
+                }
+                dev.unlockForConfiguration()
+            }
+            self.pendingMacroPhoto = true
+            DispatchQueue.main.async {
+                self.isCapturing = true
+                self.statusText = "正在拍摄微距放大图…"
+            }
+            let settings = AVCapturePhotoSettings()
+            settings.photoQualityPrioritization = .quality
+            if self.photoOutput.supportedFlashModes.contains(.off) {
+                settings.flashMode = .off
+            }
+            self.photoOutput.capturePhoto(with: settings, delegate: self)
         }
     }
 
@@ -269,7 +411,7 @@ final class CameraEngine: NSObject, ObservableObject {
     }
 
     func updateExposure(shutterDenom: Double, iso: Float) {
-        guard !contactExposureLocked else { return }
+        guard appMode == .calibration, !contactExposureLocked else { return }
         self.shutterDenom = shutterDenom
         self.isoValue = iso
         sessionQueue.async { [weak self] in
@@ -278,18 +420,30 @@ final class CameraEngine: NSObject, ObservableObject {
         }
     }
 
+    private func selectDevice(for mode: AppCameraMode) -> (AVCaptureDevice, String)? {
+        switch mode {
+        case .calibration:
+            if let tele = AVCaptureDevice.default(.builtInTelephotoCamera, for: .video, position: .back) {
+                return (tele, "5× 长焦")
+            } else if let wide = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) {
+                return (wide, "1× 主摄")
+            }
+            return nil
+        case .magnifier:
+            // Ultra Wide camera IS the physical macro lens on iPhone Pro (~2 cm min focus)
+            if let ultra = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back) {
+                return (ultra, "微距 0.5×")
+            } else if let wide = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) {
+                return (wide, "主摄微距")
+            }
+            return nil
+        }
+    }
+
     private func configureAndStart() {
         guard !session.isRunning else { return }
 
-        let targetDevice: AVCaptureDevice
-        let label: String
-        if let tele = AVCaptureDevice.default(.builtInTelephotoCamera, for: .video, position: .back) {
-            targetDevice = tele
-            label = "5× 长焦"
-        } else if let wide = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) {
-            targetDevice = wide
-            label = "1× 主摄"
-        } else {
+        guard let (targetDevice, label) = selectDevice(for: .calibration) else {
             DispatchQueue.main.async { self.errorMessage = "未找到可用后置摄像头" }
             return
         }
@@ -302,6 +456,7 @@ final class CameraEngine: NSObject, ObservableObject {
             let input = try AVCaptureDeviceInput(device: targetDevice)
             if session.canAddInput(input) {
                 session.addInput(input)
+                currentInput = input
             } else {
                 throw NSError(domain: "DisplayCalCam", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法添加摄像头输入"])
             }
@@ -351,6 +506,108 @@ final class CameraEngine: NSObject, ObservableObject {
                 self.errorMessage = "\(label) 不支持 Bayer RAW 输出"
             } else {
                 self.statusText = String(format: "%@ · AF ∞ · 4帧连拍 · 1/%d ISO %d", label, Int(self.shutterDenom), Int(startISO))
+            }
+        }
+    }
+
+    private func reconfigureForMode(
+        _ mode: AppCameraMode,
+        calShutter: Double,
+        calISO: Float,
+        macroZoom: CGFloat,
+        macroFocus: Float,
+        macroBias: Float
+    ) {
+        setTorchInternal(false)
+        guard let (targetDevice, label) = selectDevice(for: mode) else {
+            DispatchQueue.main.async { self.errorMessage = "未找到目标镜头" }
+            return
+        }
+
+        session.beginConfiguration()
+        if let oldInput = currentInput {
+            session.removeInput(oldInput)
+            currentInput = nil
+        }
+        do {
+            let newInput = try AVCaptureDeviceInput(device: targetDevice)
+            if session.canAddInput(newInput) {
+                session.addInput(newInput)
+                currentInput = newInput
+                videoDevice = targetDevice
+            } else {
+                throw NSError(domain: "DisplayCalCam", code: 2, userInfo: [NSLocalizedDescriptionKey: "无法切换摄像头输入"])
+            }
+            if let vConn = videoOutput.connection(with: .video), vConn.isVideoRotationAngleSupported(90) {
+                vConn.videoRotationAngle = 90
+            }
+        } catch {
+            session.commitConfiguration()
+            DispatchQueue.main.async { self.errorMessage = error.localizedDescription }
+            return
+        }
+        session.commitConfiguration()
+
+        switch mode {
+        case .calibration:
+            bayerRawFormat = resolveBayerRawFormat()
+            let fmtMinISO = targetDevice.activeFormat.minISO
+            let fmtMaxISO = min(targetDevice.activeFormat.maxISO, 1600)
+            let clampedISO = max(fmtMinISO, min(calISO, fmtMaxISO))
+            applyDeviceControls(shutterDenom: calShutter, iso: clampedISO, lockWB: true)
+            DispatchQueue.main.async {
+                self.activeLensLabel = label
+                self.minISO = fmtMinISO
+                self.maxISO = fmtMaxISO
+                self.isoValue = clampedISO
+                self.lensPosition = 1.0
+                self.macroTorchOn = false
+                self.errorMessage = nil
+                self.statusText = String(format: "%@ · AF ∞ · 4帧连拍 · 1/%d ISO %d", label, Int(calShutter), Int(clampedISO))
+            }
+
+        case .magnifier:
+            let maxZ = min(targetDevice.activeFormat.videoMaxZoomFactor, 20.0)
+            let appliedZoom = max(1.0, min(macroZoom, maxZ))
+            applyMacroControls(zoom: appliedZoom, focusPosition: macroFocus, exposureBias: macroBias)
+            DispatchQueue.main.async {
+                self.activeLensLabel = label
+                self.macroMaxZoomFactor = maxZ
+                self.macroZoomFactor = appliedZoom
+                self.macroTorchOn = false
+                self.errorMessage = nil
+                self.statusText = String(format: "强制微距 · 最近对焦 %.2f · %.1f×", macroFocus, Double(appliedZoom))
+            }
+        }
+    }
+
+    private func applyMacroControls(zoom: CGFloat, focusPosition: Float, exposureBias: Float) {
+        guard let device = videoDevice else { return }
+        do {
+            try device.lockForConfiguration()
+            defer { device.unlockForConfiguration() }
+
+            let maxZ = min(device.activeFormat.videoMaxZoomFactor, 20.0)
+            device.videoZoomFactor = max(1.0, min(zoom, maxZ))
+
+            // Force-lock focus at closest distance (0.0 = absolute minimum focusing distance)
+            if device.isFocusModeSupported(.locked) {
+                device.setFocusModeLocked(lensPosition: max(0.0, min(focusPosition, 1.0)), completionHandler: nil)
+            }
+
+            if device.isExposureModeSupported(.continuousAutoExposure) {
+                device.exposureMode = .continuousAutoExposure
+            }
+            let lo = device.minExposureTargetBias
+            let hi = device.maxExposureTargetBias
+            device.setExposureTargetBias(max(lo, min(exposureBias, hi)), completionHandler: nil)
+
+            if device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
+                device.whiteBalanceMode = .continuousAutoWhiteBalance
+            }
+        } catch {
+            DispatchQueue.main.async {
+                self.statusText = "微距参数设置失败：\(error.localizedDescription)"
             }
         }
     }
@@ -427,6 +684,7 @@ final class CameraEngine: NSObject, ObservableObject {
     }
 
     func captureContactPatch() {
+        guard appMode == .calibration else { return }
         let screen = contactScreen
         let pIdx = max(0, min(ContactPatchDef.all18.count - 1, contactPatchIndex))
         let sh = shutterDenom
@@ -525,7 +783,7 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
     }
 }
 
-// MARK: - 4-Frame Burst Linear Bayer RAW Sampler (Center 10% x 10%)
+// MARK: - 4-Frame Burst Linear Bayer RAW Sampler & Macro Photo Capture
 extension CameraEngine: AVCapturePhotoCaptureDelegate {
     private static func sampleCenterBayer10Pct(pixelBuffer: CVPixelBuffer) -> (r: Double, g: Double, b: Double, maxADU: Int, order: String) {
         CVPixelBufferLockBaseAddress(pixelBuffer, .readOnly)
@@ -605,10 +863,43 @@ extension CameraEngine: AVCapturePhotoCaptureDelegate {
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
         if let error {
             self.pendingContactJob = nil
+            self.pendingMacroPhoto = false
             DispatchQueue.main.async {
                 self.burstProgressText = nil
                 self.isCapturing = false
                 self.statusText = "拍摄失败：\(error.localizedDescription)"
+            }
+            return
+        }
+
+        if self.pendingMacroPhoto {
+            self.pendingMacroPhoto = false
+            if let data = photo.fileDataRepresentation() {
+                let df = DateFormatter()
+                df.dateFormat = "yyyyMMdd_HHmmss"
+                let ts = df.string(from: Date())
+                let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+                let url = docs.appendingPathComponent("MACRO_\(ts).jpg")
+                do {
+                    try data.write(to: url, options: .atomic)
+                    DispatchQueue.main.async {
+                        self.isCapturing = false
+                        self.lastMacroPhotoURL = url
+                        self.statusText = "✓ 已拍微距图：\(url.lastPathComponent)"
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    }
+                    return
+                } catch {
+                    DispatchQueue.main.async {
+                        self.isCapturing = false
+                        self.statusText = "保存微距图失败：\(error.localizedDescription)"
+                    }
+                    return
+                }
+            }
+            DispatchQueue.main.async {
+                self.isCapturing = false
+                self.statusText = "未获取到微距照片数据"
             }
             return
         }
