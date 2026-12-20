@@ -255,7 +255,7 @@ final class CameraEngine: NSObject, ObservableObject {
             lensPosition = 1.0
             zoomFactor = 1.0
             if !contactExposureLocked {
-                if shutterDenom < 500 { shutterDenom = 500 }
+                if shutterDenom < 50 { shutterDenom = 50 }
                 isoValue = minISO
             }
             meterQueue.async { [weak self] in self?.activeZoomFactor = 1.0 }
