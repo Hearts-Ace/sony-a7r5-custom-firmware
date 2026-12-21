@@ -7,9 +7,13 @@ display pipeline (pre-gamma Gain + 3x3 MTX2 + 49-node per-channel Gamma Scale)
 from 18-patch 5x-telephoto contact measurements (DCAL_CONTACT_V2 JSON).
 
 Verified A7R5 Hardware Physics:
-  1. SDR 0..255 maps to VPH P1 Gamma nodes 0..40 (nodes 41..48 are >100% headroom).
-  2. A7R5 LCD is a pixel-level RGBW (WhiteMagic) panel: pure saturated primaries
-     turn off the W sub-pixel, causing fixed luminance drop relative to White.
+  1. SDR 0..255 maps non-uniformly onto VPH P1 Gamma nodes 0..40 (shadow/midtone
+     nodes are denser; nodes 41..48 are >100% headroom and must stay flat = node 40).
+  2. Macro subpixel imaging (1:2 red duty cycle, 1024x682x3 = 2,095,104 dots) and
+     full firmware inspection confirm a standard 3-subpixel dual-domain IPS RGB panel
+     (NOT physical RGBW/WhiteMagic). The area-independent non-additive luminance
+     ratio (R+G+B)/W = 0.57/0.72/0.78 originates in driver/TCON-level processing
+     (e.g. PANEL_CABC_ONOFF / CEBC / LcdColorMode downstream of VPH P1).
   3. VPH P1 MTX2 operates in gamma-encoded (~2.2) space; keeping row sums == 512
      leaves neutral grays and white strictly invariant while decoupling chromaticity.
 
