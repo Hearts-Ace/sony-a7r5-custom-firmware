@@ -30,6 +30,7 @@ struct dcal_cp_lcd_state {
     uint32_t flags;                      /* DCAL_F_* bitmask */
     uint32_t dsi_busy;                   /* 1 while g_wfm2_cp_state.dsi_pkt is in flight */
     uint32_t dsi_pending;                /* 1 when a concurrent DSI 0x55 update needs re-check */
+    uint32_t dsi_gen;                    /* Incremented on EVF switch or SET_LCD to invalidate in-flight DSI */
     uint16_t gain_q8[3];                 /* R, G, B in Q8 (256 = 1.0x) */
     int16_t  mtx2[9];                    /* 3x3 RGB row-major in Q9 (512 = 1.0x) */
     uint16_t gamma[3][49];               /* R, G, B x 49 pts (0..2047 direct or Q10 scale) */
@@ -482,7 +483,8 @@ static inline uint32_t dcal_active_flags(const struct dcal_cp_lcd_state *d) {
 void dcal_cp_on_gamma(const uint16_t *gam49x3, uint32_t phys_ch, uint32_t disp) {
     struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
     if (disp != 0u) {
-        /* EVF became active: mark LCD DSI 0x55 dirty so EVF->LCD switch re-emits once. */
+        /* EVF became active: invalidate LCD DSI 0x55 so EVF->LCD switch re-emits once. */
+        __atomic_fetch_add(&d->dsi_gen, 1u, __ATOMIC_RELEASE);
         d->dsi_applied = 0u;
     }
     if (disp != 0u || phys_ch != 1u || gam49x3 == 0) {
@@ -543,30 +545,34 @@ static void dcal_maybe_emit_dsi(struct dcal_cp_lcd_state *d) {
     }
     for (;;) {
         __atomic_store_n(&d->dsi_pending, 0u, __ATOMIC_SEQ_CST);
-        if ((dcal_active_flags(d) & DCAL_F_DSI_WRCABC) == 0u) {
-            break;
+        if ((dcal_active_flags(d) & DCAL_F_DSI_WRCABC) != 0u) {
+            uint32_t gen = __atomic_load_n(&d->dsi_gen, __ATOMIC_ACQUIRE);
+            uint8_t val = d->dsi_wrcabc;
+            if (d->dsi_applied == 0u || d->dsi_last_val != val) {
+                uint32_t *pkt = g_wfm2_cp_state.dsi_pkt;
+                for (uint32_t i = 0u; i < (0x258u / 4u); ++i) {
+                    pkt[i] = 0u;
+                }
+                pkt[0] = 0x10u; /* CMD_DCS */
+                pkt[1] = 0x3e8u;
+                pkt[2] = 1u;
+                pkt[3] = 0x00550015u | ((uint32_t)val << 24);
+                if (((r5_dsi_send_dcs_fn)(uintptr_t)R5_DSI_SEND_DCS_FN)(pkt) == 0u &&
+                    __atomic_load_n(&d->dsi_gen, __ATOMIC_ACQUIRE) == gen) {
+                    d->dsi_last_val = val;
+                    d->dsi_applied = 1u;
+                }
+            }
         }
-        uint8_t val = d->dsi_wrcabc;
-        if (d->dsi_applied != 0u && d->dsi_last_val == val) {
-            break;
+        if (__atomic_load_n(&d->dsi_pending, __ATOMIC_ACQUIRE) != 0u) {
+            continue;
         }
-        uint32_t *pkt = g_wfm2_cp_state.dsi_pkt;
-        for (uint32_t i = 0u; i < (0x258u / 4u); ++i) {
-            pkt[i] = 0u;
-        }
-        pkt[0] = 0x10u; /* CMD_DCS */
-        pkt[1] = 0x3e8u;
-        pkt[2] = 1u;
-        pkt[3] = 0x00550015u | ((uint32_t)val << 24);
-        if (((r5_dsi_send_dcs_fn)(uintptr_t)R5_DSI_SEND_DCS_FN)(pkt) == 0u) {
-            d->dsi_last_val = val;
-            d->dsi_applied = 1u;
-        }
-        if (__atomic_load_n(&d->dsi_pending, __ATOMIC_ACQUIRE) == 0u) {
+        __atomic_store_n(&d->dsi_busy, 0u, __ATOMIC_SEQ_CST);
+        if (__atomic_load_n(&d->dsi_pending, __ATOMIC_ACQUIRE) == 0u ||
+            __atomic_exchange_n(&d->dsi_busy, 1u, __ATOMIC_ACQ_REL) != 0u) {
             break;
         }
     }
-    __atomic_store_n(&d->dsi_busy, 0u, __ATOMIC_RELEASE);
 }
 
 void dcal_cp_on_chroma4q(const uint8_t *c32, uint32_t phys_ch, uint32_t disp) {
@@ -672,6 +678,7 @@ uint32_t wfm2_cp_on_orient_msg(const uint8_t *p, uint32_t source) {
                 d->enh8[i] = lp[373u + i];
             }
             d->dsi_wrcabc = lp[381u];
+            __atomic_fetch_add(&d->dsi_gen, 1u, __ATOMIC_RELEASE);
             d->dsi_applied = 0u; /* Force fresh DSI 0x55 emit on boot/wake/menu update */
             __atomic_store_n(&d->active, (p[3] != 0u) ? 1u : 0u, __ATOMIC_RELEASE);
             dcal_apply_live_lcd();

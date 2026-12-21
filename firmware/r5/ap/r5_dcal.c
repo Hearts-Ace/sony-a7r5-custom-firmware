@@ -164,8 +164,6 @@ int r5_dcal_parse(const uint8_t *bytes, size_t len, struct r5_dcal_profile *out_
     if ((tmp.flags & DCAL_F_DSI_WRCABC) != 0u) {
         tmp.dsi_wrcabc = lp[381u];
     }
-    tmp.pad1[0] = 0u;
-    tmp.pad1[1] = 0u;
 
     *out_lcd = tmp;
     if (out_master) *out_master = master;

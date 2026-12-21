@@ -45,7 +45,6 @@ DCAL_FILE_MAGIC = 0x324C4344  # 'DCL2'
 DCAL_FILE_VERSION = 2
 DCAL_FILE_SIZE = 800
 DCAL_PROFILE_SIZE = 384
-DCAL_V1_FILE_SIZE = 712
 NODE_WHITE = 40               # Verified A7R5 VPH P1 SDR 255 -> node 40 (41..48 = HDR headroom)
 
 DCAL_F_ENABLE = 1 << 0
@@ -196,7 +195,7 @@ def interp1d(xs: list[float], ys: list[float], x: float) -> float:
 
 
 # ---------------------------------------------------------------------------
-# DCL2 v2 Binary Codec (800 Bytes; decodes both v1 712B and v2 800B)
+# DCL2 v2 Binary Codec (800 Bytes)
 # ---------------------------------------------------------------------------
 def encode_dcal_bin(
     gain_q8: list[int],
@@ -216,6 +215,8 @@ def encode_dcal_bin(
         raise ValueError(f"chroma4q must be 32 bytes, got {len(chroma4q)}")
     if len(enh8) != 8:
         raise ValueError(f"enh8 must be 8 bytes, got {len(enh8)}")
+    if not (0 <= int(dsi_wrcabc) <= 255):
+        raise ValueError(f"dsi_wrcabc must be in 0..255, got {dsi_wrcabc}")
 
     def encode_profile(
         fl: int,
@@ -266,40 +267,29 @@ def encode_dcal_bin(
 
 def decode_dcal_bin_full(path: Path) -> dict:
     blob = path.read_bytes()
-    if len(blob) not in (DCAL_FILE_SIZE, DCAL_V1_FILE_SIZE):
-        raise ValueError(f"Expected 800B (v2) or 712B (v1) DCAL.BIN, got {len(blob)} bytes")
+    if len(blob) != DCAL_FILE_SIZE:
+        raise ValueError(f"Expected {DCAL_FILE_SIZE}-byte DCL2 v2 DCAL.BIN, got {len(blob)} bytes")
     magic, ver, size, crc = struct.unpack_from("<4I", blob, 0)
-    if magic != DCAL_FILE_MAGIC or size != len(blob) or (ver, size) not in ((2, 800), (1, 712)):
-        raise ValueError("Invalid DCAL.BIN header")
+    if magic != DCAL_FILE_MAGIC or ver != DCAL_FILE_VERSION or size != DCAL_FILE_SIZE:
+        raise ValueError("Invalid DCL2 v2 DCAL.BIN header")
     if (zlib.crc32(blob[16:]) & 0xFFFFFFFF) != crc:
         raise ValueError("DCAL.BIN CRC32 mismatch")
-    prof_sz = DCAL_PROFILE_SIZE if ver == 2 else 340
-    lcd = blob[32 : 32 + prof_sz]
+    lcd = blob[32 : 32 + DCAL_PROFILE_SIZE]
     flags = struct.unpack_from("<I", lcd, 0)[0]
     gain_q8 = list(struct.unpack_from("<3H", lcd, 4))
     mtx2_q9 = list(struct.unpack_from("<9h", lcd, 10))
     gamma_q10 = [list(struct.unpack_from("<49H", lcd, 28 + c * 98)) for c in range(3)]
     name = lcd[324:340].split(b"\x00", 1)[0].decode("ascii", errors="ignore")
-    if ver == 2:
-        chroma4q = bytes(lcd[340:372])
-        enh_en = int(lcd[372])
-        enh8 = bytes(lcd[373:381])
-        dsi_wrcabc = int(lcd[381])
-    else:
-        chroma4q = CHROMA4Q_UNITY
-        enh_en = 0
-        enh8 = bytes(8)
-        dsi_wrcabc = 0
     return {
         "flags": flags,
         "gain_q8": gain_q8,
         "mtx2_q9": mtx2_q9,
         "gamma_q10": gamma_q10,
         "name": name,
-        "chroma4q": chroma4q,
-        "enh_en": enh_en,
-        "enh8": enh8,
-        "dsi_wrcabc": dsi_wrcabc,
+        "chroma4q": bytes(lcd[340:372]),
+        "enh_en": int(lcd[372]),
+        "enh8": bytes(lcd[373:381]),
+        "dsi_wrcabc": int(lcd[381]),
     }
 
 
@@ -555,6 +545,10 @@ def solve_refine(
 
     v2_mask = DCAL_F_CHROMA4Q_BYPASS | DCAL_F_CHROMA4Q_CUSTOM | DCAL_F_ENH8_BYPASS | DCAL_F_ENH8_CUSTOM | DCAL_F_DSI_WRCABC
     preserved_v2 = prev["flags"] & v2_mask
+    if extra_flags & DCAL_F_CHROMA4Q_BYPASS:
+        preserved_v2 &= ~DCAL_F_CHROMA4Q_CUSTOM
+    if extra_flags & DCAL_F_ENH8_BYPASS:
+        preserved_v2 &= ~DCAL_F_ENH8_CUSTOM
     flags = DCAL_F_ENABLE | DCAL_F_MTX2 | DCAL_F_GAMMA_SCALE | DCAL_F_GAIN | preserved_v2 | extra_flags
     eff_dsi = prev["dsi_wrcabc"] if dsi_wrcabc is None else dsi_wrcabc
     blob = encode_dcal_bin(
