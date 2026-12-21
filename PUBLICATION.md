@@ -1,10 +1,10 @@
-# 当前发布范围：R5 4.81 候选
+# 当前发布范围：R5 4.82 候选
 
-当前固件发布包含 4.81 源码、构建配方、离线验证摘要，副厂镜头白平衡校准色卡与实测校准文件（`lenswb/`），以及 LCD 屏幕硬件校色套件（`tools/display-cal-cam/`）。固件 DAT 在本地构建。
+当前固件发布包含 4.82 源码、构建配方、离线验证摘要，副厂镜头 MF 贴屏白平衡校准工具与实测校准文件（`lenswb/`、`tools/lenswb-studio/`），以及 LCD 屏幕硬件校色套件（`tools/display-cal-cam/`，800B DCL2 v2）。固件 DAT 在本地构建。
 
 firmware/r5/ 为完整开源固件源码，唯一 build.py 入口，基础配方全部包含在 build_support 中。构建仅需用户自备原厂 R5 4.00 与 A7CR 2.01 升级包作为输入，并使用**用户本地自行生成（或自有）的 RSA 密钥对**进行签名，**无需向作者获取公钥或私钥**，也不依赖任何私有研究目录或旧版产物。不同平台（如 Windows 与 macOS）或不同版本 `clang` 编译出的产物哈希允许存在差异，不要求与 `publication/` 中作者本机的编译产物哈希严格一致。
 
-lenswb/包含 4 块白平衡校准色卡（A4 300 DPI PNG 与矢量 SVG）以及已实机验证的唯卓仕 35mm F1.2 LAB（`Viltrox AF 35/1.2 LAB FE`，`R_Q8=250 / B_Q8=270`）校准文件 `LENSWB.BIN`。校准求解脚本位于 `firmware/r5/tools/lenswb/lenswb_tool.py`。
+`lenswb/` 包含已实机验证的唯卓仕 35mm F1.2 LAB（`Viltrox AF 35/1.2 LAB FE`，`R_Q8=253 / B_Q8=265`，CRC32 `0x25951591`）校准文件 `LENSWB.BIN`；配套跨平台免安装离线 MF 贴屏校准工具（内置 5 色全屏纯色卡）位于 `tools/lenswb-studio/LensWB-Studio.html`（已移除旧 4 块打印色卡与 Python CLI 工具）。`tools/display-cal-cam/` 包含 4.82 对应的 800 字节 DCL2 v2 求解器 `solver/solve_dcal.py`、校色文件 `solver/DCAL.BIN` 及贴屏纯色图 `charts/mac_18_patches.html`。
 
 tools/r5-slots/为本次实测六槽入口的公开路径适配，支持只读和六槽解放；只能基于当前机身新读设置，不能拿历史整镜像覆盖其他机身。原本机执行及独立完整回读已通过，公开适配没有新增设备执行。引导包、同机参照与外部协议资料按工具配置自备。
 

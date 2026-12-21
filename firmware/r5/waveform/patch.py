@@ -54,6 +54,9 @@ CP_LENSWB_VENEER_VA = 0x00bef200
 CP_LENSWB_HOOK_VA = 0x00a569bc
 CP_LENSWB_HOOK_PREIMAGE = '2080b0bd'
 CP_DCAL_HOOKS = (
+    (0x00530846, 0x00bef1c8, 'dcal_cp_chroma4q_hook', '74f2a1f7'),
+    (0x00530432, 0x00bef1d0, 'dcal_cp_enh_en_hook', '75f261f2'),
+    (0x0053043a, 0x00bef1d8, 'dcal_cp_enh8_hook', '75f268f2'),
     (0x00ba0b9c, 0x00bef1e0, 'dcal_cp_gain_hook', '05f0c4fa'),
     (0x005303fc, 0x00bef1e8, 'dcal_cp_mtx2_hook', '75f2bdf6'),
     (0x0053040c, 0x00bef1f0, 'dcal_cp_gamma_hook', '75f235f7'),
@@ -90,6 +93,10 @@ AP_REQUIRED_SYMBOLS = (
     'wfm2_text_hook',
     'wfm2_lcd_hist_disp_hook',
     'wfm2_evf_hist_disp_hook',
+    'wfm2_lcd_allinfo_disp_hook',
+    'wfm2_evf_allinfo_disp_hook',
+    'wfm2_lcd_noinfo_disp_hook',
+    'wfm2_evf_noinfo_disp_hook',
     'wfm2_ap_on_notify',
     'wfm2_ap_setup_entry',
     'wfm2_ap_update_entry',
@@ -143,6 +150,10 @@ AP_HOOKS = (
     (0x018466d4, 'wfm2_ap_update_entry', False, '010841f9', 'vhd_update'),
     (0x02146210, 'wfm2_lcd_hist_disp_hook', False, '0100018b', 'lcd_hist_disp_level'),
     (0x02156e64, 'wfm2_evf_hist_disp_hook', False, '010c018b', 'evf_hist_disp_level'),
+    (0x021461c0, 'wfm2_lcd_allinfo_disp_hook', False, '02686138', 'lcd_allinfo_disp_level'),
+    (0x02156e40, 'wfm2_evf_allinfo_disp_hook', False, '21f07dd3', 'evf_allinfo_disp_level'),
+    (0x021461d8, 'wfm2_lcd_noinfo_disp_hook', False, '0100018b', 'lcd_noinfo_disp_level'),
+    (0x02156e4c, 'wfm2_evf_noinfo_disp_hook', False, '010c018b', 'evf_noinfo_disp_level'),
 )
 
 NATIVE_CP = {
@@ -689,7 +700,7 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
             (CP_EARLY_STACK_LO, CP_EARLY_STACK_HI, 'CP 早期启动栈保护区'),
             (CP_ASPECT_DESC_VA, CP_ASPECT_DESC_VA + 8, '裁切状态只读描述符槽'),
             (CP_LENSWB_VENEER_VA, CP_LENSWB_VENEER_VA + 8, '镜头白平衡跳板槽'),
-            (0x00bef1e0, 0x00bef1f8, '屏幕校色 VPH 跳板槽')):
+            (0x00bef1c8, 0x00bef1f8, '屏幕校色 VPH 跳板槽')):
         if current[start - CP_BASE:end - CP_BASE] != bytes(end - start):
             raise ValueError(f'波形图 V2 CP {label}已被占用：{start:#x}..{end:#x}')
 

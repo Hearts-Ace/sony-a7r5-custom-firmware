@@ -112,6 +112,98 @@ wfm2_evf_hist_disp_hook:
     ret
 .size wfm2_evf_hist_disp_hook, . - wfm2_evf_hist_disp_hook
 
+/* 2d. Hook at 0x021461c0 (B): LCD DISP All-Info visibility column (Still + Movie + Fallback).
+ *     All 3 LCD switch tables converge at 0x021461c0 with x0 = 0x4257b08 and
+ *     x1 = sxtw(widget_id) * 5. Widget 6 (No242_Digitallevel) has x1 == 30.
+ *     When apid 0x081d == 1 (On), return 1 so the electronic level also shows on All-Info.
+ */
+.section .text.wfm2_lcd_allinfo_disp_hook, "ax", %progbits
+.balign 4
+.global wfm2_lcd_allinfo_disp_hook
+.type wfm2_lcd_allinfo_disp_hook, %function
+wfm2_lcd_allinfo_disp_hook:
+    cmp     x1, #30
+    b.ne    .Lwfm2_lcd_allinfo_stock
+    adrp    x9, wfm2_native_081d_val
+    ldr     w9, [x9, :lo12:wfm2_native_081d_val]
+    cmp     w9, #1
+    b.ne    .Lwfm2_lcd_allinfo_stock
+    mov     w0, #1
+    ret
+.Lwfm2_lcd_allinfo_stock:
+    ldrb    w0, [x0, x1]
+    ret
+.size wfm2_lcd_allinfo_disp_hook, . - wfm2_lcd_allinfo_disp_hook
+
+/* 2e. Hook at 0x02156e40 (B): EVF DISP All-Info visibility column (Still + Movie + Fallback).
+ *     All 3 EVF switch tables converge at 0x02156e40 with x0 = 0x425ebb8 and x1 = sxtw(w1).
+ *     Widget 5 is No269_Digitallevel; apid 0x081d == 1 (On).
+ */
+.section .text.wfm2_evf_allinfo_disp_hook, "ax", %progbits
+.balign 4
+.global wfm2_evf_allinfo_disp_hook
+.type wfm2_evf_allinfo_disp_hook, %function
+wfm2_evf_allinfo_disp_hook:
+    cmp     w1, #5
+    b.ne    .Lwfm2_evf_allinfo_stock
+    adrp    x9, wfm2_native_081d_val
+    ldr     w9, [x9, :lo12:wfm2_native_081d_val]
+    cmp     w9, #1
+    b.ne    .Lwfm2_evf_allinfo_stock
+    mov     w0, #1
+    ret
+.Lwfm2_evf_allinfo_stock:
+    lsl     x1, x1, #3
+    ldrb    w0, [x0, x1]
+    ret
+.size wfm2_evf_allinfo_disp_hook, . - wfm2_evf_allinfo_disp_hook
+
+/* 2f. Hook at 0x021461d8 (B): LCD DISP No-Info visibility column (Still + Movie + Fallback).
+ *     All 3 LCD switch tables converge at 0x021461d8 with x0 = 0x4257b08 and
+ *     x1 = sxtw(widget_id) * 5. Widget 6 (No242_Digitallevel) has x1 == 30.
+ */
+.section .text.wfm2_lcd_noinfo_disp_hook, "ax", %progbits
+.balign 4
+.global wfm2_lcd_noinfo_disp_hook
+.type wfm2_lcd_noinfo_disp_hook, %function
+wfm2_lcd_noinfo_disp_hook:
+    cmp     x1, #30
+    b.ne    .Lwfm2_lcd_noinfo_stock
+    adrp    x9, wfm2_native_081d_val
+    ldr     w9, [x9, :lo12:wfm2_native_081d_val]
+    cmp     w9, #1
+    b.ne    .Lwfm2_lcd_noinfo_stock
+    mov     w0, #1
+    ret
+.Lwfm2_lcd_noinfo_stock:
+    add     x1, x0, x1
+    ldrb    w0, [x1, #1]
+    ret
+.size wfm2_lcd_noinfo_disp_hook, . - wfm2_lcd_noinfo_disp_hook
+
+/* 2g. Hook at 0x02156e4c (B): EVF DISP No-Info visibility column (Still + Movie + Fallback).
+ *     All 3 EVF switch tables converge at 0x02156e4c with x0 = 0x425ebb8 and x1 = sxtw(w1).
+ *     Widget 5 is No269_Digitallevel; apid 0x081d == 1 (On).
+ */
+.section .text.wfm2_evf_noinfo_disp_hook, "ax", %progbits
+.balign 4
+.global wfm2_evf_noinfo_disp_hook
+.type wfm2_evf_noinfo_disp_hook, %function
+wfm2_evf_noinfo_disp_hook:
+    cmp     w1, #5
+    b.ne    .Lwfm2_evf_noinfo_stock
+    adrp    x9, wfm2_native_081d_val
+    ldr     w9, [x9, :lo12:wfm2_native_081d_val]
+    cmp     w9, #1
+    b.ne    .Lwfm2_evf_noinfo_stock
+    mov     w0, #1
+    ret
+.Lwfm2_evf_noinfo_stock:
+    add     x1, x0, x1, lsl #3
+    ldrb    w0, [x1, #1]
+    ret
+.size wfm2_evf_noinfo_disp_hook, . - wfm2_evf_noinfo_disp_hook
+
 /* 3. Hook at 0x018465fc (B): view_histogram_data::setup(this)
  *    Geometry index [view_histogram + 0x208] sits at [this_data - 0x468]:
  *      0..4 = LiveView / DISP info panel -> V2 hot-toggle dispatcher

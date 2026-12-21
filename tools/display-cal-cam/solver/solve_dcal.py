@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
 """
-Sony ILCE-7RM5 (A7R5) Firmware 4.81 Hardware LCD Calibration Solver (Contact Mode)
+Sony ILCE-7RM5 (A7R5) Firmware 4.82 Hardware LCD Calibration Solver (Contact Mode)
 ================================================================================
-Generates and verifies 712-byte 'DCL2' DCAL.BIN files for the BIONZ XR VPH P1
-display pipeline (pre-gamma Gain + 3x3 MTX2 + 49-node per-channel Gamma Scale)
-from 18-patch 5x-telephoto contact measurements (DCAL_CONTACT_V2 JSON).
+Generates and verifies 800-byte 'DCL2' v2 DCAL.BIN files for the BIONZ XR VPH P1
+display pipeline (pre-gamma Gain + 3x3 MTX2 + 49-node per-channel Gamma Scale +
+32B 4-quadrant YCbCr chroma matrix + 1+8B nonlinear enhancer) and Ilitek ILI7807
+MIPI DSI DCS 0x55 (WRCABC/CE) override from 18-patch 5x-telephoto contact
+measurements (DCAL_CONTACT_V2 JSON).
 
 Verified A7R5 Hardware Physics:
-  1. SDR 0..255 maps non-uniformly onto VPH P1 Gamma nodes 0..40 (shadow/midtone
-     nodes are denser; nodes 41..48 are >100% headroom and must stay flat = node 40).
-  2. Area-invariant non-additive response follows X ≈ C_RGB*u + w_RG*min(R,G)
-     (17-patch fit ΔE00 drops from 4.22 linear / 3.68 classic WRGB to 1.97;
-     (R+G)/Y = 0.58/0.75/0.73 matches (R+G+B)/W = 0.57/0.72/0.78, ruling out
-     global CABC/ABL). Matches JDI 3.15" 1024x682 camera LCD DDIC black-box
-     extended-HSV RGBW / yellow-boost signal processing downstream of VPH P1.
+  1. SDR 0..255 maps non-uniformly onto VPH P1 Gamma nodes 0..40 (nodes 0..15
+     step 16, nodes 16..40 step 32; nodes 41..48 are >100% headroom and must
+     stay flat = node 40).
+  2. VPH P1 initializes two active factory nonlinear blocks on LCD:
+     - 0xba578c: 32B dual 4-quadrant YCbCr chroma matrix
+     - 0xba58f8 / 0xba590e: 1+8B nonlinear enhancer
+     Plus the LCD DDIC is Ilitek ILI7807 (MIPI DSI DCS 0x55 WRCABC/CE).
   3. VPH P1 MTX2 operates in gamma-encoded (~2.2) space; keeping row sums == 512
      leaves neutral grays and white strictly invariant while decoupling chromaticity.
 
 Usage:
   # 1-shot open-loop calibration from uncalibrated 18-patch JSON:
-  python3 solve_dcal.py DCAL_CONTACT_uncal.json -o DCAL.BIN
+  python3 solve_dcal.py DCAL_CONTACT_uncal.json -o DCAL.BIN [--bypass-all3]
 
   # Optional 2nd-round closed-loop refinement from post-calibration JSON:
   python3 solve_dcal.py DCAL_CONTACT_after.json --refine DCAL.BIN -o DCAL_v2.BIN
@@ -40,9 +42,24 @@ import zlib
 from pathlib import Path
 
 DCAL_FILE_MAGIC = 0x324C4344  # 'DCL2'
-DCAL_FILE_VERSION = 1
-DCAL_FILE_SIZE = 712
+DCAL_FILE_VERSION = 2
+DCAL_FILE_SIZE = 800
+DCAL_PROFILE_SIZE = 384
 NODE_WHITE = 40               # Verified A7R5 VPH P1 SDR 255 -> node 40 (41..48 = HDR headroom)
+
+DCAL_F_ENABLE = 1 << 0
+DCAL_F_MTX2 = 1 << 1
+DCAL_F_GAMMA_DIRECT = 1 << 2
+DCAL_F_GAMMA_SCALE = 1 << 3
+DCAL_F_GAIN = 1 << 4
+DCAL_F_BYPASS = 1 << 5
+DCAL_F_CHROMA4Q_BYPASS = 1 << 6
+DCAL_F_CHROMA4Q_CUSTOM = 1 << 7
+DCAL_F_ENH8_BYPASS = 1 << 8
+DCAL_F_ENH8_CUSTOM = 1 << 9
+DCAL_F_DSI_WRCABC = 1 << 10
+
+CHROMA4Q_UNITY = bytes(([0x40] * 8 + [0x00] * 8) * 2)
 
 # Empirically verified non-uniform Sony VPH P1 49-node Gamma index mapping
 # (measured via R1->R2->R3 differential response on ILCE-7RM5 FW 4.81)
@@ -178,13 +195,41 @@ def interp1d(xs: list[float], ys: list[float], x: float) -> float:
 
 
 # ---------------------------------------------------------------------------
-# DCL2 Binary Codec (712 Bytes)
+# DCL2 v2 Binary Codec (800 Bytes)
 # ---------------------------------------------------------------------------
-def encode_dcal_bin(gain_q8: list[int], mtx2_q9: list[int], gamma_q10: list[list[int]], name: str) -> bytes:
-    flags = (1 << 0) | (1 << 1) | (1 << 3) | (1 << 4)  # ENABLE | MTX2 | GAMMA_SCALE | GAIN
+def encode_dcal_bin(
+    gain_q8: list[int],
+    mtx2_q9: list[int],
+    gamma_q10: list[list[int]],
+    name: str,
+    *,
+    flags: int | None = None,
+    chroma4q: bytes = CHROMA4Q_UNITY,
+    enh_en: int = 0,
+    enh8: bytes = bytes(8),
+    dsi_wrcabc: int = 0,
+) -> bytes:
+    if flags is None:
+        flags = DCAL_F_ENABLE | DCAL_F_MTX2 | DCAL_F_GAMMA_SCALE | DCAL_F_GAIN
+    if len(chroma4q) != 32:
+        raise ValueError(f"chroma4q must be 32 bytes, got {len(chroma4q)}")
+    if len(enh8) != 8:
+        raise ValueError(f"enh8 must be 8 bytes, got {len(enh8)}")
+    if not (0 <= int(dsi_wrcabc) <= 255):
+        raise ValueError(f"dsi_wrcabc must be in 0..255, got {dsi_wrcabc}")
 
-    def encode_profile(fl: int, gq8: list[int], m9: list[int], g49: list[list[int]], prof_name: str) -> bytes:
-        buf = bytearray(340)
+    def encode_profile(
+        fl: int,
+        gq8: list[int],
+        m9: list[int],
+        g49: list[list[int]],
+        prof_name: str,
+        c4q: bytes,
+        e_en: int,
+        e8: bytes,
+        wrcabc: int,
+    ) -> bytes:
+        buf = bytearray(DCAL_PROFILE_SIZE)
         struct.pack_into("<I", buf, 0, fl)
         struct.pack_into("<3H", buf, 4, *[int(v) for v in gq8])
         struct.pack_into("<9h", buf, 10, *[int(v) for v in m9])
@@ -195,10 +240,24 @@ def encode_dcal_bin(gain_q8: list[int], mtx2_q9: list[int], gamma_q10: list[list
         struct.pack_into("<H", buf, 322, 0)
         nb = prof_name.encode("ascii", errors="ignore")[:15]
         buf[324 : 324 + len(nb)] = nb
+        buf[340:372] = c4q
+        buf[372] = 1 if e_en else 0
+        buf[373:381] = e8
+        buf[381] = int(wrcabc) & 0xFF
         return bytes(buf)
 
-    lcd_bin = encode_profile(flags, gain_q8, mtx2_q9, gamma_q10, name)
-    evf_bin = encode_profile(0, [256, 256, 256], [512, 0, 0, 0, 512, 0, 0, 0, 512], [[1024] * 49] * 3, "")
+    lcd_bin = encode_profile(flags, gain_q8, mtx2_q9, gamma_q10, name, chroma4q, enh_en, enh8, dsi_wrcabc)
+    evf_bin = encode_profile(
+        0,
+        [256, 256, 256],
+        [512, 0, 0, 0, 512, 0, 0, 0, 512],
+        [[1024] * 49] * 3,
+        "",
+        CHROMA4Q_UNITY,
+        0,
+        bytes(8),
+        0,
+    )
     body = struct.pack("<4I", 1, 0, 0, 0) + lcd_bin + evf_bin
     crc = zlib.crc32(body) & 0xFFFFFFFF
     full = struct.pack("<4I", DCAL_FILE_MAGIC, DCAL_FILE_VERSION, DCAL_FILE_SIZE, crc) + body
@@ -206,21 +265,37 @@ def encode_dcal_bin(gain_q8: list[int], mtx2_q9: list[int], gamma_q10: list[list
     return full
 
 
-def decode_dcal_bin(path: Path) -> tuple[list[int], list[int], list[list[int]], str]:
+def decode_dcal_bin_full(path: Path) -> dict:
     blob = path.read_bytes()
     if len(blob) != DCAL_FILE_SIZE:
-        raise ValueError(f"Expected {DCAL_FILE_SIZE}-byte DCAL.BIN, got {len(blob)} bytes")
+        raise ValueError(f"Expected {DCAL_FILE_SIZE}-byte DCL2 v2 DCAL.BIN, got {len(blob)} bytes")
     magic, ver, size, crc = struct.unpack_from("<4I", blob, 0)
     if magic != DCAL_FILE_MAGIC or ver != DCAL_FILE_VERSION or size != DCAL_FILE_SIZE:
-        raise ValueError("Invalid DCAL.BIN header")
+        raise ValueError("Invalid DCL2 v2 DCAL.BIN header")
     if (zlib.crc32(blob[16:]) & 0xFFFFFFFF) != crc:
         raise ValueError("DCAL.BIN CRC32 mismatch")
-    lcd = blob[32:372]
+    lcd = blob[32 : 32 + DCAL_PROFILE_SIZE]
+    flags = struct.unpack_from("<I", lcd, 0)[0]
     gain_q8 = list(struct.unpack_from("<3H", lcd, 4))
     mtx2_q9 = list(struct.unpack_from("<9h", lcd, 10))
     gamma_q10 = [list(struct.unpack_from("<49H", lcd, 28 + c * 98)) for c in range(3)]
     name = lcd[324:340].split(b"\x00", 1)[0].decode("ascii", errors="ignore")
-    return gain_q8, mtx2_q9, gamma_q10, name
+    return {
+        "flags": flags,
+        "gain_q8": gain_q8,
+        "mtx2_q9": mtx2_q9,
+        "gamma_q10": gamma_q10,
+        "name": name,
+        "chroma4q": bytes(lcd[340:372]),
+        "enh_en": int(lcd[372]),
+        "enh8": bytes(lcd[373:381]),
+        "dsi_wrcabc": int(lcd[381]),
+    }
+
+
+def decode_dcal_bin(path: Path) -> tuple[list[int], list[int], list[list[int]], str]:
+    d = decode_dcal_bin_full(path)
+    return d["gain_q8"], d["mtx2_q9"], d["gamma_q10"], d["name"]
 
 
 # ---------------------------------------------------------------------------
@@ -373,7 +448,13 @@ def solve_decoupled_mtx2(L_map: dict[int, list[float]], Mn: dict[int, list[float
     return mtx_q9
 
 
-def solve_open_loop(json_path: Path, out_path: Path, name: str) -> None:
+def solve_open_loop(
+    json_path: Path,
+    out_path: Path,
+    name: str,
+    extra_flags: int = 0,
+    dsi_wrcabc: int = 0,
+) -> None:
     _, lcd_map, common, L_map, Mn, _, _, _, _ = load_contact_json(json_path)
 
     # 1. Pre-gamma coarse Gain from #9 White_100 (capped <= 256)
@@ -412,20 +493,30 @@ def solve_open_loop(json_path: Path, out_path: Path, name: str) -> None:
     # 3. Luminance-decoupled pure-chromaticity MTX2 (strict row sums == 512)
     mtx2_q9 = solve_decoupled_mtx2(L_map, Mn)
 
-    blob = encode_dcal_bin(gain_q8, mtx2_q9, gamma_q10, name)
+    flags = DCAL_F_ENABLE | DCAL_F_MTX2 | DCAL_F_GAMMA_SCALE | DCAL_F_GAIN | extra_flags
+    blob = encode_dcal_bin(gain_q8, mtx2_q9, gamma_q10, name, flags=flags, dsi_wrcabc=dsi_wrcabc)
     out_path.write_bytes(blob)
     crc = struct.unpack_from("<I", blob, 12)[0]
     sha = hashlib.sha256(blob).hexdigest()[:16]
-    print(f"Generated 1-shot DCAL.BIN -> {out_path}")
-    print(f"  Size={len(blob)} B | Name={name} | CRC32=0x{crc:08x} | SHA256={sha}...")
+    print(f"Generated 1-shot DCAL.BIN (DCL2 v2) -> {out_path}")
+    print(f"  Size={len(blob)} B | Name={name} | Flags=0x{flags:03x} | CRC32=0x{crc:08x} | SHA256={sha}...")
     print(f"  gain_q8={gain_q8}")
     print(f"  mtx2_q9={[mtx2_q9[0:3], mtx2_q9[3:6], mtx2_q9[6:9]]}")
     for c, ch in enumerate("RGB"):
         print(f"  gamma {ch}[32..40]={gamma_q10[c][32:41]}")
 
 
-def solve_refine(json_path: Path, prev_bin: Path, out_path: Path, name: str, damping: float = 0.85) -> None:
-    gain_q8, mtx2_q9, prev_gam, prev_name = decode_dcal_bin(prev_bin)
+def solve_refine(
+    json_path: Path,
+    prev_bin: Path,
+    out_path: Path,
+    name: str,
+    damping: float = 0.85,
+    extra_flags: int = 0,
+    dsi_wrcabc: int | None = None,
+) -> None:
+    prev = decode_dcal_bin_full(prev_bin)
+    gain_q8, mtx2_q9, prev_gam, prev_name = prev["gain_q8"], prev["mtx2_q9"], prev["gamma_q10"], prev["name"]
     _, lcd_map, common, L_map, Mn, _, _, _, _ = load_contact_json(json_path)
 
     gray_ids = [
@@ -452,32 +543,66 @@ def solve_refine(json_path: Path, prev_bin: Path, out_path: Path, name: str, dam
         row.extend([row[NODE_WHITE]] * (49 - len(row)))
         new_gam.append(row)
 
-    blob = encode_dcal_bin(gain_q8, mtx2_q9, new_gam, name)
+    v2_mask = DCAL_F_CHROMA4Q_BYPASS | DCAL_F_CHROMA4Q_CUSTOM | DCAL_F_ENH8_BYPASS | DCAL_F_ENH8_CUSTOM | DCAL_F_DSI_WRCABC
+    preserved_v2 = prev["flags"] & v2_mask
+    if extra_flags & DCAL_F_CHROMA4Q_BYPASS:
+        preserved_v2 &= ~DCAL_F_CHROMA4Q_CUSTOM
+    if extra_flags & DCAL_F_ENH8_BYPASS:
+        preserved_v2 &= ~DCAL_F_ENH8_CUSTOM
+    flags = DCAL_F_ENABLE | DCAL_F_MTX2 | DCAL_F_GAMMA_SCALE | DCAL_F_GAIN | preserved_v2 | extra_flags
+    eff_dsi = prev["dsi_wrcabc"] if dsi_wrcabc is None else dsi_wrcabc
+    blob = encode_dcal_bin(
+        gain_q8,
+        mtx2_q9,
+        new_gam,
+        name,
+        flags=flags,
+        chroma4q=prev["chroma4q"],
+        enh_en=prev["enh_en"],
+        enh8=prev["enh8"],
+        dsi_wrcabc=eff_dsi,
+    )
     out_path.write_bytes(blob)
     crc = struct.unpack_from("<I", blob, 12)[0]
     sha = hashlib.sha256(blob).hexdigest()[:16]
-    print(f"Refined DCAL.BIN ({prev_name} -> {name}) -> {out_path}")
-    print(f"  Size={len(blob)} B | CRC32=0x{crc:08x} | SHA256={sha}...")
+    print(f"Refined DCAL.BIN (DCL2 v2, {prev_name} -> {name}) -> {out_path}")
+    print(f"  Size={len(blob)} B | Flags=0x{flags:03x} | CRC32=0x{crc:08x} | SHA256={sha}...")
     print(f"  gain_q8={gain_q8} | mtx2_q9={[mtx2_q9[0:3], mtx2_q9[3:6], mtx2_q9[6:9]]}")
     for c, ch in enumerate("RGB"):
         print(f"  gamma {ch}[32..40]={new_gam[c][32:41]}")
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Sony A7R5 4.81 Contact-Mode Hardware LCD Calibration Solver")
+    ap = argparse.ArgumentParser(description="Sony A7R5 4.82 Contact-Mode Hardware LCD Calibration Solver (DCL2 v2)")
     ap.add_argument("input", type=Path, help="DCAL_CONTACT_*.json exported from DisplayCalCam")
     ap.add_argument("-o", "--out", type=Path, default=Path("DCAL.BIN"), help="Output DCAL.BIN path")
     ap.add_argument("--name", default="R5_5X_CAL", help="Profile name inside DCAL.BIN (max 15 ASCII chars)")
     ap.add_argument("--refine", type=Path, default=None, help="Existing DCAL.BIN for 2nd-round closed-loop refinement")
     ap.add_argument("--verify", action="store_true", help="Evaluate Full ΔE00, Pure Chromaticity ΔE00, and Δu'v'")
+    ap.add_argument("--bypass-chroma4q", action="store_true", help="Bypass VPH P1 0xba578c 4-quadrant YCbCr chroma matrix")
+    ap.add_argument("--bypass-enh8", action="store_true", help="Bypass VPH P1 0xba58f8/0xba590e nonlinear enhancer")
+    ap.add_argument("--dsi-wrcabc", type=lambda s: int(s, 0), default=None, help="Send ILI7807 MIPI DSI DCS 0x55 value (e.g. 0x00)")
+    ap.add_argument("--bypass-all3", action="store_true", help="Enable all 3 v2 bypasses (chroma4q + enh8 + DSI 0x55=0x00)")
     args = ap.parse_args()
+
+    if args.dsi_wrcabc is not None and not (0 <= args.dsi_wrcabc <= 255):
+        raise SystemExit(f"--dsi-wrcabc must be in 0..255, got {args.dsi_wrcabc}")
+    extra_flags = 0
+    dsi_val: int | None = None
+    if args.bypass_all3 or args.bypass_chroma4q:
+        extra_flags |= DCAL_F_CHROMA4Q_BYPASS
+    if args.bypass_all3 or args.bypass_enh8:
+        extra_flags |= DCAL_F_ENH8_BYPASS
+    if args.bypass_all3 or args.dsi_wrcabc is not None:
+        extra_flags |= DCAL_F_DSI_WRCABC
+        dsi_val = 0 if args.dsi_wrcabc is None else args.dsi_wrcabc
 
     if args.verify:
         verify_contact_json(args.input)
     elif args.refine is not None:
-        solve_refine(args.input, args.refine, args.out, args.name)
+        solve_refine(args.input, args.refine, args.out, args.name, extra_flags=extra_flags, dsi_wrcabc=dsi_val)
     else:
-        solve_open_loop(args.input, args.out, args.name)
+        solve_open_loop(args.input, args.out, args.name, extra_flags=extra_flags, dsi_wrcabc=0 if dsi_val is None else dsi_val)
 
 
 if __name__ == "__main__":

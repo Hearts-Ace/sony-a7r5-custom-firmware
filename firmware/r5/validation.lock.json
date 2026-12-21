@@ -1,12 +1,12 @@
 {
-  "version": "4.81",
+  "version": "4.82",
   "release_status": "unverified_candidate",
   "passed": false,
   "offline_only": true,
   "device_acceptance_tested": false,
   "components": {
-    "AP": "789eb1138fd8d06f4646a68a063f33900013b2ebbc050466266d6a4046caf1a4",
-    "CP": "be2a2430d55dd8db3f768bfc980bebdb12083f1f9a6f29e1b716a33658846cc0",
+    "AP": "6aeba9893afb064ec0b6bc99f242a90a57fae8eafe1444051f578eafd2cf8ae1",
+    "CP": "6d2a3b82864556c0461698150e9ca22c72b396b739865f588227607118b06d3d",
     "AVCAM": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594",
     "MPR": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
   },
@@ -226,6 +226,7 @@
     "4.79 fix3 终审回归修复（CP 逐字节不变）：AP 新增 g_lens_known 标志，仅在收到首次有效 LWB_OP_LENS_NOTIFY 后才允许 service() 自动清零已保存的开状态并写回 eMMC，防止冷启动首个 tick 永久抹除 LENSWB_CFG.BIN=1；仅在 lwb_store_begin() 成功后置 g_boot_done=1；移除 boot() 中跨线程非原子写 g_query_ticks=0。",
     "4.79 fix4 over-defense cleanup: single-open boot + 2.5s media wait cap, zero-stack wfm2_cp_on_lens_wb (removed lwb_active_crc & per-frame FNV), removed page-cache readback verify, removed g_lens_known/after_rx fallback, collapsed menu_commit & single rx_overflow requery.",
     "4.80: fix r5_lenswb_boot SD open (direct r5_native_fsys_open A:/LENSWB.BIN instead of R5NATIVE.BIN-only adapter), rename menu to 副厂矫正, and move 0x638 into 镜头补偿 submenu (0x0585ad88) right below 失真补偿 (0xba).",
-    "4.81: add LCD-only VPH P1 hardware display calibration (712B DCL2 root DCAL.BIN cold-boot SD import, 0-byte clears, native menu 0x639 屏幕校色 in Group 0x38 设置->取景器/显示屏, 3 VPH P1 hooks via 0x00bef1e0..0x00bef1f8, 8 KiB CP RX + 4 KiB RW, EVF 100% factory passthrough); offline-verified, pending on-camera acceptance."
+    "4.81: add LCD-only VPH P1 hardware display calibration (712B DCL2 root DCAL.BIN cold-boot SD import, 0-byte clears, native menu 0x639 屏幕校色 in Group 0x38 设置->取景器/显示屏, 3 VPH P1 hooks via 0x00bef1e0..0x00bef1f8, 8 KiB CP RX + 4 KiB RW, EVF 100% factory passthrough); offline-verified, pending on-camera acceptance.",
+    "4.82: upgrade DCAL.BIN to 800B DCL2 v2 adding 3 new LCD calibration/bypass controls: VPH P1 32B dual 4-quadrant YCbCr chroma (0x00530846 -> 0x00ba578c), VPH P1 1+8B nonlinear enhancer (0x00530432/0x0053043a -> 0x00ba58f8/0x00ba590e), and ILI7807 MIPI DSI DCS 0x55 WRCABC override (0x007055e2), via 6 veneers at 0x00bef1c8..0x00bef1f8; offline-verified, pending on-camera acceptance."
   ]
 }

@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "version": "4.82",
+  "stage": "all",
+  "source_lock_sha256": "01ef0f5892e00b3afaaf87fb3e5756ae1bb01d827bb58eef3e3a075cc809037a",
+  "source_files": 224,
+  "components": {
+    "AP": {
+      "path": "ap/appFw.so",
+      "bytes": 97583104,
+      "sha256": "6aeba9893afb064ec0b6bc99f242a90a57fae8eafe1444051f578eafd2cf8ae1"
+    },
+    "CP": {
+      "path": "cp/cpapp-b.bin",
+      "bytes": 17617008,
+      "sha256": "6d2a3b82864556c0461698150e9ca22c72b396b739865f588227607118b06d3d"
+    },
+    "AVCAM": {
+      "path": "retained/avcam/av-cam.bin",
+      "bytes": 12959384,
+      "sha256": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594"
+    },
+    "MPR": {
+      "path": "retained/mpr/libmpr.so",
+      "bytes": 3607404,
+      "sha256": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
+    }
+  },
+  "partition_manifest": "partitions-build/build.json",
+  "package": {
+    "path": "package/BODYDATA.DAT",
+    "bytes": 754525608,
+    "sha256": "011a461af56186645fa519b648badc81fa3a0c56ae49f4523010b2a1a6574a55"
+  },
+  "validation_receipt_sha256": "644823ab5064d68d5b93fd35119375ad6ac7045c04576f98692d046bd62706f1",
+  "release_status": "unverified_candidate",
+  "previous_custom_firmware_input": false,
+  "camera_io": false,
+  "device_acceptance_tested": false,
+  "summary": "4.82: DCL2 v2 800B LCD hardware calibration (adds VPH P1 32B 4-quadrant YCbCr chroma 0xba578c, 1+8B nonlinear enhancer 0xba58f8/0xba590e, and ILI7807 MIPI DSI DCS 0x55 override via 0x7055e2 with atomic dsi_applied_gen dedup; 6 VPH P1 hooks via 0x00bef1c8..0x00bef1f8; EVF 100% factory passthrough), LensWB auto-resume across native/unmatched lens swaps and idle-poll gating, plus Info & Level (0x0446) electronic level overlay on All-Info, No-Info, Histogram, and Waveform views (LCD+EVF); offline-verified, pending on-camera acceptance."
+}

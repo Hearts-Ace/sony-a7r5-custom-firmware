@@ -564,11 +564,9 @@ void r5_lenswb_service(void) {
         STORE(&g_lens_has_model, has_lens ? 1u : 0u);
         STORE(&g_lens_matched, matched);
         STORE(&g_lens_crc, crc);
-        if (!matched && __atomic_exchange_n(&g_menu_on, 0u, __ATOMIC_ACQ_REL) != 0u) {
-            /* Grayed out: reset switch to Off and persist to eMMC. */
-            STORE(&g_cfg_dirty, 1u);
-            __atomic_fetch_add(&g_revision, 1u, __ATOMIC_RELEASE);
-        }
+        /* Preserve g_menu_on across native/unmatched lens swaps so re-mounting a calibrated
+         * 3rd-party lens automatically re-activates LensWB; native lenses stay safely disabled
+         * via r5_lenswb_menu_blocked() and send_set_wb() (which gates on g_lens_matched). */
         if (prev_has != (has_lens ? 1u : 0u) || prev_matched != matched || prev_crc != crc) {
             __atomic_fetch_add(&g_revision, 1u, __ATOMIC_RELEASE);
         }
@@ -590,13 +588,15 @@ void r5_lenswb_service(void) {
         send_set_wb();
     }
 
-    /* 4. Immediate boot/wake force query + gentle ~1s change-only hot-swap poll. */
-    if (__atomic_exchange_n(&g_need_query, 0u, __ATOMIC_ACQ_REL)) {
-        g_query_ticks = 0u;
-        send_query_lens(1u);
-    } else if (++g_query_ticks >= 10u) {
-        g_query_ticks = 0u;
-        send_query_lens(0u);
+    /* 4. Immediate boot/wake force query + gentle ~1s change-only hot-swap poll (only when table loaded). */
+    if (LOAD(&g_table_valid)) {
+        if (__atomic_exchange_n(&g_need_query, 0u, __ATOMIC_ACQ_REL)) {
+            g_query_ticks = 0u;
+            send_query_lens(1u);
+        } else if (++g_query_ticks >= 10u) {
+            g_query_ticks = 0u;
+            send_query_lens(0u);
+        }
     }
 }
 
