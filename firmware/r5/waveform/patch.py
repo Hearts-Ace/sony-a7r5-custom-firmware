@@ -93,6 +93,10 @@ AP_REQUIRED_SYMBOLS = (
     'wfm2_text_hook',
     'wfm2_lcd_hist_disp_hook',
     'wfm2_evf_hist_disp_hook',
+    'wfm2_lcd_allinfo_disp_hook',
+    'wfm2_evf_allinfo_disp_hook',
+    'wfm2_lcd_noinfo_disp_hook',
+    'wfm2_evf_noinfo_disp_hook',
     'wfm2_ap_on_notify',
     'wfm2_ap_setup_entry',
     'wfm2_ap_update_entry',
@@ -146,6 +150,10 @@ AP_HOOKS = (
     (0x018466d4, 'wfm2_ap_update_entry', False, '010841f9', 'vhd_update'),
     (0x02146210, 'wfm2_lcd_hist_disp_hook', False, '0100018b', 'lcd_hist_disp_level'),
     (0x02156e64, 'wfm2_evf_hist_disp_hook', False, '010c018b', 'evf_hist_disp_level'),
+    (0x021461c0, 'wfm2_lcd_allinfo_disp_hook', False, '02686138', 'lcd_allinfo_disp_level'),
+    (0x02156e40, 'wfm2_evf_allinfo_disp_hook', False, '21f07dd3', 'evf_allinfo_disp_level'),
+    (0x021461d8, 'wfm2_lcd_noinfo_disp_hook', False, '0100018b', 'lcd_noinfo_disp_level'),
+    (0x02156e4c, 'wfm2_evf_noinfo_disp_hook', False, '010c018b', 'evf_noinfo_disp_level'),
 )
 
 NATIVE_CP = {

@@ -324,9 +324,9 @@ const char *wfm2_lookup_menu_text(uint32_t idx) {
             case 1u: return "开启后使用实时测光波形图替换取景直方图显示。";
             case 2u: return "以实时曝光波形图替代取景直方图显示。";
             case 3u: return "保持原厂直方图显示样式。";
-            case 4u: return "直方图水平线";
-            case 5u: return "开启后在直方图和波形图取景界面同时显示电子水平仪。";
-            case 6u: return "在直方图和波形图界面叠加显示电子水平仪。";
+            case 4u: return "信息与水平仪";
+            case 5u: return "开启后在全部信息、无信息、直方图和波形图界面同时显示电子水平仪。";
+            case 6u: return "在全部信息、无信息、直方图和波形图界面叠加显示电子水平仪。";
             default: return "仅在水平仪显示模式下显示电子水平仪。";
         }
     }
@@ -336,9 +336,9 @@ const char *wfm2_lookup_menu_text(uint32_t idx) {
             case 1u: return "開啟後使用即時測光波形圖替換取景直方圖顯示。";
             case 2u: return "以即時曝光波形圖替代取景直方圖顯示。";
             case 3u: return "保持原廠直方圖顯示樣式。";
-            case 4u: return "直方圖水平線";
-            case 5u: return "開啟後在直方圖和波形圖取景介面同時顯示電子水平儀。";
-            case 6u: return "在直方圖和波形圖介面疊加顯示電子水平儀。";
+            case 4u: return "資訊與水平儀";
+            case 5u: return "開啟後在全部資訊、無資訊、直方圖和波形圖介面同時顯示電子水平儀。";
+            case 6u: return "在全部資訊、無資訊、直方圖和波形圖介面疊加顯示電子水平儀。";
             default: return "僅在水平儀顯示模式下顯示電子水平儀。";
         }
     }
@@ -348,9 +348,9 @@ const char *wfm2_lookup_menu_text(uint32_t idx) {
             case 1u: return "ライブビューのヒストグラムを波形モニター表示に切り替えます。";
             case 2u: return "ヒストグラムの代わりに波形モニターを表示します。";
             case 3u: return "標準のヒストグラムを表示します。";
-            case 4u: return "ヒストグラム水準器";
-            case 5u: return "ヒストグラム／波形モニター表示時に電子水準器を同時表示します。";
-            case 6u: return "ヒストグラムおよび波形モニター画面に電子水準器を重ねて表示します。";
+            case 4u: return "情報と水準器";
+            case 5u: return "全情報・情報なし・ヒストグラム・波形モニター画面に電子水準器を表示します。";
+            case 6u: return "全情報・情報なし・ヒストグラム・波形モニター画面に電子水準器を重ねて表示します。";
             default: return "電子水準器は水準器表示モードでのみ表示します。";
         }
     }
@@ -359,9 +359,9 @@ const char *wfm2_lookup_menu_text(uint32_t idx) {
         case 1u: return "Replaces the Live View histogram with a real-time exposure waveform.";
         case 2u: return "Displays the real-time exposure waveform instead of the histogram.";
         case 3u: return "Displays the standard camera histogram.";
-        case 4u: return "Level on Histogram";
-        case 5u: return "Displays the digital level gauge together with the histogram and waveform.";
-        case 6u: return "Overlays the digital level gauge on both histogram and waveform views.";
+        case 4u: return "Info & Level";
+        case 5u: return "Displays the digital level gauge on All Info, No Info, Histogram, and Waveform views.";
+        case 6u: return "Overlays the digital level gauge on All Info, No Info, Histogram, and Waveform views.";
         default: return "Shows the digital level gauge only in level display mode.";
     }
 }
