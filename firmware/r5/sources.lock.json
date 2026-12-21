@@ -1,5 +1,5 @@
 {
-  "README.md": "f19d64643dd9623bbc04908b18cec2a6def57bb677ef1ff76816c6c7b4469038",
+  "README.md": "f27d2f1beb2193424915e338b922a58b86cbf3663ef1b259cc285930c677863d",
   "af_port/af_overlay.py": "160699456a3bbda3bc77f6928405a1b331442bbe9a831d19fcc732aacc841114",
   "af_port/apply_af.py": "c711e9154321d5eabcf40e3fe29a2a3b4a0c77c0f866073081b7e3d1d6136529",
   "ap/README.md": "6fd653ef7e2c1efd884dadbfcf9166f64d0f933a131da4655e616fec090b100b",
@@ -215,8 +215,8 @@
   "tools/lenswb/generate_chart.py": "3656872c64c0a323872ecf1e411133b40441cbf33c49093e997474162870d0de",
   "tools/lenswb/lenswb_chart_4patch_a4.svg": "074e7828cc7c54b5b54eda0461d670f9972c06e0ecd001e18dc74435124a17de",
   "tools/lenswb/lenswb_chart_4patch_a4_300dpi.png": "a3a9b38ee2a9c93b0e6e89cdffa8ad9d86f7a863fbbf29232e93cc095eb55e51",
-  "tools/lenswb/lenswb_tool.py": "6ae6a516deab8cd0bb5d4cc09cceb06801bc98bcf73696cd4df768feb2d6543f",
-  "tools/lenswb/test_lenswb_tool.py": "ae369391bb7fd988d85608386c56b9d6fc3193083e14d6ea61ab27fd30dbaec5",
+  "tools/lenswb/lenswb_tool.py": "875205cee455a91e6674b92f6a7163d17833b4a315b952f313e5e94fb963e372",
+  "tools/lenswb/test_lenswb_tool.py": "cecb1f64e51319fc4be6a09b0a3aefc320c99dd0282928fce4c30fd72525f448",
   "validation.lock.json": "f038b0423985a12acc91492167e431073ee63511e0941bc8e4de46471f15e77e",
   "waveform/apply_waveform.py": "55dd26d46728c66aec7ab0fce854a98300406b701e832d5be3d50e72293c0e0e",
   "waveform/patch.py": "2df05022c925371de014fed0b15e67f2e37e4a46b8567a234d07ed024ea39955",

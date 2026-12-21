@@ -1,8 +1,8 @@
-# 当前发布范围：R5 4.80 候选
+# 当前发布范围：R5 4.81 候选
 
-当前固件发布包含 4.80 源码、构建配方、离线验证摘要，以及副厂镜头白平衡校准色卡与实测校准文件（`lenswb/`）。固件 DAT 在本地构建。
+当前固件发布包含 4.81 源码、构建配方、离线验证摘要，副厂镜头白平衡校准色卡与实测校准文件（`lenswb/`），以及 LCD 屏幕硬件校色套件（`tools/display-cal-cam/`）。固件 DAT 在本地构建。
 
-firmware/r5/为完整 4.80 候选源码，唯一build.py入口，基础配方包含在 build_support 中。原厂R5 4.00输入、A7CR 2.01 供体与签名材料由使用者自备，不依赖本地研究目录或旧版产物。源码映射与验证见publication/4.80/。
+firmware/r5/为完整 4.81 候选源码，唯一build.py入口，基础配方包含在 build_support 中。原厂R5 4.00输入、A7CR 2.01 供体与签名材料由使用者自备，不依赖本地研究目录或旧版产物。源码映射与验证见publication/4.81/。
 
 lenswb/包含 4 块白平衡校准色卡（A4 300 DPI PNG 与矢量 SVG）以及已实机验证的唯卓仕 35mm F1.2 LAB（`Viltrox AF 35/1.2 LAB FE`，`R_Q8=250 / B_Q8=270`）校准文件 `LENSWB.BIN`。校准求解脚本位于 `firmware/r5/tools/lenswb/lenswb_tool.py`。
 

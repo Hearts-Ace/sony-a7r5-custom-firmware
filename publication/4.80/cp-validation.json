@@ -1,9 +1,0 @@
-{
-  "version": "4.80",
-  "sha256": "ffaba1a57ff7a8af280507f771c3a437665801817692e075107fb82e96332d28",
-  "bytes": 17617008,
-  "stock_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
-  "reverse_to_stock_recipe_exact": true,
-  "reverse_to_original_stock_exact": true,
-  "device_acceptance_tested": true
-}

@@ -1,14 +1,15 @@
-# Sony A7R V / R5 自定义固件 4.80 候选
+# Sony A7R V / R5 自定义固件 4.81 候选
 
 **[打开在线滤镜与声音资源库（Pages）](https://hearts-ace.github.io/sony-a7r5-custom-firmware/)**
 
 [R5 滤镜](https://hearts-ace.github.io/sony-a7r5-custom-firmware/#filters) · [C2 滤镜](https://hearts-ace.github.io/sony-a7r5-custom-firmware/#c2) · [M4 滤镜](https://hearts-ace.github.io/sony-a7r5-custom-firmware/#m4) · [快门声音](https://hearts-ace.github.io/sony-a7r5-custom-firmware/#audio)
 
-4.80 为当前唯一固件构建，基于官方 R5 4.00，保留自定义滤镜（30 槽，支持相机+录像叠标与 Fn 24 槽跨版本保持）、FL2/FL3、全 12 区域 GL 模板 R6 ST 三光源（B+A1+A2）、声音、Fn、比例与裁切、实时曝光波形图 V2（`waveform-display-v2`，支持竖拍方向同步及「显示选项」内的「直方图水平线」叠加开关）、A7CR 2.01 AI Auto 主体识别与 A 口 LA-EA5 / 副厂镜头 AF 兼容过滤解除，并新增 **副厂矫正（分镜头白平衡校准）**（位于 **镜头补偿 → 失真补偿下方 → 副厂矫正**，冷启动从 SD 卡根目录导入 `LENSWB.BIN` 写入 eMMC，支持最多 10 支镜头按 EXIF 型号精确匹配与实时开/关）。
+4.81 为当前唯一固件构建，基于官方 R5 4.00，保留自定义滤镜（30 槽，支持相机+录像叠标与 Fn 24 槽跨版本保持）、FL2/FL3、全 12 区域 GL 模板 R6 ST 三光源（B+A1+A2）、声音、Fn、比例与裁切、实时曝光波形图 V2（`waveform-display-v2`，支持竖拍方向同步及「显示选项」内的「直方图水平线」叠加开关）、A7CR 2.01 AI Auto 主体识别与 A 口 LA-EA5 / 副厂镜头 AF 兼容过滤解除、**副厂矫正（分镜头白平衡校准）**（位于 **镜头补偿 → 失真补偿下方 → 副厂矫正**，冷启动从 SD 卡根目录导入 `LENSWB.BIN` 写入 eMMC），并新增 **LCD 屏幕硬件校色（`DCAL.BIN`）**（位于 **设置 → 取景器/显示屏 → 屏幕校色**，冷启动从 SD 卡根目录导入 712 字节 `DCL2` 格式 `DCAL.BIN` 写入 eMMC，驱动 BIONZ XR VPH P1 硬件显示管线，EVF 保持 100% 原厂直通）。
 
 - [Modified-cable quick start (English) and RP2040 firmware](docs/MODIFIED_CABLE_QUICKSTART.en.md)
 - [完整源码与唯一构建入口](firmware/r5/README.md)
-- [4.80 验证摘要](publication/4.80/validation.json) · [4.80 源码锁](firmware/r5/sources.lock.json)
+- [4.81 验证摘要](publication/4.81/validation.json) · [4.81 源码锁](firmware/r5/sources.lock.json)
+- [LCD 屏幕贴屏校色套件 `DisplayCalCam`](tools/display-cal-cam/README.md) · [A7R5 LCD 物理特性与标定文档](tools/display-cal-cam/R5_LCD_PHYSICS_AND_CALIBRATION.md)
 - [副厂镜头白平衡校准文件与四色块色卡](lenswb/README.md) · [唯卓仕 35/1.2 LAB 校准文件 `LENSWB.BIN`](lenswb/LENSWB.BIN) · [四色块色卡 PNG](lenswb/lenswb_chart_4patch_a4_300dpi.png) · [四色块色卡 SVG](lenswb/lenswb_chart_4patch_a4.svg)
 - [六槽回读与解放工具](tools/r5-slots/README.md)
 - 在线资源库支持 R5 选择滤镜并下载整合 BIN，C2/M4 单滤镜下载，以及快门声试听、下载与转换。

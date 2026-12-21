@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "version": "4.81",
+  "stage": "all",
+  "source_lock_sha256": "67894f3333680dda2e2b6e8d02005684242c8fe3a04e14f03fc51703749a0c7d",
+  "source_files": 229,
+  "components": {
+    "AP": {
+      "path": "ap/appFw.so",
+      "bytes": 97583104,
+      "sha256": "789eb1138fd8d06f4646a68a063f33900013b2ebbc050466266d6a4046caf1a4"
+    },
+    "CP": {
+      "path": "cp/cpapp-b.bin",
+      "bytes": 17617008,
+      "sha256": "be2a2430d55dd8db3f768bfc980bebdb12083f1f9a6f29e1b716a33658846cc0"
+    },
+    "AVCAM": {
+      "path": "retained/avcam/av-cam.bin",
+      "bytes": 12959384,
+      "sha256": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594"
+    },
+    "MPR": {
+      "path": "retained/mpr/libmpr.so",
+      "bytes": 3607404,
+      "sha256": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
+    }
+  },
+  "partition_manifest": "partitions-build/build.json",
+  "package": {
+    "path": "package/BODYDATA.DAT",
+    "bytes": 754525608,
+    "sha256": "8650ad2807d920b18854075a88a6ea484a95946c9bea1801d2245acfd21bcc50"
+  },
+  "validation_receipt_sha256": "f038b0423985a12acc91492167e431073ee63511e0941bc8e4de46471f15e77e",
+  "release_status": "unverified_candidate",
+  "previous_custom_firmware_input": false,
+  "camera_io": false,
+  "device_acceptance_tested": false,
+  "summary": "4.81: add LCD-only VPH P1 hardware display calibration (712B DCL2 root DCAL.BIN cold-boot SD import, 0-byte clears, native menu 0x639 屏幕校色 in Group 0x38 设置->取景器/显示屏, 3 VPH P1 hooks via 0x00bef1e0..0x00bef1f8, 8 KiB CP RX + 4 KiB RW, EVF 100% factory passthrough); offline-verified, pending on-camera acceptance."
+}
