@@ -588,13 +588,15 @@ void r5_lenswb_service(void) {
         send_set_wb();
     }
 
-    /* 4. Immediate boot/wake force query + gentle ~1s change-only hot-swap poll. */
-    if (__atomic_exchange_n(&g_need_query, 0u, __ATOMIC_ACQ_REL)) {
-        g_query_ticks = 0u;
-        send_query_lens(1u);
-    } else if (++g_query_ticks >= 10u) {
-        g_query_ticks = 0u;
-        send_query_lens(0u);
+    /* 4. Immediate boot/wake force query + gentle ~1s change-only hot-swap poll (only when table loaded). */
+    if (LOAD(&g_table_valid)) {
+        if (__atomic_exchange_n(&g_need_query, 0u, __ATOMIC_ACQ_REL)) {
+            g_query_ticks = 0u;
+            send_query_lens(1u);
+        } else if (++g_query_ticks >= 10u) {
+            g_query_ticks = 0u;
+            send_query_lens(0u);
+        }
     }
 }
 
