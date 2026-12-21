@@ -123,3 +123,14 @@
 | **白场 100% (`#9`)** | 4.46 → **0.40** (-91.0%) | 4.44 → **0.40** (-91.0%) | 0.0056 → **0.0003** |
 | **自然色 3 块（天空蓝/肤色/草绿）** | 3.08 → **0.98** (-68.2%) | 2.36 → **0.99** (-58.1%) | 0.0085 → **0.0035** |
 | **仅 6 非加性色块（RGBCMY）** | 7.51 → **7.15** (-4.8%) | 3.98 → **3.25** (-18.3%) | 0.0249 → **0.0227** |
+
+---
+
+## 5. 参考资料与公开来源
+
+1. **Sony ILCE-7RM5 官方规格书**：3.15" (3.2-type) TFT，`2,095,104 dots` — [Sony USA](https://www.sony.com/electronics/support/e-mount-body-ilce-7-series/ilce-7rm5/specifications)
+2. **JDI 数码相机专用液晶模组（WhiteMagic / WhiteMagic PRO）** — [JDI 产品技术页](https://www.j-display.com/product_tech/digitalcamera.html) / [2026-11 新闻稿](https://www.j-display.com/news/release/detail/20261104092013.html)
+3. **JDI `3.15 英寸 / 1024×682 / 390 ppi` 规格报道** — [Dempa Times (2026-11-06)](https://www.dempa-times.co.jp/appliances/61061/) / [MONOist (2026-11-06)](https://monoist.itmedia.co.jp/mn/articles/2611/06/news044.html)
+4. **HSV 饱和度乘性白光增益建模（2026）**：*Image Vividness Changes due to White-Boosting on WOLED Display* — [ResearchGate](https://www.researchgate.net/publication/413985060_Image_Vividness_Changes_due_to_White-Boosting_on_WOLED_Display)
+5. **非加性显示色域体积与白光/黄光增益研究（2020）** — [ResearchGate](https://www.researchgate.net/publication/341947066_Measuring_the_color_capability_of_modern_display_systems) / [Information Display PDF](https://research.chalmers.se/publication/519398/file/519398_Fulltext.pdf)
+6. **RGBWY / RGW 黄光提取与扩展 HSV 文献** — [ASRJETS 2019 PDF](https://asrjetsjournal.org/American_Scientific_Journal/article/download/5384/2010/16090) / [JOSK 2014 (Semantic Scholar)](https://www.semanticscholar.org/paper/An-RGB-to-RGBY-Color-Conversion-Algorithm-for-Using-Hong-Kwon/550393c7869bd89fa609b846c47b5434aea5f7b9)
