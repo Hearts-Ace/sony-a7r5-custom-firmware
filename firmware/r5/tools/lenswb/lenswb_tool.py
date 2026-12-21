@@ -494,8 +494,8 @@ def solve_lens_wb(ref_frame: RawFrame, tgt_frame: RawFrame,
         'lens_b_q8': lens_b_q8,
         'lens_r_exact': round(lens_r_exact, 3),
         'lens_b_exact': round(lens_b_exact, 3),
-        'wb_gain_r_mul': round(256.0 / lens_r_q8, 4),
-        'wb_gain_b_mul': round(256.0 / lens_b_q8, 4),
+        'wb_gain_r_mul': round(lens_r_q8 / 256.0, 4),
+        'wb_gain_b_mul': round(lens_b_q8 / 256.0, 4),
         'ref_bbox': list(ref_bbox),
         'tgt_bbox': list(tgt_bbox),
         'patches_check': rgb_check,
@@ -571,7 +571,7 @@ def cmd_inspect(args: argparse.Namespace) -> None:
     entries = decode_lenswb_bin(data)
     print(f'{args.bin}: VALID LWBC v1 ({len(data)} B, {len(entries)}/{LWB_MAX_ENTRIES} entries)')
     for i, e in enumerate(entries, 1):
-        print(f'  [{i:2d}] {e.lens_model!r:40s}  R_Q8={e.lens_r_q8:3d} (WB x{256.0/e.lens_r_q8:.4f})  B_Q8={e.lens_b_q8:3d} (WB x{256.0/e.lens_b_q8:.4f})')
+        print(f'  [{i:2d}] {e.lens_model!r:40s}  R_Q8={e.lens_r_q8:3d} (WB x{e.lens_r_q8/256.0:.4f})  B_Q8={e.lens_b_q8:3d} (WB x{e.lens_b_q8/256.0:.4f})')
 
 
 def main() -> None:

@@ -124,3 +124,36 @@ dcal_cp_gamma_hook:
     mov     r2, r4
     bl      dcal_cp_on_gamma
     pop     {r4, pc}
+
+/* 10. 4.82 VPH P1 32B 4-quadrant YCbCr Chroma hook at 0x00530846 (BL 0x00ba578c(r0=c32, r1=phys_ch), r5=logical_disp) */
+.section .text.dcal_cp_chroma4q_hook, "ax", %progbits
+.balign 4
+.global dcal_cp_chroma4q_hook
+.thumb_func
+dcal_cp_chroma4q_hook:
+    push    {r4, lr}
+    mov     r2, r5
+    bl      dcal_cp_on_chroma4q
+    pop     {r4, pc}
+
+/* 11. 4.82 VPH P1 8B enhancer enable hook at 0x00530432 (BL 0x00ba58f8(r0=en, r1=phys_ch), r4=logical_disp) */
+.section .text.dcal_cp_enh_en_hook, "ax", %progbits
+.balign 4
+.global dcal_cp_enh_en_hook
+.thumb_func
+dcal_cp_enh_en_hook:
+    push    {r4, lr}
+    mov     r2, r4
+    bl      dcal_cp_on_enh_en
+    pop     {r4, pc}
+
+/* 12. 4.82 VPH P1 8B enhancer params hook at 0x0053043a (BL 0x00ba590e(r0=p8, r1=phys_ch), r4=logical_disp) */
+.section .text.dcal_cp_enh8_hook, "ax", %progbits
+.balign 4
+.global dcal_cp_enh8_hook
+.thumb_func
+dcal_cp_enh8_hook:
+    push    {r4, lr}
+    mov     r2, r4
+    bl      dcal_cp_on_enh8
+    pop     {r4, pc}

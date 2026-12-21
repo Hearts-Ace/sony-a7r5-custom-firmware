@@ -107,7 +107,7 @@ def main() -> None:
         w, h = generate_chart.render_png(png, dpi=150)
         assert svg.stat().st_size > 500 and png.stat().st_size > 1000 and w > 1000 and h > 700
 
-        # 2. Synthesize Reference + Target ARWs (target has warm cast: R=274/256, B=238/256)
+        # 2. Synthesize Reference + Target ARWs (target has cool cast; compensation: R=274/256, B=238/256)
         ref_arw = tmp / 'ref.ARW'
         tgt_arw = tmp / 'tgt.ARW'
         out_bin = tmp / 'LENSWB.BIN'
@@ -123,6 +123,7 @@ def main() -> None:
         data = json.loads(res.stdout)
         assert data['lens_model_written'] == 'FE 35mm F1.4 GM', data
         assert data['lens_r_q8'] == 274 and data['lens_b_q8'] == 238, data
+        assert data['wb_gain_r_mul'] == round(274 / 256.0, 4) and data['wb_gain_b_mul'] == round(238 / 256.0, 4), data
         for pname, pinfo in data['patches_check'].items():
             assert abs(pinfo['err_r_pct']) < 0.5 and abs(pinfo['err_b_pct']) < 0.5, (pname, pinfo)
 
@@ -138,7 +139,7 @@ def main() -> None:
             [sys.executable, str(HERE / 'lenswb_tool.py'), 'inspect', str(out_bin)],
             capture_output=True, text=True, check=True,
         )
-        assert '2/10 entries' in ins.stdout and 'FE 35mm F1.4 GM' in ins.stdout and 'FE 85mm F1.4 GM II' in ins.stdout
+        assert '2/10 entries' in ins.stdout and 'FE 35mm F1.4 GM' in ins.stdout and 'FE 85mm F1.4 GM II' in ins.stdout and 'WB x1.0703' in ins.stdout and 'WB x0.9297' in ins.stdout
 
         # 5. Cross-verify LENSWB.BIN bytes directly against firmware C ap/r5_lenswb.c!
         fw_root = HERE.parent.parent
