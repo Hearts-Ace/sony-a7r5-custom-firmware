@@ -27,6 +27,25 @@ BASE = 0x108000
 RX = 0x1195080
 RX_END = 0x1197000
 SOUND = 0x1a3a000
+FL3_GAMMA_SLOT6_OFFSET = 0xdc0
+FL3_GAMMA_SLOT6_VA = SOUND + FL3_GAMMA_SLOT6_OFFSET  # 0x1a3adc0 (576 B, 64-byte aligned in SOUND RX tail)
+FL3_GAMMA_SLOT6_SHA256 = '993c84866851289a0a822ca7b5fb728ec72555d8cd1de04a6c6f4648895fe967'
+# Intact 576-byte FL3 Profile 48 slot [6] Gamma table extracted from 4.76 (9f12ff4, 0x00befdc0..0x00bf0000),
+# relocated out of 0x00befdc0 so af_port cp_auto_trampoline (0x00befe9c..0x00beffe8) cannot overwrite pts[55..128].
+FL3_GAMMA_SLOT6 = bytes.fromhex(
+    '0000000002050000040a0000050f000007140000091900000b1e00000d2300000f280000102d00001232000014370000'
+    '163c0000184100001a4600001b4b00001d5000001f550000215a0000235f00002564000026690000286e00002a730000'
+    '2c7800002e7d00003082000031870000218c0000f1900000a3950000379a0000b09e00000fa3000054a7000081ab0000'
+    '97af000096b3000080b7000054bb000015bf0000c3c200005ec60000e7c900005fcd0000c5d000001cd4000062d70000'
+    '99da0000c1dd0000dbe00000e7e30000e5e60000d6e90000baec000091ef00005cf200001bf50000cff7000077fa0000'
+    '15fd0000a7ff00002f020100ad040100210701009110010073190100d3210100bc290100373101004c380100053f0100'
+    '66450100764b01003c510100bc560100fa5b0100fb600100c2650100546a0100b46e0100727e0100d48b010050970100'
+    '42a10100eea901008bb1010044b801003dbe010091c3010058c80100a5cc010088d001000dd4010042d701002eda0100'
+    'dbdc01004fdf010091e10100a5e3010091e5010058e70100fee8010086ea0100f3eb010085ee0100c3f00100bcf20100'
+    '7af4010006f6010066f70100a1f80100bbf90100b9fa01009efb01006efc01002afd0100d5fd010071fe0100fffe0100'
+    '81ff010081ff010081ff010081ff010081ff010081ff010081ff010081ff010081ff0100000001020304050403040403'
+    '0000000000000000100001310600000081ff010000000000000000000000000000000000000000000000000002000000'
+)
 ASPECT_VA = 0x1aa3000
 SOUND_SOURCE = 0x1198000
 ASPECT_SOURCE = 0x1199000
@@ -114,7 +133,14 @@ def build(stock_cp, out):
     stub = (sound_symbols['r5ss_cp_completion_original'] & ~1) - SOUND
     assert sound_code[stub + 4:stub + 8] == bytes.fromhex('dff800f0')
     assert struct.unpack_from('<I', sound_code, stub + 8)[0] == 0x6549e1
-    optional_code = sound_code + bytes(4096 - len(sound_code)) + aspect_code
+    assert len(FL3_GAMMA_SLOT6) == 0x240 and hashlib.sha256(FL3_GAMMA_SLOT6).hexdigest() == FL3_GAMMA_SLOT6_SHA256
+    fl3_pts = struct.unpack_from('<129I', FL3_GAMMA_SLOT6, 0)
+    assert all(fl3_pts[i] <= fl3_pts[i + 1] for i in range(128)) and fl3_pts[128] == 0x1ff81
+    assert FL3_GAMMA_SLOT6[0x21b] == 0x31 and FL3_GAMMA_SLOT6[0x21c] == 0x06
+    assert struct.unpack_from('<I', FL3_GAMMA_SLOT6, 0x220)[0] == 0x1ff81
+    assert struct.unpack_from('<I', FL3_GAMMA_SLOT6, 0x23c)[0] == 2
+    assert len(sound_code) <= FL3_GAMMA_SLOT6_OFFSET and FL3_GAMMA_SLOT6_OFFSET + len(FL3_GAMMA_SLOT6) == 4096
+    optional_code = sound_code + bytes(FL3_GAMMA_SLOT6_OFFSET - len(sound_code)) + FL3_GAMMA_SLOT6 + aspect_code
     crc = zlib.crc32(optional_code)
     externals = dict(r5ss_cp_extended_consume=sound_symbols['r5ss_cp_extended_consume'],
         r5ss_cp_completion_hook=sound_symbols['r5ss_cp_completion_hook'],
@@ -236,6 +262,12 @@ def build(stock_cp, out):
         patch(va, data, row.get('reason', row.get('target', 'Filter bytes')), bytes.fromhex(row['before']))
     for lo, hi in ((0x413df0,0x4140c0),(0x413d24,0x413d5c),(0x107e968,0x107e968+51*7*4)):
         assert candidate[lo-BASE:hi-BASE] == raw[lo-BASE:hi-BASE], ('Native Gamma metadata or fallback changed', hex(lo))
+    assert struct.unpack_from('<I', candidate, 0x107eec0 - BASE)[0] == FL3_GAMMA_SLOT6_VA, \
+        'FL3 Profile 48 slot [6] Gamma pointer must target relocated SOUND RX tail 0x01a3adc0'
+    assert struct.unpack_from('<I', candidate, 0x00befdbc - BASE)[0] == 2, \
+        'FL3 Profile 48 slots [0..5] +0x23c trailer at 0x00befdbc must stay 2'
+    assert candidate[0x00befdc0 - BASE:0x00bf0000 - BASE] == bytes(0x240), \
+        'Old FL3 slot [6] region [0x00befdc0, 0x00bf0000) must be clean stock zeros before 02c-af'
     assert candidate[EARLY_STACK_LO - BASE:EARLY_STACK_HI - BASE] == bytes(EARLY_STACK_HI - EARLY_STACK_LO), \
         'CP early-boot stack [0x109d5c, 0x109f28) must remain completely zero'
     assert candidate[ASPECT_SOURCE + 0x900 - BASE:ASPECT_SOURCE + 0x1000 - BASE] == bytes(0x700), \

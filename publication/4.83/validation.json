@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "version": "4.83",
+  "stage": "all",
+  "source_lock_sha256": "bbf4d5f451a6325bae3f4238dc25399b3571642ae9f1328ef637560a91a0c280",
+  "source_files": 224,
+  "components": {
+    "AP": {
+      "path": "ap/appFw.so",
+      "bytes": 97583104,
+      "sha256": "6aeba9893afb064ec0b6bc99f242a90a57fae8eafe1444051f578eafd2cf8ae1"
+    },
+    "CP": {
+      "path": "cp/cpapp-b.bin",
+      "bytes": 17617008,
+      "sha256": "6f1d61c86d3b53dd4beb1cf98daa5c932714494b837b22402cabc7289f97fa61"
+    },
+    "AVCAM": {
+      "path": "retained/avcam/av-cam.bin",
+      "bytes": 12959384,
+      "sha256": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594"
+    },
+    "MPR": {
+      "path": "retained/mpr/libmpr.so",
+      "bytes": 3607404,
+      "sha256": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
+    }
+  },
+  "partition_manifest": "partitions-build/build.json",
+  "package": {
+    "path": "package/BODYDATA.DAT",
+    "bytes": 754525608,
+    "sha256": "5d558c8afd0d750ce3cf96c439dce366f1f628f7e16d390784e4155f77b7cd09"
+  },
+  "validation_receipt_sha256": "da150fc7eb66100003a2a5c7bfc38f0cf4d376ed8682152f3c7e2f3a51699264",
+  "release_status": "unverified_candidate",
+  "previous_custom_firmware_input": false,
+  "camera_io": false,
+  "device_acceptance_tested": false,
+  "summary": "4.83: fix severe FL3 highlight rainbow corruption introduced in 4.78 (af_port cp_auto_trampoline at 0x00befe9c..0x00beffe8 overwrote FL3 Profile 48 slot [6] Gamma pts[55..128] & tail metadata at 0x00befdc0): relocate intact 576B FL3 Gamma table (from 4.76, SHA256 993c8486...) into SOUND RX page tail 0x01a3adc0..0x01a3b000 with automatic r5_sound_page.S CRC32 protection, repoint 0x0107eec0 -> 0x01a3adc0, preserve FL3 slots [0..5] trailer 0x00befdbc=2, zero legacy stub; retains all 4.82 features (DCL2 v2 LCD calibration, Info & Level DISP hooks, LensWB auto-resume). Offline-verified, zero impact on nflasha2 six-slot settings."
+}

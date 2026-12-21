@@ -1,6 +1,6 @@
-# 当前发布范围：R5 4.82 候选
+# 当前发布范围：R5 4.83 候选
 
-当前固件发布包含 4.82 源码、构建配方、离线验证摘要，副厂镜头 MF 贴屏白平衡校准工具与实测校准文件（`lenswb/`、`tools/lenswb-studio/`），以及 LCD 屏幕硬件校色套件（`tools/display-cal-cam/`，800B DCL2 v2）。固件 DAT 在本地构建。
+当前固件发布包含 4.83 源码、构建配方、离线验证摘要（含 FL3 Gamma 表搬迁修复），副厂镜头 MF 贴屏白平衡校准工具与实测校准文件（`lenswb/`、`tools/lenswb-studio/`），以及 LCD 屏幕硬件校色套件（`tools/display-cal-cam/`，800B DCL2 v2）。固件 DAT 在本地构建。
 
 firmware/r5/ 为完整开源固件源码，唯一 build.py 入口，基础配方全部包含在 build_support 中。构建仅需用户自备原厂 R5 4.00 与 A7CR 2.01 升级包作为输入，并使用**用户本地自行生成（或自有）的 RSA 密钥对**进行签名，**无需向作者获取公钥或私钥**，也不依赖任何私有研究目录或旧版产物。不同平台（如 Windows 与 macOS）或不同版本 `clang` 编译出的产物哈希允许存在差异，不要求与 `publication/` 中作者本机的编译产物哈希严格一致。
 

@@ -1,6 +1,6 @@
 {
   "schema": "r5-current-source-layout/2",
-  "firmware_version": "4.82",
+  "firmware_version": "4.83",
   "firmware_entry": "firmware/r5/build.py",
   "firmware_source_lock": "firmware/r5/sources.lock.json",
   "firmware_original_inputs": "firmware/r5/build_support/inputs.lock.json",
@@ -15,7 +15,7 @@
     "training inputs and research source"
   ],
   "current_source_mapping": "firmware/r5/build_support/provenance.json",
-  "current_validation": "publication/4.82/validation.json",
+  "current_validation": "publication/4.83/validation.json",
   "lens_wb_calibration": "lenswb/README.md",
   "lens_wb_studio": "tools/lenswb-studio/LensWB-Studio.html",
   "display_calibration": "tools/display-cal-cam/README.md",
