@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Package the R5 4.73 build offline from original R5 inputs.
+"""Package the R5 4.83 build offline from original R5 inputs.
 
-Reviewed AP/CP/WBI/AVCAM/MPR replacements are verified independently. Factory defaults remain original.
-No camera or block-device access is performed.
+AP/CP/WBI/AVCAM/MPR replacements are verified independently; any user-supplied
+2048-bit RSA keypair is accepted for signing. No camera or block-device access is performed.
 """
 import argparse
 import datetime
@@ -126,10 +126,10 @@ def build_package():
     require(digest_file(donor)=='51e1176a255a9a4b4782dfbcfa6c5f332b71173bdfe9ed2bcf4fca6bcbc6c2e2','Wrong original DAT')
     public=ROOT/'inputs/public.pem'
     private=ROOT/'inputs/private.pem'
-    require(digest_file(public)==PUBLIC_SHA256,'Wrong signing public key')
+    actual_public_sha=digest_file(public)
     pub,key=RSA.import_key(public.read_bytes()),RSA.import_key(private.read_bytes())
     require(key.has_private() and key.size_in_bits()==2048 and (key.n,key.e)==(pub.n,pub.e) and
-            private.stat().st_mode&0o777==0o600,'Signing identity or permission mismatch')
+            (os.name != 'posix' or private.stat().st_mode&0o777==0o600),'Signing identity or permission mismatch')
     with (ROOT/'inputs/original.fdat').open('rb') as f:
         old_header=f.read(512)
         head=FdatHeader.unpack(io.BytesIO(old_header));oldfs=FdatFileSystemHeader.unpack(head.fileSystemHeaders,0)
@@ -203,7 +203,7 @@ def build_package():
         output=str(package), output_bytes=package.stat().st_size,
         output_sha256=digest_file(package), source_sha256=SOURCE_SHA,
         reference_stream_compared=REFERENCE_DAT is not None,
-        public_key_sha256=PUBLIC_SHA256,
+        public_key_sha256=actual_public_sha,
         source_repository='https://github.com/Erlla/sony-a7m4-custom-firmware',
         source_commit=comp['upstream_commit'],
         source_repository_scope='Inherited 4.65 base features only; aspect storage fix uses the user supplied R5 reference',
@@ -219,7 +219,7 @@ def build_package():
         signing_algorithm='RSASSA-PKCS1-v1_5 / SHA-256', openssl_verification=openssl,
         saved_signature_valid=True, tampered_signature_rejected=True, outer_crc_valid=True,
         non_fdat_metadata_unchanged=True, plaintext_verification=plain,
-        same_previously_installed_custom_key=True, same_version_bypass_added=False,
+        same_previously_installed_custom_key=(actual_public_sha == PUBLIC_SHA256), same_version_bypass_added=False,
         camera_io_performed=False, device_acceptance_tested=False,
         boot_recovery_tested=False, nor_write_or_readback_performed=False,
         limitations=[

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build R5 4.83 from immutable original inputs and the locked current source.
 
-No camera, SD-card, USB, deployment or network operation exists here. The all
-stage requires a reviewed or explicitly unverified offline candidate receipt
-bound to all four exact component identities. It signs locally only after reproducing those components.
+No camera, SD-card, USB, deployment or network operation exists here. Cross-platform
+and cross-compiler AP/CP hash differences against validation.lock.json are allowed
+by default (pass --strict-component-hashes to enforce exact reference matches).
+Signing accepts any user-supplied 2048-bit RSA keypair.
 """
 from pathlib import Path
 import argparse
@@ -32,6 +33,7 @@ def main():
     parser.add_argument('--reference-dat', type=Path, help='Compare independently regenerated package to this read-only DAT without writing a second copy')
     parser.add_argument('--a7cr-dat', type=Path, default=None, help='Original A7CR 2.01 BODYDATA.DAT (or set A7CR_DAT)')
     parser.add_argument('--donor-cache', type=Path, default=None, help='Extracted A7CR 2.01 donor cache dir (or set A7CR_DONOR_CACHE)')
+    parser.add_argument('--strict-component-hashes', action='store_true', help='Require compiled AP/CP/AVCAM/MPR SHA256 to match author validation.lock.json exactly')
     args = parser.parse_args()
     assert __debug__, 'Do not disable integrity assertions with -O'
     if args.reference_dat and args.stage != 'all':
@@ -101,8 +103,9 @@ def main():
     components = dict(AP=ap / 'appFw.so', CP=cp / 'cpapp-b.bin',
         AVCAM=retained / 'avcam/av-cam.bin', MPR=retained / 'mpr/libmpr.so')
     actual = {key:identity(path) for key,path in components.items()}
+    component_hash_diffs = {}
     if validation:
-        match_components(validation, actual)
+        component_hash_diffs = match_components(validation, actual, strict=args.strict_component_hashes)
     partitions = out / 'partitions-build'
     run('04-partitions', SUPPORT / 'build_partitions.py', '--inputs', config_path, '--output', partitions,
         '--e2fsck', checker, '--ap', components['AP'], '--cp', components['CP'],
@@ -113,6 +116,8 @@ def main():
         package_args = ['--inputs', config_path, '--build', partitions, '--output', package_path]
         if args.reference_dat:
             package_args += ['--reference-dat', args.reference_dat.expanduser().resolve()]
+        if args.strict_component_hashes:
+            package_args += ['--strict-component-hashes']
         run('05-package', SUPPORT / 'package_firmware.py', *package_args)
     check()  # All build intermediates must remain outside the source tree.
     report = dict(passed=True, version='4.83', stage=args.stage,
@@ -121,6 +126,7 @@ def main():
         partition_manifest=str((partitions / 'build.json').relative_to(out)),
         package=(dict(path=str(args.reference_dat.expanduser().resolve()), reference_stream_compared=True, **identity(args.reference_dat)) if args.reference_dat else dict(path=str((package_path / 'BODYDATA.DAT').relative_to(out)), **identity(package_path / 'BODYDATA.DAT'))) if package_path else None,
         validation_receipt_sha256=sha(HERE / 'validation.lock.json') if validation else None,
+        component_hash_diffs=component_hash_diffs,
         release_status=validation.get('release_status', 'reviewed_offline') if validation else None,
         open_owner_boundaries=[k for k,v in validation['owner_handoff'].items() if not v['passed']] if validation else [],
         previous_custom_firmware_input=False, camera_io=False, device_acceptance_tested=False)

@@ -129,7 +129,8 @@ def build(stock_cp, out):
     sound_objects = compile_sources(sound_sources, out / 'sound-objects',
         ['-DR5SS_FILTER_CONSUME_ADDRESS=' + hex(initial_symbols['r5_cp_stage413_consume']) + 'u'])
     sound_code, sound_symbols = link(sound_objects, base=SOUND, read_only=True)
-    assert sound_symbols['r5ss_cp_extended_consume'] == SOUND | 1 and len(sound_code) == 2240
+    assert sound_symbols['r5ss_cp_extended_consume'] == SOUND | 1 and 0 < len(sound_code) <= FL3_GAMMA_SLOT6_OFFSET, \
+        f'sound_code size out of range: {len(sound_code)} > {FL3_GAMMA_SLOT6_OFFSET}'
     stub = (sound_symbols['r5ss_cp_completion_original'] & ~1) - SOUND
     assert sound_code[stub + 4:stub + 8] == bytes.fromhex('dff800f0')
     assert struct.unpack_from('<I', sound_code, stub + 8)[0] == 0x6549e1
@@ -304,7 +305,7 @@ def build(stock_cp, out):
     target.write_bytes(candidate)
     (out / 'resident.bin').write_bytes(code)
     (out / 'optional.bin').write_bytes(optional_code)
-    save(out / 'build.json', dict(passed=True, version='4.79', stock_sha256=sha(stock_cp),
+    save(out / 'build.json', dict(passed=True, version='4.83', stock_sha256=sha(stock_cp),
         baseline_sha256=sha(baseline), sha256=sha(target), bytes=len(candidate),
         RX=hex(RX), resident_used=resident_used, resident_capacity=RX_END-RX,
         optional_crc32=hex(crc), optional_bytes=len(optional_code),

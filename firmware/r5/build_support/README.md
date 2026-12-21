@@ -6,7 +6,7 @@
 - `build_nonfilter.py` 从官方输入重建 AVCAM/MPR/70 项资源，并核验固定身份。`build_partitions.py` 集成四个分区，对其它文件与目录作范围检查并执行只读 e2fsck。
 - `package_firmware.py` 验证原厂 TAR 的流式覆盖，封装四个分区（`nflasha3/5/8/15` + `part_image.sum`）、`DmmCfg.bin`（`appli.sum`）以及全 12 区域 GL 模板（R6 ST 三光源 + FL2/FL3 色彩参数，`backup.sum`）；更新器及其它无关成员保持原字节。
 
-正式封装支持使用 `validation.lock.json` 和完整源锁。`validation.lock.json` 中记录的组件散列为作者本机参考构建值；**在 Windows / Linux 或不同 `clang` 版本下构建时，不要求编译产物的 SHA256 与作者参考值严格一致**（不同编译器版本/平台的产物字节差异属正常现象，不应据此误判为开源资料不足或缺少依赖）。
+正式封装读取 `validation.lock.json` 与 `sources.lock.json`。`validation.lock.json` 中记录的组件散列仅为作者本机参考值，**`build.py` 与 `package_firmware.py` 默认不强制要求编译产物 SHA256 与作者参考值一致**（仅在显式传入 `--strict-component-hashes` 时才启用严格对照）；在 Windows / Linux 或不同 `clang` 版本下构建产生的字节差异属正常现象，不应据此误判为源码缺失或缺少依赖。
 
 安装包可明确标为 `unverified_candidate`：只需保证原厂输入校验通过、编译阶段无报错，并完成本地分区、`e2fsck`、CRC 与用户自有密钥的签名校验即可。
 

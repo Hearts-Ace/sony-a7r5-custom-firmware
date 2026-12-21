@@ -7,6 +7,7 @@ custom-filter bank or its loader.
 from pathlib import Path
 import hashlib
 import json
+import os
 import shutil
 
 HERE = Path(__file__).resolve().parent
@@ -43,9 +44,14 @@ def load_inputs(path, *, signing=False):
         if actual is None or not actual.is_file() or identity(actual) != expected:
             raise ValueError('Wrong or unavailable immutable input: ' + key)
     if signing:
-        private = paths['private_key']
-        if not private.is_file() or private.stat().st_mode & 0o777 != 0o600:
-            raise ValueError('Signing private key must exist with mode 0600')
+        public = paths.get('public_key')
+        private = paths.get('private_key')
+        if public is None or not public.is_file():
+            raise ValueError('Signing public key must exist (generate your own RSA-2048 keypair locally)')
+        if private is None or not private.is_file():
+            raise ValueError('Signing private key must exist')
+        if os.name == 'posix' and private.stat().st_mode & 0o777 != 0o600:
+            raise ValueError('Signing private key must have mode 0600 on POSIX systems')
     return paths
 
 

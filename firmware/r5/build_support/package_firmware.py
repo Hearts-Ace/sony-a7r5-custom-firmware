@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream a fully verified local 4.76 DAT from the original archive.
+"""Stream a fully verified local 4.83 DAT from the original archive.
 
 Only the final DAT and replacement members are stored. No second complete TAR,
 FDAT plaintext or previous custom-firmware archive is created or consumed.
@@ -27,13 +27,14 @@ def main():
     for name in ('inputs', 'build', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--reference-dat', type=Path, help='Regenerate and compare every output byte to an existing read-only DAT')
+    parser.add_argument('--strict-component-hashes', action='store_true', help='Require component SHA256 to match author validation.lock.json exactly')
     args = parser.parse_args()
     assert __debug__, 'Do not run with python -O'
     check()
     validation = load_validation(HERE.parent / 'validation.lock.json')
     config = load_inputs(args.inputs, signing=True)
     report = json.loads((args.build / 'build.json').read_text())
-    match_components(validation, report['components'])
+    component_hash_diffs = match_components(validation, report['components'], strict=args.strict_component_hashes)
     assert report['passed'] and report['version'] == '4.83'
     assert set(report['partitions']) == {'nflasha3', 'nflasha5', 'nflasha8', 'nflasha15'}
     for name, row in report['partitions'].items():
@@ -130,6 +131,7 @@ def main():
         source='Original R5 4.00 and reviewed source patches', previous_custom_firmware_input=False,
         exact_five_member_scope_verified=False, AWB_white_priority=97, AWB_ambience=-1, template_awb_st_fl23_merged=True,
         source_component_hashes=report['components'],
+        component_hash_diffs=component_hash_diffs,
         validation_receipt_sha256=sha(HERE.parent / 'validation.lock.json'),
         factory_defaults_and_backup_sum_unchanged=False,
         device_acceptance_tested=False)

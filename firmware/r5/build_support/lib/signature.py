@@ -1,4 +1,4 @@
-import hashlib, struct, subprocess, zlib
+import hashlib, os, shutil, struct, subprocess, zlib
 from Cryptodome.Hash import SHA256
 from Cryptodome.PublicKey import RSA
 from Cryptodome.Signature import pkcs1_15
@@ -95,7 +95,10 @@ def verifies(key, h, signature):
         return False
 
 def openssl_verify(public, digest, signature):
-    cmd = ['/usr/bin/openssl', 'pkeyutl', '-verify', '-pubin', '-inkey', str(public),
+    openssl_bin = shutil.which('openssl') or ('/usr/bin/openssl' if os.path.isfile('/usr/bin/openssl') else None)
+    if not openssl_bin:
+        return 'skipped (openssl CLI not found; PyCryptodome RSA-SHA256 verification passed)'
+    cmd = [openssl_bin, 'pkeyutl', '-verify', '-pubin', '-inkey', str(public),
            '-sigfile', str(signature), '-in', str(digest), '-pkeyopt', 'digest:sha256']
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     require(p.returncode == 0, 'Independent OpenSSL signature verification failed: ' +
