@@ -3,29 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Mac 18 色块贴屏校色图 (sRGB 窗口/全屏)</title>
+<title>Mac 贴屏 / 镜头校准纯色图</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   html, body {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: rgb(118, 118, 118);
+    background: rgb(0, 0, 0);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Mono", Menlo, sans-serif;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  #patchBox {
-    width: 45vw;
-    height: 45vh;
-    background: rgb(0, 0, 0);
-    transition: none;
-  }
-  body.full-mode #patchBox {
-    width: 100vw;
-    height: 100vh;
   }
   #hud {
     position: fixed;
@@ -69,12 +56,12 @@
   button:hover { background: rgba(255, 255, 255, 0.28); }
   button.active { background: #34c759; color: #000; }
   .strip {
-    display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px;
+    display: grid; gap: 4px;
     padding: 6px; border-radius: 10px; background: rgba(0, 0, 0, 0.65);
     pointer-events: auto; cursor: default;
   }
   .chip {
-    height: 22px; border-radius: 4px;
+    height: 24px; border-radius: 4px;
     border: 1.5px solid rgba(255, 255, 255, 0.25); cursor: pointer; position: relative;
   }
   .chip.active {
@@ -82,12 +69,11 @@
   }
   .chip span {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700; font-family: "SF Mono", Menlo, monospace;
+    font-size: 11px; font-weight: 700; font-family: "SF Mono", Menlo, sans-serif;
   }
 </style>
 </head>
 <body>
-  <div id="patchBox"></div>
   <div id="hud">
     <div class="strip" id="strip"></div>
     <div class="bar" id="bar">
@@ -101,7 +87,7 @@
       <div class="actions">
         <button id="prevBtn">← 上一张</button>
         <button id="nextBtn">下一张 →</button>
-        <button id="winBtn" class="active">窗口 20% (W)</button>
+        <button id="modeBtn">镜头校准 (L)</button>
         <button id="fsBtn">全屏 (F)</button>
         <button id="hideBtn">隐藏条 (H)</button>
       </div>
@@ -109,16 +95,16 @@
   </div>
 
 <script>
-const PATCHES = [
+const ALL_PATCHES = [
   { idx: 1,  file: "DSC09001.JPG", name: "01_Black",       label: "黑 0%",    rgb: [0, 0, 0] },
   { idx: 2,  file: "DSC09002.JPG", name: "02_Gray_10",     label: "灰 10%",   rgb: [26, 26, 26] },
   { idx: 3,  file: "DSC09003.JPG", name: "03_Gray_25",     label: "灰 25%",   rgb: [64, 64, 64] },
   { idx: 4,  file: "DSC09004.JPG", name: "04_Gray_40",     label: "灰 40%",   rgb: [102, 102, 102] },
-  { idx: 5,  file: "DSC09005.JPG", name: "05_Gray_50",     label: "灰 50%",   rgb: [128, 128, 128] },
+  { idx: 5,  file: "DSC09005.JPG", name: "05_Gray_50",     label: "中性灰 50%", rgb: [128, 128, 128] },
   { idx: 6,  file: "DSC09006.JPG", name: "06_Gray_65",     label: "灰 65%",   rgb: [166, 166, 166] },
   { idx: 7,  file: "DSC09007.JPG", name: "07_Gray_75",     label: "灰 75%",   rgb: [191, 191, 191] },
   { idx: 8,  file: "DSC09008.JPG", name: "08_Gray_90",     label: "灰 90%",   rgb: [230, 230, 230] },
-  { idx: 9,  file: "DSC09009.JPG", name: "09_White_100",   label: "白 100%",  rgb: [255, 255, 255] },
+  { idx: 9,  file: "DSC09009.JPG", name: "09_White_100",   label: "纯白 100%", rgb: [255, 255, 255] },
   { idx: 10, file: "DSC09010.JPG", name: "10_Red_255",     label: "红 100%",  rgb: [255, 0, 0] },
   { idx: 11, file: "DSC09011.JPG", name: "11_Green_255",   label: "绿 100%",  rgb: [0, 255, 0] },
   { idx: 12, file: "DSC09012.JPG", name: "12_Blue_255",    label: "蓝 100%",  rgb: [0, 0, 255] },
@@ -130,51 +116,67 @@ const PATCHES = [
   { idx: 18, file: "DSC09018.JPG", name: "18_Foliage",     label: "树叶绿",   rgb: [87, 108, 67] },
 ];
 
+const LENS_PATCHES = [
+  { idx: 1, file: "DSC09005.JPG", name: "Gray_50",   label: "中性灰 50%", rgb: [128, 128, 128] },
+  { idx: 2, file: "DSC09009.JPG", name: "White_100", label: "纯白 100%",  rgb: [255, 255, 255] },
+  { idx: 3, file: "DSC09010.JPG", name: "Red_255",   label: "红 100%",    rgb: [255, 0, 0] },
+  { idx: 4, file: "DSC09011.JPG", name: "Green_255", label: "绿 100%",    rgb: [0, 255, 0] },
+  { idx: 5, file: "DSC09012.JPG", name: "Blue_255",  label: "蓝 100%",    rgb: [0, 0, 255] },
+];
+
+let lensMode = false;
 let cur = 0;
-let windowMode = true;
-const patchBox = document.getElementById("patchBox");
+
 const hud = document.getElementById("hud");
 const strip = document.getElementById("strip");
 const swatchBig = document.getElementById("swatchBig");
 const titleText = document.getElementById("titleText");
 const metaText = document.getElementById("metaText");
-const winBtn = document.getElementById("winBtn");
+const modeBtn = document.getElementById("modeBtn");
 
-PATCHES.forEach((p, i) => {
-  const el = document.createElement("div");
-  el.className = "chip";
-  el.style.background = `rgb(${p.rgb[0]}, ${p.rgb[1]}, ${p.rgb[2]})`;
-  const lum = 0.299 * p.rgb[0] + 0.587 * p.rgb[1] + 0.114 * p.rgb[2];
-  el.innerHTML = `<span style="color:${lum > 140 ? '#000' : '#fff'}">${p.idx}</span>`;
-  el.addEventListener("click", (e) => { e.stopPropagation(); show(i); });
-  strip.appendChild(el);
-});
+function activePatches() {
+  return lensMode ? LENS_PATCHES : ALL_PATCHES;
+}
+
+function buildStrip() {
+  const list = activePatches();
+  strip.innerHTML = "";
+  strip.style.gridTemplateColumns = `repeat(${list.length}, 1fr)`;
+  list.forEach((p, i) => {
+    const el = document.createElement("div");
+    el.className = "chip";
+    el.style.background = `rgb(${p.rgb[0]}, ${p.rgb[1]}, ${p.rgb[2]})`;
+    const lum = 0.299 * p.rgb[0] + 0.587 * p.rgb[1] + 0.114 * p.rgb[2];
+    const tag = lensMode ? p.label : String(p.idx);
+    el.innerHTML = `<span style="color:${lum > 140 ? '#000' : '#fff'}">${tag}</span>`;
+    el.addEventListener("click", (e) => { e.stopPropagation(); show(i); });
+    strip.appendChild(el);
+  });
+}
 
 function show(i) {
-  cur = (i + PATCHES.length) % PATCHES.length;
-  const p = PATCHES[cur];
+  const list = activePatches();
+  cur = (i + list.length) % list.length;
+  const p = list[cur];
   const css = `rgb(${p.rgb[0]}, ${p.rgb[1]}, ${p.rgb[2]})`;
-  patchBox.style.background = css;
-  if (windowMode) {
-    document.documentElement.style.background = "rgb(118, 118, 118)";
-    document.body.style.background = "rgb(118, 118, 118)";
-    document.body.classList.remove("full-mode");
-    winBtn.textContent = "窗口 20% (W)";
-    winBtn.classList.add("active");
-  } else {
-    document.documentElement.style.background = css;
-    document.body.style.background = css;
-    document.body.classList.add("full-mode");
-    winBtn.textContent = "全屏模式 (W)";
-    winBtn.classList.remove("active");
-  }
+  document.documentElement.style.background = css;
+  document.body.style.background = css;
   swatchBig.style.background = css;
-  titleText.textContent = `#${String(p.idx).padStart(2, "0")}/18  ${p.label}  (${p.name})`;
-  metaText.textContent = `对应相机 ${p.file} · sRGB(${p.rgb.join(", ")}) · 空格/→ 下一张 · W 窗口/全屏 · F 全屏 · H 隐藏`;
+  const modeTag = lensMode ? "镜头校准" : "18 色块";
+  titleText.textContent = `[${modeTag}] #${String(cur + 1).padStart(2, "0")}/${list.length}  ${p.label}  (${p.name})`;
+  metaText.textContent = `sRGB(${p.rgb.join(", ")}) · 空格/→ 下一张 · L 切换镜头校准 · F 全屏 · H 隐藏`;
+  modeBtn.classList.toggle("active", lensMode);
+  modeBtn.textContent = lensMode ? "镜头校准中 (L)" : "镜头校准 (L)";
   [...strip.children].forEach((c, idx) => c.classList.toggle("active", idx === cur));
 }
 
-function toggleWindowMode() { windowMode = !windowMode; show(cur); }
+function toggleMode() {
+  lensMode = !lensMode;
+  cur = 0;
+  buildStrip();
+  show(0);
+}
+
 function toggleFullscreen() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
   else document.exitFullscreen().catch(() => {});
@@ -182,7 +184,7 @@ function toggleFullscreen() {
 
 document.getElementById("prevBtn").addEventListener("click", (e) => { e.stopPropagation(); show(cur - 1); });
 document.getElementById("nextBtn").addEventListener("click", (e) => { e.stopPropagation(); show(cur + 1); });
-winBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleWindowMode(); });
+modeBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMode(); });
 document.getElementById("fsBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleFullscreen(); });
 document.getElementById("hideBtn").addEventListener("click", (e) => { e.stopPropagation(); hud.classList.toggle("hidden"); });
 document.getElementById("bar").addEventListener("click", (e) => e.stopPropagation());
@@ -191,12 +193,13 @@ document.body.addEventListener("click", () => show(cur + 1));
 window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") { e.preventDefault(); show(cur + 1); }
   else if (e.key === "ArrowLeft" || e.key === "Backspace") { e.preventDefault(); show(cur - 1); }
-  else if (e.key === "w" || e.key === "W") { e.preventDefault(); toggleWindowMode(); }
+  else if (e.key === "l" || e.key === "L") { e.preventDefault(); toggleMode(); }
   else if (e.key === "f" || e.key === "F") { e.preventDefault(); toggleFullscreen(); }
   else if (e.key === "h" || e.key === "H") { e.preventDefault(); hud.classList.toggle("hidden"); }
   else if (e.key === "r" || e.key === "R") { e.preventDefault(); show(0); }
 });
 
+buildStrip();
 show(0);
 </script>
 </body>

@@ -10,7 +10,7 @@
 - [完整源码与唯一构建入口](firmware/r5/README.md)
 - [4.81 验证摘要](publication/4.81/validation.json) · [4.81 源码锁](firmware/r5/sources.lock.json)
 - [LCD 屏幕贴屏校色套件 `DisplayCalCam`](tools/display-cal-cam/README.md) · [A7R5 LCD 物理特性与标定文档](tools/display-cal-cam/R5_LCD_PHYSICS_AND_CALIBRATION.md)
-- [副厂镜头白平衡校准文件与四色块色卡](lenswb/README.md) · [唯卓仕 35/1.2 LAB 校准文件 `LENSWB.BIN`](lenswb/LENSWB.BIN) · [四色块色卡 PNG](lenswb/lenswb_chart_4patch_a4_300dpi.png) · [四色块色卡 SVG](lenswb/lenswb_chart_4patch_a4.svg)
+- [副厂镜头白平衡校准与说明](lenswb/README.md) · [唯卓仕 35/1.2 LAB 校准文件 `LENSWB.BIN`（R=253, B=265）](lenswb/LENSWB.BIN) · [LensWB Studio 离线 MF 贴屏校准工具](tools/lenswb-studio/LensWB-Studio.html)
 - [六槽回读与解放工具](tools/r5-slots/README.md)
 - 在线资源库支持 R5 选择滤镜并下载整合 BIN，C2/M4 单滤镜下载，以及快门声试听、下载与转换。
 - [当前单滤镜目录](filters/README.md)：按网页分类保存，每款只保留最新 BIN 与描述 JSON
