@@ -1,13 +1,13 @@
-# DisplayCalCam — Sony A7R5 (ILCE-7RM5) 4.82 硬件屏幕贴屏校色套件
+# DisplayCalCam — Sony A7R5 (ILCE-7RM5) 4.83（4.82+）硬件屏幕贴屏校色套件
 
-基于 iPhone 5× 长焦线性 Bayer RAW（14-bit，4 帧连拍平均，AF 锁死 ∞）+ MacBook Pro 参考屏，直接标定 Sony A7R5 4.82 自定义固件的 BIONZ XR **VPH P1 硬件显示管线**（`Gain` + 3×3 `MTX2` + 49 节点 `Gamma Scale` + 32B 四象限 YCbCr 色度矩阵 + 1+8B 非线性增强器）与 **ILI7807 MIPI DSI DCS `0x55`**，输出 **800 字节 `DCL2` v2** 格式 `DCAL.BIN`（4.82 严格只认 v2，不再兼容旧 712B v1）。
+基于 iPhone 5× 长焦线性 Bayer RAW（14-bit，4 帧连拍平均，AF 锁死 ∞）+ MacBook Pro 参考屏，直接标定 Sony A7R5 4.83（4.82+）自定义固件的 BIONZ XR **VPH P1 硬件显示管线**（`Gain` + 3×3 `MTX2` + 49 节点 `Gamma Scale` + 32B 四象限 YCbCr 色度矩阵 + 1+8B 非线性增强器）与 **ILI7807 MIPI DSI DCS `0x55`**，输出 **800 字节 `DCL2` v2** 格式 `DCAL.BIN`（4.82+ 严格只认 v2，不再兼容旧 712B v1）。
 
 ## 目录结构
 
 - `App/` — **DisplayCalCam** iOS 贴屏测色仪 App（5× 长焦贴屏逐色 4 帧 RAW 均值采样 + 强制微距最近对焦放大镜模式，导出 `DCAL_CONTACT_V2` JSON）。
 - `charts/mac_18_patches.html` — Mac 贴屏 / 镜头校准纯色图浏览器（支持全屏纯色与 18 色块切换，键盘左右键切换，`F` 全屏，`H` 隐藏 HUD）。
 - `solver/solve_dcal.py` — 零依赖 Python 3 求解与验证脚本（严格 DCL2 v2 800B，内置实测非均匀硬件 Gamma 节点映射，支持 1 轮开环直出、闭环微调 `--refine`、完整/纯色度 `--verify`，以及 `--bypass-chroma4q` / `--bypass-enh8` / `--dsi-wrcabc` / `--bypass-all3` 硬件旁路开关）。
-- `solver/DCAL.BIN` — 适配 4.82 的 800B DCL2 v2 校色文件（`V2_R4_BYP_ALL3`，基于 R4 实测参数叠加 `--bypass-all3`，`flags = 0x55b`，`CRC32 = 0x579fd08f`）。
+- `solver/DCAL.BIN` — 适配 4.83（4.82+）的 800B DCL2 v2 校色文件（`V2_R4_BYP_ALL3`，基于 R4 实测参数叠加 `--bypass-all3`，`flags = 0x55b`，`CRC32 = 0x579fd08f`）。
 
 ## 已实证的 A7R5 硬件物理特性
 

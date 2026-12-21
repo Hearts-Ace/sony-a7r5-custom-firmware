@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Sony ILCE-7RM5 (A7R5) Firmware 4.82 Hardware LCD Calibration Solver (Contact Mode)
+Sony ILCE-7RM5 (A7R5) Firmware 4.83 (4.82+) Hardware LCD Calibration Solver (Contact Mode)
 ================================================================================
 Generates and verifies 800-byte 'DCL2' v2 DCAL.BIN files for the BIONZ XR VPH P1
 display pipeline (pre-gamma Gain + 3x3 MTX2 + 49-node per-channel Gamma Scale +
@@ -573,7 +573,7 @@ def solve_refine(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Sony A7R5 4.82 Contact-Mode Hardware LCD Calibration Solver (DCL2 v2)")
+    ap = argparse.ArgumentParser(description="Sony A7R5 4.83 (4.82+) Contact-Mode Hardware LCD Calibration Solver (DCL2 v2)")
     ap.add_argument("input", type=Path, help="DCAL_CONTACT_*.json exported from DisplayCalCam")
     ap.add_argument("-o", "--out", type=Path, default=Path("DCAL.BIN"), help="Output DCAL.BIN path")
     ap.add_argument("--name", default="R5_5X_CAL", help="Profile name inside DCAL.BIN (max 15 ASCII chars)")
