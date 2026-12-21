@@ -9,7 +9,10 @@ python3 -m pip install -r firmware/r5/requirements.txt
 python3 firmware/r5/build.py --inputs /path/to/inputs.json --output /path/to/new-output --stage all
 ```
 
-- 源码锁与版本身份：`sources.lock.json`（229 项）、`validation.lock.json`（`4.81`）。
+- **完整开源边界**：本目录包含构建自定义固件所需的全部源码、补丁与配方；外部仅需原厂 R5 4.00 / A7CR 2.01 官方固件输入、`clang`、`e2fsck` 及 Python 依赖。
+- **签名密钥自建**：构建与封装**无需获取作者的公钥或私钥**，请直接使用用户自行生成的 RSA-2048 密钥对（或本机已有破解密钥）配置 `inputs.json` 中的 `public_key` / `private_key`；`sony_public_key` 从官方 R5 4.00 升级包提取。
+- **跨平台编译哈希说明**：不同操作系统（如 Windows 与 macOS）或不同版本的 `clang` 生成的 `AP` / `CP` / 分区 / `BODYDATA.DAT` 哈希可能与 `validation.lock.json` 中作者本机参考值存在差异，属正常编译器差异，**不要求跨平台编译产物哈希严格一致**；只需保证原厂输入校验通过、编译无报错并通过本地解密/CRC/验签即可。
+- 源码锁与版本身份：`sources.lock.json`（229 项）、`validation.lock.json`。
 - 构建阶段：`01-components`（AP/CP/AVCAM/MPR）→ `02-af`（AI Auto + LA-EA5 AF）→ `03-waveform`（波形图 V2 + 水平线 + LENSWB + DCAL）→ `04-partitions` → `05-package`（`BODYDATA.DAT`）。
 
 ## 当前 4.81 核心功能与模块
