@@ -7,7 +7,7 @@
 - `App/` — **DisplayCalCam** iOS 贴屏测色仪 App（5× 长焦贴屏逐色 4 帧 RAW 均值采样 + 强制微距最近对焦放大镜模式，导出 `DCAL_CONTACT_V2` JSON）。
 - `charts/mac_18_patches.html` — Mac 贴屏 / 镜头校准纯色图浏览器（支持全屏纯色与 18 色块切换，键盘左右键切换，`F` 全屏，`H` 隐藏 HUD）。
 - `solver/solve_dcal.py` — 零依赖 Python 3 求解与验证脚本（严格 **DCL3 v3 864B**，内置实测非均匀硬件 Gamma 节点映射，支持 `--bypass-only` 纯硬件旁路文件生成、1 轮开环直出、闭环微调 `--refine`、完整/纯色度 `--verify` 与 `--inspect` 解码查看）。
-- `solver/DCAL.BIN` — 定版 864 字节 `DCL3` v3 真实照片校色文件（`V3_PHOTO_FINAL`, `flags=0x895b`, `CRC32=0xaa8e0129`：关闭 VPH P1 片上 CABC + 旁路四象限色度矩阵/非线性增强器 + 锁定标准 BT.601 YCbCr→RGB + R3 广色域收缩 `MTX2` + R4 精修灰阶 Gamma；11 项真实照片色块 `ΔE₀₀ ≈ 0.40`、肤色 `0.11`、75% 灰 `0.05`、白场 `0.37`、纯线性加性 `0.98–1.00`）。
+- `solver/DCAL.BIN` — 定版 864 字节 `DCL3` v3 真实照片校色文件（`V3_PHOTO_FINAL`, `flags=0x895b`, `CRC32=0xaa8e0129`：关闭 VPH P1 片上 CABC + 旁路四象限色度矩阵/非线性增强器 + 锁定标准 BT.601 YCbCr→RGB + R3 广色域收缩 `MTX2` + R4 精修灰阶 Gamma；实机验收 11 项常规色 `ΔE₀₀ = 0.40`、浅肤色 `0.11`、75% 灰 `0.10`、白场 `0.43`、纯线性加性 `0.98–1.00`）。
 
 ## 已实证的 A7R5 硬件物理特性
 
