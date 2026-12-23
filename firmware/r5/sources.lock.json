@@ -1,8 +1,9 @@
 {
-  "README.md": "3686fef6a3a6a4b31a52706a84bcd48c825078834ffc77e45a940d9e88b991cc",
+  "README.md": "12f122b6fde1317c2904ffd42df97170956f9e2adfedf97008b9ed4857f892d3",
   "af_port/adam_kp1415_affine.S": "a1ec8729b7572f1a85aa83e8e0427d8b271054f2e30b2b2fb075216056c7fcf6",
-  "af_port/af_overlay.py": "8b079a793f00c810173c1563653d502f7150f3fc5092b3205855f135c91e1f53",
-  "af_port/apply_af.py": "c711e9154321d5eabcf40e3fe29a2a3b4a0c77c0f866073081b7e3d1d6136529",
+  "af_port/af_overlay.py": "10029142bb042664fcd4fa7a77bfc14215e16e0c92759c8ababb4a47b52fd50a",
+  "af_port/af_recipes.json.xz": "d9f6ca33e46d12565f46f2305ebbb220aea3c5054c281a69c37be7514f46df7c",
+  "af_port/apply_af.py": "297daf8103bffd0fdca45762fa8115f2e134457078085bacac67af2b80de437c",
   "ap/README.md": "372eed4e6852d4b496c4b6c08dc6a712cf70d7fc035af6381cc6d8fa099e8bf3",
   "ap/build_ap465.py": "8692ceecfd17df24c873838bdb08c873513a6a68a1e45a5a6afaf5184848a5f1",
   "ap/contracts/native.json": "e61a4e69c3888278b907452898cb60435fd835fd02f5a122b5ec5e07d453e683",

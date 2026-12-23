@@ -6,7 +6,6 @@
 
 ```sh
 python3 -m pip install -r firmware/r5/requirements.txt
-A7R5_TOOLBOX_CORE=/path/to/A7R5-Toolbox \
 python3 firmware/r5/build.py \
   --inputs /path/to/inputs.json \
   --a7cr-dat /path/to/A7CR_2.01_BODYDATA.DAT \
@@ -15,8 +14,8 @@ python3 firmware/r5/build.py \
   --stage all
 ```
 
-- **构建所需外部材料**：官方 R5 4.00 / A7CR 2.01 升级包、[A7R5-Toolbox](https://github.com/Aestate/A7R5-Toolbox)、`clang`、`e2fsck`、Python 依赖，以及用户本机自建（或已有）的 RSA-2048 签名密钥对（`inputs.json` 中 `sony_public_key` 可省略）。
-- **源码锁与构建阶段**：`sources.lock.json`（225 项）、`validation.lock.json`；阶段依次为 `00-host-checks` → `01-ap` → `02-cp` → `02b-waveform-v2` → `02c-af-port` → `03-retained-features` → `04-partitions` → `05-package`（`BODYDATA.DAT`）。
+- **构建所需外部材料**：官方 R5 4.00 / A7CR 2.01 升级包、`clang`、`e2fsck`、Python 依赖，以及用户本机自建（或已有）的 RSA-2048 签名密钥对（`inputs.json` 中 `sony_public_key` 可省略）。
+- **源码锁与构建阶段**：`sources.lock.json`（226 项）、`validation.lock.json`；阶段依次为 `00-host-checks` → `01-ap` → `02-cp` → `02b-waveform-v2` → `02c-af-port` → `03-retained-features` → `04-partitions` → `05-package`（`BODYDATA.DAT`）。
 
 ## 当前 4.85 核心功能与模块
 

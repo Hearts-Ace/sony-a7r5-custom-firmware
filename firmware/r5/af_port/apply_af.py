@@ -29,7 +29,6 @@ def main():
     ap_after, ap_audit = patch_ap_af(
         args.ap.read_bytes(),
         args.stock_ap.read_bytes(),
-        donor['appFw'],
     )
     assert ap_audit['reverse_exact'] is True
     args.ap.write_bytes(ap_after)

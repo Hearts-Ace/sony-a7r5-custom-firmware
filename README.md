@@ -45,7 +45,6 @@
 
 ```sh
 python3 -m pip install -r firmware/r5/requirements.txt
-A7R5_TOOLBOX_CORE=/path/to/A7R5-Toolbox \
 python3 firmware/r5/build.py \
   --inputs /path/to/inputs.json \
   --a7cr-dat /path/to/A7CR_2.01_BODYDATA.DAT \

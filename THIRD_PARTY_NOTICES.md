@@ -7,7 +7,7 @@
 - [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py) 与 [DavidBuchanan314/fwtool.py](https://github.com/DavidBuchanan314/fwtool.py/tree/a7iv)：固件容器解析与封装参考。派生代码保留 [fwtool MIT 许可](firmware/r5/build_support/LICENSE.fwtool)。
 - [DavidBuchanan314/ILCE-7M4-RE](https://github.com/DavidBuchanan314/ILCE-7M4-RE)：引导与存储协议研究参考；2026-11-22按用户要求发布已验证RP2040 Zero开漏桥UF2，来源与构建说明见tools/rp2040-bridge/README.md。该第三方产物不由本仓库MIT许可重新授权；相机端RAM载荷仍不分发。
 
-4.85 沿用的纵横比与双格式存储修复参考由项目维护者提供的 R5 `audit-fixes-20261123`。当前版本验证摘要见 [验证摘要](publication/4.85/validation.json)。AI Auto 主体识别与 A 口对焦移植参考 [Aestate/A7R5-Toolbox](https://github.com/Aestate/A7R5-Toolbox)（构建时通过 `A7R5_TOOLBOX_CORE` 与 `--a7cr-dat` / `--donor-cache` 传入）。
+4.85 沿用的纵横比与双格式存储修复参考由项目维护者提供的 R5 `audit-fixes-20261123`。当前版本验证摘要见 [验证摘要](publication/4.85/validation.json)。AI Auto 主体识别与 A 口对焦移植直接从官方 A7CR 2.01 升级包供体派生（构建时通过 `--a7cr-dat` / `--donor-cache` 传入）。
 
 本仓库原创代码按根目录 [MIT 许可](LICENSE) 发布；第三方代码遵循各自声明，根许可不覆盖它们。固件源码来源及固定身份见 [来源记录](firmware/r5/build_support/provenance.json)。
 

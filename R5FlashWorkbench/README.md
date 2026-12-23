@@ -14,7 +14,7 @@
 
 2. 定位我本机 a7r5-rea 环境里这台相机实际使用的公钥和私钥（私钥仅由签名脚本本机读取，不输出、不上传、不提交 Git）。若为全新密钥对，可按 docs/GUIDE.md 本地用 openssl 生成。
 
-3. 配置本地私有 inputs.json（填入官方 R5 4.00 原厂输入与本机密钥路径，sony_public_key 可省略），准备官方 A7CR 2.01 原厂包与 A7R5-Toolbox（设置 A7R5_TOOLBOX_CORE）。
+3. 配置本地私有 inputs.json（填入官方 R5 4.00 原厂输入与本机密钥路径，sony_public_key 可省略），并准备官方 A7CR 2.01 原厂升级包作为供体输入（--a7cr-dat / --donor-cache）。
 
 4. 在本机安装 clang、e2fsck 与 firmware/r5/requirements.txt Python 依赖，在独立的新输出目录运行 firmware/r5/build.py --stage all，完整保留 4.85 全部功能（ADAM AI KP14/15 眼部补救与仿射修正、AI Auto 与 A 口对焦、30 槽自定义滤镜、FL2/FL3、扩展纵横比与双格式裁切、声音、实时波形图 V2 960 槽、信息与水平仪、副厂矫正 LENSWB、LCD 校色 DCAL v2）。
 

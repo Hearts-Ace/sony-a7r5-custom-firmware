@@ -11,4 +11,4 @@
 
 5. **Order:** full backup → modified-cable trust setup → 4.85 card update → modified-cable settings check/repair → restart and test photos.
 
-Each camera needs its own original backup and checks. When building from source, generate your own RSA-2048 keypair locally (`openssl genrsa` / `openssl rsa -pubout`); only the stock Sony R5 4.00 / A7CR 2.01 inputs, [A7R5-Toolbox](https://github.com/Aestate/A7R5-Toolbox), and standard build tools (`clang`, `e2fsck`, Python packages) are needed externally. The UF2 above only runs the RP2040 bridge.
+Each camera needs its own original backup and checks. When building from source, generate your own RSA-2048 keypair locally (`openssl genrsa` / `openssl rsa -pubout`); only the stock Sony R5 4.00 / A7CR 2.01 inputs and standard build tools (`clang`, `e2fsck`, Python packages) are needed externally. The UF2 above only runs the RP2040 bridge.

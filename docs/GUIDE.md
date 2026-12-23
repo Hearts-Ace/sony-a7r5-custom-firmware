@@ -41,7 +41,6 @@ python3 -m pip install -r firmware/r5/requirements.txt
 |---|---|
 | **官方 R5 4.00 升级包** | 原厂 `BODYDATA.DAT`（754,525,608 B），以及由它解包出的 `firmware.fdat`、`firmware.tar`、`updater.img`、`appFw.so`、`cpapp-b.bin`、`nflasha5/8/15` |
 | **官方 A7CR 2.01 升级包** | 原厂 `BODYDATA.DAT`（用于提取 AI Auto 与 A 口对焦供体，首次构建会自动缓存） |
-| **A7R5-Toolbox** | 克隆 [Aestate/A7R5-Toolbox](https://github.com/Aestate/A7R5-Toolbox)，并设置环境变量 `A7R5_TOOLBOX_CORE=/你的路径/A7R5-Toolbox` |
 | **本机自建 RSA-2048 签名密钥对** | 下面一条命令即可生成（已用 `a7r5-rea` 破解的用户直接复用本机原有密钥即可，**无需向任何人获取密钥**） |
 
 生成一对新的签名密钥（放在仓库外的私密目录，切勿提交到 Git）：
@@ -58,7 +57,6 @@ chmod 600 ~/r5-keys/private.pem
 复制 `firmware/r5/inputs.example.json` 到仓库外（例如 `~/r5-keys/inputs.json`），把路径改为你本机的真实路径（其中 `sony_public_key` 可省略）。然后运行：
 
 ```sh
-A7R5_TOOLBOX_CORE=/你的路径/A7R5-Toolbox \
 python3 firmware/r5/build.py \
   --inputs ~/r5-keys/inputs.json \
   --a7cr-dat /你的路径/A7CR_2.01_BODYDATA.DAT \
@@ -125,7 +123,6 @@ python3 firmware/r5/build.py \
 | **`ModuleNotFoundError: No module named 'elftools'` 或 `'Crypto'`** | 没有激活虚拟环境或依赖未装全。运行 `pip install -r firmware/r5/requirements.txt`；若提示缺 `Crypto`，补装 `pip install pycryptodome`。 |
 | **`clang` 或 `e2fsck` 找不到** | macOS 运行 `xcode-select --install` 和 `brew install e2fsprogs`（可通过 `--e2fsck /opt/homebrew/opt/e2fsprogs/sbin/e2fsck` 指定路径）；Linux/WSL2 安装 `clang e2fsprogs`。 |
 | **`Signing private key must have mode 0600`** | macOS/Linux 要求私钥权限严格为 `600`，执行 `chmod 600 /你的私钥路径`。 |
-| **找不到 `r5core` / `A7R5-Toolbox`** | 先克隆 [Aestate/A7R5-Toolbox](https://github.com/Aestate/A7R5-Toolbox)，并在命令前加上 `A7R5_TOOLBOX_CORE=/你的路径/A7R5-Toolbox`。 |
 | **提示 `Wrong or unavailable immutable input`** | `inputs.json` 中对应路径不存在或不是官方 R5 4.00 原厂文件。检查路径拼写，确认输入来自官方 R5 4.00（不是其他版本或历史魔改包）。 |
 | **需要向作者要公钥/私钥吗？** | **不需要。** 自己用 `openssl` 生成一对即可；已用 `a7r5-rea` 破解的机器直接用自己电脑上原有的那对。 |
 | **刷完 4.85 后选 FL2/FL3 拍出来还是 ST** | 机身设置分区 `nflasha2` 里的六个 FL2/FL3 槽位仍为 `00`。按 [tools/r5-slots/README.md](../tools/r5-slots/README.md) 做一次六槽检查/补写即可。 |
