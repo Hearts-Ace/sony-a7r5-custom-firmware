@@ -1,4 +1,4 @@
-# 4.83 AP：准备参数、扩展功能与原厂颜色任务接管
+# 4.85 AP：准备参数、扩展功能与原厂颜色任务接管
 
 冷启动继续从 SD 校验完整 R5NATIVE.BIN（支持最多 30 槽）、原子保存整包到 eMMC，再释放临时整包。AP 常驻目录为 3012 B。普通切换仅读取所选记录；Off 不读参数文件。菜单、Fn（含 24 槽跨版本保持）、声音、比例、预览及回放的共享源文件保留，并集成副厂矫正（`r5_lenswb.c`，菜单 `0x638`）与 LCD 屏幕硬件校色（`r5_dcal.c`，800B DCL2 v2，菜单 `0x639`）。
 
@@ -12,7 +12,7 @@
 
 `job.c`/`job.h` 仅处理任务副本与原厂颜色序列化；`r5_filter_store.c`、`r5_filter_file.c` 和 `r5_filter_boot.c` 保留整包导入/单条读取合同。单条读取实际共2581 B（128 B header、2452 B所选记录、末字节探测），临时 mount guard 65537 B立即归还。冷导入私有堆夹具峰95090 B、返回后全部释放，不等于整机内存峰。
 
-唯一 AP 入口：`build_ap465.py --stock-ap <原厂appFw.so> --output <新目录>`。固定官方 R5 4.00 输入，一次编译链接，不读取历史定制固件产物；输出 `appFw.so` 与 `ap_build.json`（最终身份以 `publication/4.83/validation.json` 交付回执为准）。
+唯一 AP 入口：`build_ap465.py --stock-ap <原厂appFw.so> --output <新目录>`。固定官方 R5 4.00 输入，一次编译链接，不读取历史定制固件产物；输出 `appFw.so` 与 `ap_build.json`（最终身份以 `publication/4.85/validation.json` 交付回执为准）。
 
 验证：`tests/run_runtime.py` 在 ASan/UBSan 下运行15种模式×5种原厂Look共75例；覆盖独立 ACCEPT、丢回执/迟到、ABORT接受结果、暂停恢复、文件/保存失败、Off收集和禁止PT get/set。`tests/native_support/replay_filter_native.py` 在两个PIE加载地址执行最终二进制的原厂E4、402f序列化与补丁，采用显式原生入队、字段/传输/CP actor夹具。存储/启动14场景、比例690断言、Fn/UI原生图形库与ABI回放分别报告。
 
