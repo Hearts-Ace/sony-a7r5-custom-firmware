@@ -15,7 +15,7 @@ python3 firmware/r5/build.py \
 ```
 
 - **构建所需外部材料**：官方 R5 4.00 / A7CR 2.01 升级包、`clang`、`e2fsck`、Python 依赖，以及用户本机自建（或已有）的 RSA-2048 签名密钥对（`inputs.json` 中 `sony_public_key` 可省略）。
-- **源码锁与构建阶段**：`sources.lock.json`（226 项）、`validation.lock.json`；阶段依次为 `00-host-checks` → `01-ap` → `02-cp` → `02b-waveform-v2` → `02c-af-port` → `03-retained-features` → `04-partitions` → `05-package`（`BODYDATA.DAT`）。
+- **源码锁与构建阶段**：`sources.lock.json`（227 项）、`validation.lock.json`；阶段依次为 `00-host-checks` → `01-ap` → `02-cp` → `02b-waveform-v2` → `02c-af-port` → `03-retained-features` → `04-partitions` → `05-package`（`BODYDATA.DAT`）。
 
 ## 当前 4.85 核心功能与模块
 
@@ -31,5 +31,5 @@ python3 firmware/r5/build.py \
    - 移植 A7CR 2.01 AI Auto 主体识别与 A 口 LA-EA5 / 副厂镜头 AF 兼容过滤解除；4.85 新增 A7CR/FX2 ADAM 运行时升级（颈部遮挡 KP 14/15 眼部补救 + 候选框仿射裁剪缩放修正）。
 5. **副厂矫正：分镜头白平衡校准（`ap/r5_lenswb.c`、`tools/lenswb-studio/`）**
    - 菜单位置：`镜头补偿 → 失真补偿下方 → 副厂矫正`（`0x638` / 行 ID `0x1680`）；SD 卡根目录冷启动导入 `LENSWB.BIN`，支持热唤醒快速同步与跨原厂镜头切换自动恢复。
-6. **LCD 屏幕硬件校色 DCL2 v2（`ap/r5_dcal.c`、`common/r5_dcal_proto.h`、`waveform/`）**
-   - 菜单位置：`设置 → 取景器/显示屏 → 屏幕校色`（`0x639` / 行 ID `0x1682`）；冷启动导入 800B `DCL2` v2 `DCAL.BIN`（与 eMMC 相同则保留菜单开关），CP 侧采用 seqlock 快照、6 钩子对称 `evf_active` 追踪及 DSI `0x55` 抢锁哨兵修复，EVF 保持原厂直通。
+6. **LCD 屏幕硬件校色 DCL3 v3（`ap/r5_dcal.c`、`common/r5_dcal_proto.h`、`waveform/`）**
+   - 菜单位置：`设置 → 取景器/显示屏 → 屏幕校色`（`0x639` / 行 ID `0x1682`）；冷启动导入 864B `DCL3` v3 `DCAL.BIN`（严格断代，不再兼容旧 800B `DCL2` v2，与 eMMC 相同则保留菜单开关），CP 侧部署 12 处 VPH P1 硬件钩子（在原有 Gain/MTX2/Gamma/Chroma4Q/Enh8 基础上新增片上 CABC 主引擎 `0x0052fb70..82`、CABC 子块 `0x00ba0bb0/d4` 与 YCbCr→RGB `0x005312e2`），统一采用 seqlock 快照与 12 钩子对称 `evf_active` 追踪，EVF 保持 100% 原厂直通。

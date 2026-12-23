@@ -24,7 +24,7 @@
 - **实时曝光波形图 V2 与水平仪**：45 bins / 960 Sprite 槽轻量化渲染（关闭波形时 CP 恢复原厂直通）、竖拍方向同步，以及「显示选项 → **信息与水平仪**」叠加开关（LCD + EVF）。
 - **扩展纵横比与自定义快门声**：65:24 / 2.39:1 / 5:4 / 4:5（4.85 修复与滤镜菜单行 ID `0x1660` 冲突）、双格式 RAW/JPG/HEIF 支持，以及自定义 Start/Stop 声音。
 - **副厂矫正（分镜头白平衡）**：位于 **镜头补偿 → 失真补偿下方 → 副厂矫正**，SD 卡根目录导入 `LENSWB.BIN` 写入 eMMC，支持跨原厂镜头切换自动恢复。
-- **LCD 屏幕硬件校色（DCL2 v2）**：位于 **设置 → 取景器/显示屏 → 屏幕校色**，SD 卡根目录导入 800B `DCAL.BIN` 写入 eMMC，驱动 BIONZ XR VPH P1 硬件管线与 DSI `0x55`（EVF 保持原厂直通）。
+- **LCD 屏幕硬件校色（DCL3 v3）**：位于 **设置 → 取景器/显示屏 → 屏幕校色**，SD 卡根目录导入 864B `DCAL.BIN` 写入 eMMC（严格断代，不再兼容旧 800B DCL2 v2），驱动 BIONZ XR VPH P1 全 12 处硬件管线（含片上 CABC 主引擎/子块、YCbCr→RGB 矩阵、四象限色度、非线性增强器、Gain/MTX2/Gamma；EVF 保持原厂直通）。
 
 ---
 
@@ -33,7 +33,7 @@
 - [一站式构建与魔改线刷写指南（中文）](docs/GUIDE.md) · [Modified-Cable Quick Start (EN)](docs/MODIFIED_CABLE_QUICKSTART.en.md)
 - [固件源码与构建说明](firmware/r5/README.md) · [4.85 验证摘要](publication/4.85/validation.json)
 - [RP2040 魔改线桥接固件 `uart_boot.uf2`](tools/rp2040-bridge/README.md) · [六槽回读与解放工具](tools/r5-slots/README.md)
-- [LCD 屏幕贴屏校色套件 `DisplayCalCam`](tools/display-cal-cam/README.md) · [800B 校色文件 `DCAL.BIN`](tools/display-cal-cam/solver/DCAL.BIN) · [LCD 物理特性文档](tools/display-cal-cam/R5_LCD_PHYSICS_AND_CALIBRATION.md)
+- [LCD 屏幕贴屏校色套件 `DisplayCalCam`](tools/display-cal-cam/README.md) · [864B 校色文件 `DCAL.BIN`](tools/display-cal-cam/solver/DCAL.BIN) · [LCD 物理特性文档](tools/display-cal-cam/R5_LCD_PHYSICS_AND_CALIBRATION.md)
 - [副厂镜头白平衡校准](lenswb/README.md) · [唯卓仕 35/1.2 LAB `LENSWB.BIN`](lenswb/LENSWB.BIN) · [LensWB Studio 离线校准工具](tools/lenswb-studio/LensWB-Studio.html)
 - [单滤镜目录](filters/README.md) · [常用十五款合并包](filter-bundles/常用十五款.bin)（[槽位说明](filter-bundles/常用十五款.json)） · [快门声音目录](sounds/README.md)（[全部声音 ZIP](sounds/R5-Sounds-4.55.zip)）
 

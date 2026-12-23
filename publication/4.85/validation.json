@@ -2,18 +2,18 @@
   "passed": true,
   "version": "4.85",
   "stage": "all",
-  "source_lock_sha256": "43ced51dbd3eee55ba69415b44ea78d17cc73ad06b4c088b62d6325f44643b66",
-  "source_files": 226,
+  "source_lock_sha256": "8ca5bf5c73e9c10e33af087bccb8280486a47e837eb57f15f46572ba35e5fd7b",
+  "source_files": 227,
   "components": {
     "AP": {
       "path": "ap/appFw.so",
       "bytes": 97583104,
-      "sha256": "75d75f6a94afd2450a75c601824b2c7e7e1ce885e2a9b03d45bdbb1fec03e8f5"
+      "sha256": "0df8f90155592ba8e223a6c6b77702d99075db179f0a499730ca3cba79c08689"
     },
     "CP": {
       "path": "cp/cpapp-b.bin",
       "bytes": 17617008,
-      "sha256": "60079092e67e5031c744fa42552042069c1dd6e505426ba8e471e898f0427723"
+      "sha256": "296897f1c637bad64bc809e584f6e87337395fc7d02d403edc641e541b76510f"
     },
     "AVCAM": {
       "path": "retained/avcam/av-cam.bin",
@@ -30,13 +30,13 @@
   "package": {
     "path": "package/BODYDATA.DAT",
     "bytes": 754525608,
-    "sha256": "c0189b8ce048ecccd4b8690222f6cf9de676bd9d58f4589a5c58eb1294e9ff56"
+    "sha256": "fa834597d04ba5fd57b13463b3e915ada5e52b148b541981559b4a753ffd1745"
   },
-  "validation_receipt_sha256": "5cd6e00844cf3f6c56b707f9c61f56c5ec1fb6382d61513941ef56040d11f29c",
+  "validation_receipt_sha256": "50b952dd0ed95ae900fa2a0e031cd6b830b142db5c696a12ca62c02ae04fd19d",
   "component_hash_diffs": {},
   "release_status": "unverified_candidate",
   "previous_custom_firmware_input": false,
   "camera_io": false,
   "device_acceptance_tested": false,
-  "summary": "4.85: includes 4.84+4.85 upgrades — (1) A7CR 2.01 / FX2 ADAM AI runtime upgrades in R5 adam_app.bin zero cave 0x0FE10200 (human pose KP 14/15 eye rescue + candidate box affine crop scaling fix); (2) fix Aspect vs Filter menu row ID collision at 0x1660 by relocating R5_ASPECT_ALIAS_FIRST to 0x1684 with compile-time static assert; (3) Waveform V2 Plan-B load reduction (45 bins, 960 sprite slots, 5x2 palette, AP 2-frame step, CP bypass when waveform off, exponential backoff IPC resend, full r0-r3/r12/lr save in vdf_div_hook); (4) DCAL CP seqlock snapshot, symmetric evf_active tracking across all 6 VPH P1 hooks, DSI 0x55 trylock sentinel fix, DCAL/LensWB warm-wake fast sync & unchanged-SD toggle preservation; (5) AP waveform RX budget tightened to 16 KiB before 0x08f24000. Offline strict-component-hash verified."
+  "summary": "4.85: includes 4.84+4.85+DCL3 upgrades — (1) A7CR 2.01 / FX2 ADAM AI runtime upgrades in R5 adam_app.bin zero cave 0x0FE10200 (human pose KP 14/15 eye rescue + candidate box affine crop scaling fix); (2) fix Aspect vs Filter menu row ID collision at 0x1660 by relocating R5_ASPECT_ALIAS_FIRST to 0x1684 with compile-time static assert; (3) Waveform V2 Plan-B load reduction (45 bins, 960 sprite slots, 5x2 palette, AP 2-frame step, CP bypass when waveform off, exponential backoff IPC resend, full r0-r3/r12/lr save in vdf_div_hook); (4) DCAL strict DCL3 v3 (864 B, breaks legacy DCL1/DCL2) expanding VPH P1 to 12 LCD hooks (0x00bef198..0x00bef1f8) adding on-chip CABC engine (0xf42a7200/7208/7214 via 0x0052fb70..82), CABC sub-block (0xf42a7204/7210 via 0x00ba0bb0/d4), and YCbCr->RGB 3x3 s11 matrix (0xf42a7190..71a0 via 0x005312e2) with seqlock snapshot, 12-hook symmetric evf_active tracking, and ap-dcal host tests; (5) AP waveform RX budget tightened to 16 KiB before 0x08f24000. Offline strict-component-hash & reference-stream verified."
 }

@@ -54,6 +54,7 @@ def main():
         ('cp-generation', [HERE / 'tests/generation.c', HERE / 'cp/generation.c'], ['-I', str(HERE / 'cp')]),
         ('cp-submit', [HERE / 'tests/submit.c', HERE / 'cp/submit.c', HERE / 'cp/generation.c'], ['-I', str(HERE / 'cp')]),
         ('ap-lenswb', [HERE / 'tests/lenswb.c', HERE / 'ap/r5_lenswb.c'], ['-DR5_LENSWB_HOST_TEST', '-I', str(HERE / 'ap')]),
+        ('ap-dcal', [HERE / 'tests/dcal.c', HERE / 'ap/r5_dcal.c'], ['-DR5_DCAL_HOST_TEST', '-I', str(HERE / 'ap')]),
     ):
         cp_cmd = ['clang', '-std=c11', '-O1', '-g', '-fsanitize=address,undefined', '-pthread',
             '-Wall', '-Wextra', '-Werror', *extra_flags, '-I', str(HERE / 'common'),
@@ -67,7 +68,7 @@ def main():
     report = dict(passed=True, scope='HOST_SOURCE_FIXTURES', camera_arm_code_executed=False,
         camera_io=False, device_acceptance_tested=False, compile_command=command,
         runtime_modes=modes, file_checks=file_report,
-        cp_host_checks=['cp-generation', 'cp-submit', 'ap-lenswb'],
+        cp_host_checks=['cp-generation', 'cp-submit', 'ap-lenswb', 'ap-dcal'],
         retired_filter_identifier_audit=dict(passed=True, pattern=retired, files=audited,
             boundary='Exact known retired filter identifiers in production AP/CP source only; not a general semantic equivalence proof'),
         source_sha256={str(path.relative_to(HERE)):sha(path) for path in sources + [HERE / 'ap/tests/file.py', HERE / 'ap/r5_filter_file.c', HERE / 'tests/generation.c', HERE / 'tests/submit.c']})

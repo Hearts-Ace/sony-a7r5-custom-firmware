@@ -126,4 +126,4 @@ python3 firmware/r5/build.py \
 | **提示 `Wrong or unavailable immutable input`** | `inputs.json` 中对应路径不存在或不是官方 R5 4.00 原厂文件。检查路径拼写，确认输入来自官方 R5 4.00（不是其他版本或历史魔改包）。 |
 | **需要向作者要公钥/私钥吗？** | **不需要。** 自己用 `openssl` 生成一对即可；已用 `a7r5-rea` 破解的机器直接用自己电脑上原有的那对。 |
 | **刷完 4.85 后选 FL2/FL3 拍出来还是 ST** | 机身设置分区 `nflasha2` 里的六个 FL2/FL3 槽位仍为 `00`。按 [tools/r5-slots/README.md](../tools/r5-slots/README.md) 做一次六槽检查/补写即可。 |
-| **怎么导入滤镜 / 副厂镜头白平衡 / LCD 校色？** | 将对应文件放入 SD 卡根目录后**冷启动开机**即可自动导入机身 eMMC：`R5FILTER.BIN`（滤镜）、`LENSWB.BIN`（见 [lenswb/README.md](../lenswb/README.md)）、`DCAL.BIN`（800B v2，见 [tools/display-cal-cam/README.md](../tools/display-cal-cam/README.md)）。 |
+| **怎么导入滤镜 / 副厂镜头白平衡 / LCD 校色？** | 将对应文件放入 SD 卡根目录后**冷启动开机**即可自动导入机身 eMMC：`R5FILTER.BIN`（滤镜）、`LENSWB.BIN`（见 [lenswb/README.md](../lenswb/README.md)）、`DCAL.BIN`（864B DCL3 v3，不再兼容旧 800B v2，见 [tools/display-cal-cam/README.md](../tools/display-cal-cam/README.md)）。 |

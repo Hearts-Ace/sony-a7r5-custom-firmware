@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sony A7R5 硬件屏幕校准报告 — FW 4.85 DCL3 v3 (V3_PHOTO_FINAL)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #eef1f5;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Floating Control Bar */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 18px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid #d9e0e8;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+  .badge-v3 {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e6f5ec;
+    color: #0d6a38;
+    border: 1px solid #b8e3ca;
+  }
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; color: #0f172a; }
+  .btn.active {
+    background: #0e6b3b;
+    border-color: #0e6b3b;
+    color: #ffffff;
+  }
+  .btn-primary {
+    background: #1558a0;
+    border-color: #1558a0;
+    color: #ffffff;
+  }
+  .btn-primary:hover { background: #104680; border-color: #104680; color: #ffffff; }
+
+  .stage {
+    padding: 20px 14px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* Report Sheet */
+  .report-sheet {
+    width: 100%;
+    max-width: 900px;
+    background: #ffffff;
+    color: #111827;
+    border-radius: 6px;
+    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06);
+    padding: 32px 36px 24px;
+    transition: max-width 0.2s ease;
+  }
+  body.layout-landscape .report-sheet {
+    max-width: 1200px;
+    padding: 28px 34px 22px;
+  }
+  body.clean-mode .toolbar { display: none; }
+  body.clean-mode, html:has(body.clean-mode) { background: #ffffff; }
+  body.clean-mode .stage { padding: 0; }
+  body.clean-mode .report-sheet { box-shadow: none; border-radius: 0; }
+  body.poster-3x5 .report-sheet {
+    width: 900px;
+    max-width: 900px;
+    min-height: 1500px;
+    padding: 40px 42px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  body.poster-3x5 .header-title { font-size: 31px; }
+  body.poster-3x5 .header-sub { font-size: 12.5px; white-space: nowrap; }
+  body.poster-3x5 .kpi-grid { margin-top: 22px; padding-bottom: 20px; gap: 20px 30px; }
+  body.poster-3x5 .kpi-old { font-size: 33px; }
+  body.poster-3x5 .kpi-new { font-size: 35px; }
+  body.poster-3x5 .kpi-label { font-size: 14px; }
+  body.poster-3x5 .kpi-sub { font-size: 12.5px; }
+  body.poster-3x5 .charts-top { margin-top: 22px; gap: 20px 26px; }
+  body.poster-3x5 .charts-mid { margin-top: 22px; gap: 20px 26px; }
+  body.poster-3x5 .charts-bottom { margin-top: 20px; }
+  body.poster-3x5 .chart-title { font-size: 15px; }
+  body.poster-3x5 #cieCanvas { max-width: 365px; }
+  body.poster-3x5 .additivity-strip { margin-top: 18px; padding: 11px 16px; font-size: 12.5px; }
+  body.poster-3x5 .footer { margin-top: 16px; padding-top: 12px; font-size: 12px; }
+  .exit-clean {
+    display: none;
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 90;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fff;
+    font-size: 12px;
+    border: none;
+    cursor: pointer;
+  }
+  body.clean-mode .exit-clean { display: block; }
+  body.hide-exit .exit-clean { display: none !important; }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #1e293b;
+  }
+  .header-title {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .header-sub {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: #475569;
+    letter-spacing: 0.01em;
+  }
+  .header-pass {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-left: 16px;
+    border-left: 3px solid #0e6b3b;
+    flex-shrink: 0;
+  }
+  .pass-word {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0e6b3b;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+  .pass-meta {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0e6b3b;
+  }
+  .pass-meta .old { color: #b45309; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 28px;
+    margin-top: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  body.layout-landscape .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 20px;
+  }
+  .kpi-card {
+    padding: 2px 0 2px 14px;
+    border-left: 3.5px solid #0e6b3b;
+  }
+  .kpi-card.blue { border-left-color: #1558a0; }
+  .kpi-nums {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    line-height: 1.1;
+  }
+  .kpi-old {
+    font-size: 29px;
+    font-weight: 800;
+    color: #b45309;
+    letter-spacing: -0.02em;
+  }
+  .kpi-arrow {
+    font-size: 17px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .kpi-new {
+    font-size: 31px;
+    font-weight: 800;
+    color: #0e6b3b;
+    letter-spacing: -0.02em;
+  }
+  .kpi-card.blue .kpi-new { color: #1558a0; }
+  .kpi-label {
+    margin-top: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .kpi-sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  /* Chart Rows */
+  .charts-top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    margin-top: 18px;
+  }
+  .charts-mid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 18px 24px;
+    margin-top: 16px;
+    align-items: start;
+  }
+  .charts-bottom {
+    margin-top: 14px;
+  }
+  body.layout-landscape .charts-top {
+    grid-template-columns: 1.05fr 1.0fr 0.95fr;
+    gap: 16px 20px;
+  }
+  body.layout-landscape .charts-mid {
+    display: grid;
+    grid-template-columns: 1.52fr 0.88fr;
+    gap: 16px 22px;
+    margin-top: 16px;
+  }
+  body.layout-landscape .charts-bottom { display: none; }
+
+  .chart-box {
+    min-width: 0;
+  }
+  .chart-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .chart-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .chart-legend-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .swatch-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    vertical-align: -1px;
+    margin-right: 4px;
+  }
+
+  .svg-wrap {
+    width: 100%;
+    position: relative;
+  }
+  .svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .cie-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  #cieCanvas {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    display: block;
+  }
+
+  /* Additivity Proof Strip */
+  .additivity-strip {
+    margin-top: 14px;
+    padding: 9px 14px;
+    background: #f6faf7;
+    border: 1px solid #cce6d5;
+    border-radius: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    font-size: 12px;
+  }
+  .additivity-title {
+    font-weight: 700;
+    color: #0e6b3b;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .additivity-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    color: #334155;
+  }
+  .additivity-metrics b { color: #0e6b3b; }
+  .additivity-metrics .dim { color: #94a3b8; }
+
+  /* Footer */
+  .footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    font-size: 11.5px;
+    color: #64748b;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    z-index: 120;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    background: rgba(15, 23, 42, 0.94);
+    color: #f8fafc;
+    padding: 8px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.22);
+    max-width: 260px;
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip .tt-title { font-weight: 700; margin-bottom: 3px; color: #fff; }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+  .tooltip .tt-k { color: #94a3b8; }
+
+  /* Expandable Details Appendix */
+  .details-panel {
+    width: 100%;
+    max-width: 900px;
+    background: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    padding: 26px 32px;
+    display: none;
+  }
+  body.layout-landscape .details-panel { max-width: 1200px; }
+  body.show-details .details-panel { display: block; }
+  .details-h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid #e2e8f0;
+  }
+  .details-h2:not(:first-child) { margin-top: 24px; }
+  .table-scroll { width: 100%; overflow-x: auto; }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 680px;
+  }
+  table.data-table th {
+    text-align: left;
+    padding: 7px 8px;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    border-bottom: 1.5px solid #cbd5e1;
+    white-space: nowrap;
+  }
+  table.data-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #eef2f6;
+    white-space: nowrap;
+  }
+  table.data-table tr:hover td { background: #f8fafc; }
+  table.data-table tr.row-highlight td { background: #f1f9f4; font-weight: 700; }
+  .chip-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    border: 1px solid rgba(0,0,0,0.18);
+    vertical-align: -2px;
+    margin-right: 6px;
+  }
+  .pill-ok { color: #0e6b3b; font-weight: 700; }
+  .pill-mid { color: #1558a0; font-weight: 700; }
+  .pill-warn { color: #b45309; font-weight: 700; }
+
+  .params-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    font-size: 12px;
+  }
+  .param-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .param-card h4 {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    color: #0f172a;
+  }
+  .param-card pre {
+    margin: 0;
+    font-size: 11.5px;
+    color: #334155;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .report-sheet { padding: 20px 16px 18px; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .header-pass { align-items: flex-start; padding-left: 12px; }
+    .kpi-grid, body.layout-landscape .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
+    .charts-top, .charts-mid,
+    body.layout-landscape .charts-top, body.layout-landscape .charts-mid {
+      grid-template-columns: 1fr;
+    }
+    .params-grid { grid-template-columns: 1fr; }
+    .details-panel { padding: 18px 14px; }
+  }
+
+  @media print {
+    body { background: #ffffff !important; }
+    .toolbar, .exit-clean, .tooltip { display: none !important; }
+    .stage { padding: 0; }
+    .report-sheet, .details-panel {
+      box-shadow: none !important;
+      max-width: none !important;
+      padding: 14px 18px !important;
+    }
+  }
+</style>
+</head>
+<body class="layout-portrait">
+
+<div class="toolbar">
+  <div class="toolbar-left">
+    <span>Sony A7R5 硬件校色报告</span>
+    <span class="badge-v3 mono">FW 4.85 · DCL3 v3 · V3_PHOTO_FINAL</span>
+  </div>
+  <div class="toolbar-actions">
+    <button id="btnPortrait" class="btn active" type="button">竖版海报 (3:5)</button>
+    <button id="btnLandscape" class="btn" type="button">横版宽屏</button>
+    <button id="btnDetails" class="btn" type="button">展开 17 色块明细 &amp; 参数</button>
+    <button id="btnClean" class="btn" type="button">纯净截图模式</button>
+    <button id="btnPrint" class="btn btn-primary" type="button">打印 / 存 PDF</button>
+  </div>
+</div>
+
+<button id="btnExitClean" class="exit-clean" type="button">退出纯净模式 (ESC)</button>
+<div id="tooltip" class="tooltip"></div>
+
+<div class="stage">
+  <article class="report-sheet" id="reportSheet">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1 class="header-title">Sony A7R5 硬件屏幕校准报告</h1>
+        <p class="header-sub mono">sRGB · D65 · γ 2.2 &nbsp;|&nbsp; FW 4.85 DCL3 v3 (CABC旁路+BT.601) &nbsp;|&nbsp; V3_PHOTO_FINAL</p>
+      </div>
+      <div class="header-pass">
+        <div class="pass-word">PASS</div>
+        <div class="pass-meta mono">11 常规色: <span class="old">3.98</span> → 0.40</div>
+      </div>
+    </header>
+
+    <!-- 4 Hero KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-nums mono">
+          <span class="kpi-old">3.98</span>
+          <span class="kpi-arrow">→</span>
+          <span class="kpi-new">0.40</span>
+        </div>
+        <div class="kpi-label">11 常规色块 ΔE₀₀（全员 &lt; 0.8）</div>
+        <div class="kpi-sub">降幅 -89.9% · 浅肤色 0.11 · 橙未校/绿终版</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-nums mono">
+          <span class="kpi-old">4.54</span>
+          <span class="kpi-arrow">→</span>
+          <span class="kpi-new">0.44</span>
+        </div>
+        <div class="kpi-label">25–100% 灰阶 ΔE₀₀（7 级）</div>
+        <div class="kpi-sub">降幅 -90.3% · Δu'v' 0.0005 · 中灰 0.17</div>
+      </div>
+
+      <div class="kpi-card blue">
+        <div class="kpi-nums mono">
+          <span class="kpi-old">4.46</span>
+          <span class="kpi-arrow">→</span>
+          <span class="kpi-new">0.43</span>
+        </div>
+        <div class="kpi-label">D65 白场精度 ΔE₀₀</div>
+        <div class="kpi-sub">降幅 -90.4% · Δu'v' 0.0004 · 亮度比 Y 1.000</div>
+      </div>
+
+      <div class="kpi-card blue">
+        <div class="kpi-nums mono">
+          <span class="kpi-old">3.65</span>
+          <span class="kpi-arrow">→</span>
+          <span class="kpi-new">1.51</span>
+        </div>
+        <div class="kpi-label">全 17 色纯色度 ΔE₀₀（去亮度）</div>
+        <div class="kpi-sub">降幅 -58.6% · 17项总均值 2.32 · 加性 0.99</div>
+      </div>
+    </section>
+
+    <!-- Row 1: Gray-Scale Tracking + Gamma (+ CIE in landscape) -->
+    <section class="charts-top" id="chartsTop">
+      <div class="chart-box" id="boxGray">
+        <div class="chart-head">
+          <h3 class="chart-title">1. RGB 灰阶平衡 (Gray-Scale Tracking)</h3>
+        </div>
+        <div class="svg-wrap" id="chartGray"></div>
+      </div>
+
+      <div class="chart-box" id="boxGamma">
+        <div class="chart-head">
+          <h3 class="chart-title">2. Gamma 亮度曲线 (Target γ=2.2)</h3>
+        </div>
+        <div class="svg-wrap" id="chartGamma"></div>
+      </div>
+    </section>
+
+    <!-- Row 2: CIE 1931 + 6 Primaries (in portrait) OR 11 Realistic + 6 Primaries (in landscape) -->
+    <section class="charts-mid" id="chartsMid">
+      <div class="chart-box" id="boxCie">
+        <div class="chart-head">
+          <h3 class="chart-title">3. CIE 1931 色域 (纯线性原生 vs V3 终版)</h3>
+        </div>
+        <div class="cie-wrap">
+          <canvas id="cieCanvas" width="680" height="620"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-box" id="boxPrimaries">
+        <div class="chart-head">
+          <h3 class="chart-title" id="titlePrimaries">4. 6 纯色纯色度 ΔE₀₀（去亮度 · 3.98 → 3.63）</h3>
+        </div>
+        <div class="svg-wrap" id="chartPrimaries"></div>
+      </div>
+    </section>
+
+    <!-- Row 3: 11 Realistic Patches Full Delta E (portrait full-width) -->
+    <section class="charts-bottom" id="chartsBottom">
+      <div class="chart-box" id="boxRealistic">
+        <div class="chart-head">
+          <h3 class="chart-title" id="titleRealistic">5. 11 常规色块完整 ΔE₀₀（3.98 → 0.40 · 11/11 全员 &lt; 0.8）</h3>
+          <div class="chart-legend-inline">
+            <span><i class="swatch-dot" style="background:#cbd5e1"></i>未校准</span>
+            <span><i class="swatch-dot" style="background:#0e6b3b"></i>V3 终版</span>
+          </div>
+        </div>
+        <div class="svg-wrap" id="chartRealistic"></div>
+      </div>
+    </section>
+
+    <!-- DCL3 v3 Linear Additivity Proof Strip -->
+    <section class="additivity-strip">
+      <div class="additivity-title">
+        <span>●</span>
+        <span>DCL3 v3 线性叠加度实证（根除 VPH P1 片上 CABC + 缩色域 YCC2RGB）</span>
+      </div>
+      <div class="additivity-metrics mono">
+        <span>(R+G+B)/W: <span class="dim">0.691→</span><b>0.988</b></span>
+        <span>(R+G)/Y: <span class="dim">0.720→</span><b>0.993</b></span>
+        <span>(G+B)/C: <span class="dim">0.980→</span><b>0.994</b></span>
+        <span>(R+B)/M: <span class="dim">1.060→</span><b>0.989</b></span>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer mono">
+      <span>ILCE-7RM5 · DCL3 v3 (864 B) · CRC 0xaa8e0129 · Gain [248,253,256] · MTX2 Σ=512 · EVF 原厂直通</span>
+      <span>iPhone 5× 14-bit RAW ISO050 · L20 窗口 · 2026-12-23</span>
+    </footer>
+  </article>
+
+  <!-- Expandable Detailed Appendix -->
+  <section class="details-panel" id="detailsPanel">
+    <h2 class="details-h2">全 17 色块逐项实测明细（原厂 000033 vs 终版 V3_PHOTO_FINAL 221105）</h2>
+    <div class="table-scroll">
+      <table class="data-table mono" id="patchTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>色块名称</th>
+            <th>原厂 Full ΔE₀₀</th>
+            <th>终版 Full ΔE₀₀</th>
+            <th>原厂纯色度</th>
+            <th>终版纯色度</th>
+            <th>终版 Δu'v'</th>
+            <th>亮度比 Y</th>
+            <th>RGB 相对比 [R, G, B]</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h2 class="details-h2">多轮闭环实机演进对比（2026-12-23）</h2>
+    <div class="table-scroll">
+      <table class="data-table mono">
+        <thead>
+          <tr>
+            <th>轮次 / 配置文件</th>
+            <th>核心策略</th>
+            <th>全部 17 色 (Full / Chroma)</th>
+            <th>11 常规色</th>
+            <th>3 自然色</th>
+            <th>灰阶 25–100%</th>
+            <th>50%/75% 中灰</th>
+            <th>白场 #9</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>原厂未校准 (000033)</td>
+            <td>片上 CABC 开 + 缩色域 0x531390</td>
+            <td>5.23 / 3.65</td><td>3.98</td><td>3.08</td><td>4.54</td><td>5.23</td><td>4.46</td>
+          </tr>
+          <tr>
+            <td>旧版 4.82 R4 (002956)</td>
+            <td>DCL2 v2（片上 CABC 仍开启）</td>
+            <td>2.98 / 1.58</td><td>0.70</td><td>0.98</td><td>0.65</td><td>0.64</td><td>0.40</td>
+          </tr>
+          <tr>
+            <td>V3_BYP_601 (212545)</td>
+            <td>旁路 CABC/C4Q/Enh8 + BT.601</td>
+            <td>4.35 / 4.01</td><td>3.90</td><td>3.36</td><td>4.19</td><td>4.20</td><td>4.46</td>
+          </tr>
+          <tr>
+            <td>V3_LIN_R1 (213147)</td>
+            <td>第 1 轮开环直出（线性基线）</td>
+            <td>2.81 / 2.55</td><td>1.75</td><td>1.70</td><td>1.89</td><td>1.79</td><td>1.54</td>
+          </tr>
+          <tr>
+            <td>V3_LIN_R2 (213714)</td>
+            <td>第 2 轮闭环 --refine</td>
+            <td>2.36 / 2.13</td><td>1.13</td><td>1.51</td><td>1.05</td><td>0.71</td><td>0.85</td>
+          </tr>
+          <tr>
+            <td>V3_EXTREME_R3 (214915)</td>
+            <td>广色域全量收缩 + 灰阶精修</td>
+            <td>2.35 / 1.54</td><td>0.45</td><td>0.40</td><td>0.51</td><td>0.28</td><td>0.51</td>
+          </tr>
+          <tr>
+            <td>V3_C4Q_R4 (215755)</td>
+            <td>轴连续四象限 CHROMA4Q + 温和 MTX2</td>
+            <td>2.10 / 1.62</td><td>0.61</td><td>1.15</td><td>0.45</td><td>0.22</td><td>0.37</td>
+          </tr>
+          <tr class="row-highlight">
+            <td>V3_PHOTO_FINAL (221105)</td>
+            <td>纯净 BT.601 + R3 全局 MTX2 + R4 灰阶 Gamma</td>
+            <td class="pill-ok">2.32 / 1.51</td>
+            <td class="pill-ok">0.40</td>
+            <td class="pill-ok">0.36</td>
+            <td class="pill-ok">0.44</td>
+            <td class="pill-ok">0.17</td>
+            <td class="pill-ok">0.43</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="details-h2">终版 DCAL.BIN 硬件寄存器参数（864 B 'DCL3' v3）</h2>
+    <div class="params-grid">
+      <div class="param-card">
+        <h4>文件校验与启停标志</h4>
+        <pre class="mono">Name:   V3_PHOTO_FINAL
+Format: DCL3 v3 (864 B, 严格不兼容旧 DCL1/DCL2)
+Flags:  0x895b (ENABLE | GAIN | MTX2 | GAMMA_SCALE |
+        CHROMA4Q_BYPASS | ENH8_BYPASS |
+        VPH_CABC_BYPASS | YCC2RGB_CUSTOM)
+CRC32:  0xaa8e0129
+SHA256: 8f3a5d17a0be3816...</pre>
+      </div>
+      <div class="param-card">
+        <h4>矩阵与白平衡增益（Q8 / Q9）</h4>
+        <pre class="mono">gain_q8 (0xf42a7328): [248, 253, 256]
+
+ycc2rgb (BT.601, 0x005313aa):
+  [256, 256, 256,  0, -88, 454,  359, -183, 0]
+
+mtx2_q9 (0xf42a7300, 每行严格和 = 512):
+  R: [417,  98,  -3]
+  G: [ 30, 481,   1]
+  B: [ 14,  61, 437]</pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// === Exact Hardware-Verified Telemetry Data (2026-12-21 Stock vs 2026-12-23 V3_PHOTO_FINAL) ===
+const DATA = {
+  graySteps: [25, 40, 50, 65, 75, 90, 100],
+  grayStock: {
+    r: [98.32, 98.75, 94.36, 88.74, 86.26, 94.46, 105.04],
+    g: [96.36, 95.94, 91.99, 86.34, 84.03, 91.31, 100.00],
+    b: [88.65, 89.22, 85.47, 80.66, 78.51, 86.50,  97.23]
+  },
+  grayFinal: {
+    r: [98.27, 99.56, 99.01, 100.79, 100.21, 99.67, 100.10],
+    g: [98.98, 99.80, 99.14, 101.25, 100.31, 100.00, 100.00],
+    b: [98.19, 99.48, 99.08, 100.82, 100.37, 99.48, 100.32]
+  },
+  gammaCodes: [0, 10, 25, 40, 50, 65, 75, 90, 100],
+  gammaRef:   [0.0, 0.60, 4.89, 13.69, 22.57, 39.77, 53.98, 80.36, 100.00],
+  gammaStock: [0.0, 0.90, 4.70, 13.11, 20.72, 34.26, 45.25, 73.26, 100.00],
+  gammaFinal: [0.0, 0.61, 4.84, 13.66, 22.37, 40.24, 54.14, 80.33, 100.00],
+
+  cie: {
+    native: { r: [0.6723, 0.3162], g: [0.2565, 0.7140], b: [0.1534, 0.0631], w: [0.3193, 0.3319] },
+    final:  { r: [0.6686, 0.3179], g: [0.2636, 0.6973], b: [0.1533, 0.0625], w: [0.3111, 0.3283] },
+    srgb:   { r: [0.6400, 0.3300], g: [0.3000, 0.6000], b: [0.1500, 0.0600], w: [0.3113, 0.3290] }
+  },
+
+  primaries: [
+    { id: 10, label: "纯红", name: "10_Red_255",     hex: "#e11d2a", stockC: 2.46, finalC: 2.72, stockF: 11.03, finalF: 7.79 },
+    { id: 11, label: "纯绿", name: "11_Green_255",   hex: "#00c832", stockC: 5.60, finalC: 5.91, stockF:  8.15, finalF: 6.01 },
+    { id: 12, label: "纯蓝", name: "12_Blue_255",    hex: "#0026e6", stockC: 0.90, finalC: 0.56, stockF:  1.67, finalF: 3.21 },
+    { id: 13, label: "纯青", name: "13_Cyan_255",    hex: "#00cfe8", stockC: 4.31, finalC: 4.73, stockF:  7.08, finalF: 4.89 },
+    { id: 14, label: "品红", name: "14_Magenta_255", hex: "#e014c8", stockC: 4.68, finalC: 1.90, stockF: 11.33, finalF: 7.24 },
+    { id: 15, label: "纯黄", name: "15_Yellow_255",  hex: "#f5dc00", stockC: 5.94, finalC: 5.93, stockF:  5.82, finalF: 5.89 }
+  ],
+
+  realistic: [
+    { id: 2,  label: "灰10%",  name: "02_Gray_10",   hex: "#1a1a1a", stock: 2.80, final: 0.31 },
+    { id: 3,  label: "灰25%",  name: "03_Gray_25",   hex: "#404040", stock: 3.09, final: 0.55 },
+    { id: 4,  label: "灰40%",  name: "04_Gray_40",   hex: "#666666", stock: 3.59, final: 0.28 },
+    { id: 5,  label: "灰50%",  name: "05_Gray_50",   hex: "#808080", stock: 4.46, final: 0.23 },
+    { id: 6,  label: "灰65%",  name: "06_Gray_65",   hex: "#a6a6a6", stock: 5.36, final: 0.69 },
+    { id: 7,  label: "灰75%",  name: "07_Gray_75",   hex: "#bfbfbf", stock: 6.00, final: 0.10 },
+    { id: 8,  label: "灰90%",  name: "08_Gray_90",   hex: "#e5e5e5", stock: 4.80, final: 0.78 },
+    { id: 9,  label: "白100%", name: "09_White_100", hex: "#ffffff", stock: 4.46, final: 0.43 },
+    { id: 16, label: "天空蓝", name: "16_SkyBlue",   hex: "#5b89b8", stock: 3.40, final: 0.42 },
+    { id: 17, label: "浅肤色", name: "17_LightSkin", hex: "#c69480", stock: 3.85, final: 0.11 },
+    { id: 18, label: "树叶绿", name: "18_Foliage",   hex: "#587042", stock: 1.99, final: 0.54 }
+  ],
+
+  allPatches: [
+    { id: 2,  name: "02_Gray_10",     hex: "#1a1a1a", sF: 2.80, fF: 0.31, sC: 1.65, fC: 0.31, duv: 0.0016, y: 1.020, rgb: [1.008, 1.022, 1.014] },
+    { id: 3,  name: "03_Gray_25",     hex: "#404040", sF: 3.09, fF: 0.55, sC: 3.09, fC: 0.53, duv: 0.0012, y: 0.989, rgb: [0.983, 0.990, 0.982] },
+    { id: 4,  name: "04_Gray_40",     hex: "#666666", sF: 3.59, fF: 0.28, sC: 3.57, fC: 0.28, duv: 0.0004, y: 0.998, rgb: [0.996, 0.998, 0.995] },
+    { id: 5,  name: "05_Gray_50",     hex: "#808080", sF: 4.46, fF: 0.23, sC: 4.20, fC: 0.12, duv: 0.0001, y: 0.991, rgb: [0.990, 0.991, 0.991] },
+    { id: 6,  name: "06_Gray_65",     hex: "#a6a6a6", sF: 5.36, fF: 0.69, sC: 4.56, fC: 0.64, duv: 0.0007, y: 1.012, rgb: [1.008, 1.012, 1.008] },
+    { id: 7,  name: "07_Gray_75",     hex: "#bfbfbf", sF: 6.00, fF: 0.10, sC: 4.96, fC: 0.08, duv: 0.0001, y: 1.003, rgb: [1.002, 1.003, 1.004] },
+    { id: 8,  name: "08_Gray_90",     hex: "#e5e5e5", sF: 4.80, fF: 0.78, sC: 4.55, fC: 0.78, duv: 0.0007, y: 1.000, rgb: [0.997, 1.000, 0.995] },
+    { id: 9,  name: "09_White_100",   hex: "#ffffff", sF: 4.46, fF: 0.43, sC: 4.44, fC: 0.43, duv: 0.0004, y: 1.000, rgb: [1.001, 1.000, 1.003] },
+    { id: 10, name: "10_Red_255",     hex: "#e11d2a", sF:11.03, fF: 7.79, sC: 2.46, fC: 2.72, duv: 0.0375, y: 0.699, rgb: [0.769, 0.616, 0.509] },
+    { id: 11, name: "11_Green_255",   hex: "#00c832", sF: 8.15, fF: 6.01, sC: 5.60, fC: 5.91, duv: 0.0322, y: 0.855, rgb: [0.502, 0.883, 0.716] },
+    { id: 12, name: "12_Blue_255",    hex: "#0026e6", sF: 1.67, fF: 3.21, sC: 0.90, fC: 0.56, duv: 0.0061, y: 0.807, rgb: [0.959, 0.786, 0.770] },
+    { id: 13, name: "13_Cyan_255",    hex: "#00cfe8", sF: 7.08, fF: 4.89, sC: 4.31, fC: 4.73, duv: 0.0182, y: 0.885, rgb: [0.563, 0.915, 0.950] },
+    { id: 14, name: "14_Magenta_255", hex: "#e014c8", sF:11.33, fF: 7.24, sC: 4.68, fC: 1.90, duv: 0.0165, y: 0.723, rgb: [0.768, 0.709, 0.800] },
+    { id: 15, name: "15_Yellow_255",  hex: "#f5dc00", sF: 5.82, fF: 5.89, sC: 5.94, fC: 5.93, duv: 0.0120, y: 0.993, rgb: [1.010, 0.985, 0.780] },
+    { id: 16, name: "16_SkyBlue",     hex: "#5b89b8", sF: 3.40, fF: 0.42, sC: 2.63, fC: 0.20, duv: 0.0008, y: 0.984, rgb: [0.985, 0.984, 0.978] },
+    { id: 17, name: "17_LightSkin",   hex: "#c69480", sF: 3.85, fF: 0.11, sC: 2.50, fC: 0.10, duv: 0.0003, y: 1.003, rgb: [1.001, 1.004, 1.006] },
+    { id: 18, name: "18_Foliage",     hex: "#587042", sF: 1.99, fF: 0.54, sC: 1.95, fC: 0.49, duv: 0.0019, y: 0.992, rgb: [0.995, 0.992, 1.012] }
+  ]
+};
+
+// === Tooltip Helper ===
+const tt = document.getElementById("tooltip");
+function showTooltip(evt, html) {
+  tt.innerHTML = html;
+  tt.classList.add("show");
+  const pad = 14;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + 250 > window.innerWidth) x = evt.clientX - 250;
+  if (y + 140 > window.innerHeight) y = evt.clientY - 120;
+  tt.style.left = x + "px";
+  tt.style.top = y + "px";
+}
+function hideTooltip() { tt.classList.remove("show"); }
+
+function el(tag, attrs = {}, text = "") {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== "") n.textContent = text;
+  return n;
+}
+
+// === 1. RGB Gray-Scale Tracking ===
+function renderGrayChart() {
+  const host = document.getElementById("chartGray");
+  host.innerHTML = "";
+  const W = 400, H = 228;
+  const pad = { l: 42, r: 12, t: 10, b: 38 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  const xOf = ire => pad.l + ((ire - 25) / 75) * pw;
+  const yMin = 75, yMax = 107;
+  const yOf = val => pad.t + (1 - (val - yMin) / (yMax - yMin)) * ph;
+
+  // ±2% green band
+  svg.appendChild(el("rect", {
+    x: pad.l, y: yOf(102), width: pw, height: yOf(98) - yOf(102),
+    fill: "#dcfce7", opacity: "0.75"
+  }));
+
+  // Y gridlines
+  [75, 80, 85, 90, 95, 100, 105].forEach(v => {
+    const y = yOf(v);
+    svg.appendChild(el("line", {
+      x1: pad.l, y1: y, x2: W - pad.r, y2: y,
+      stroke: v === 100 ? "#94a3b8" : "#e2e8f0",
+      "stroke-width": v === 100 ? "1.2" : "1"
+    }));
+    svg.appendChild(el("text", {
+      x: pad.l - 7, y: y + 4, "text-anchor": "end",
+      fill: "#475569", "font-size": "11.5", class: "mono"
+    }, v + "%"));
+  });
+
+  // X ticks
+  [25, 50, 75, 100].forEach(ire => {
+    const x = xOf(ire);
+    svg.appendChild(el("text", {
+      x, y: H - 20, "text-anchor": "middle",
+      fill: "#475569", "font-size": "11.5", class: "mono"
+    }, ire + "%"));
+  });
+  svg.appendChild(el("text", {
+    x: pad.l + pw / 2, y: H - 4, "text-anchor": "middle",
+    fill: "#334155", "font-size": "12", "font-weight": "600"
+  }, "灰阶刺激度 (IRE)"));
+
+  const colors = { r: "#dc2626", g: "#16a34a", b: "#2563eb" };
+
+  // Stock dashed lines
+  ["r", "g", "b"].forEach(ch => {
+    const pts = DATA.graySteps.map((s, i) => `${xOf(s).toFixed(1)},${yOf(DATA.grayStock[ch][i]).toFixed(1)}`).join(" ");
+    svg.appendChild(el("polyline", {
+      points: pts, fill: "none", stroke: colors[ch],
+      "stroke-width": "1.3", "stroke-dasharray": "4,3", opacity: "0.45"
+    }));
+  });
+
+  // Final solid lines + nodes
+  ["r", "g", "b"].forEach(ch => {
+    const pts = DATA.graySteps.map((s, i) => `${xOf(s).toFixed(1)},${yOf(DATA.grayFinal[ch][i]).toFixed(1)}`).join(" ");
+    svg.appendChild(el("polyline", {
+      points: pts, fill: "none", stroke: colors[ch], "stroke-width": "2.2"
+    }));
+  });
+
+  DATA.graySteps.forEach((ire, i) => {
+    const x = xOf(ire);
+    ["r", "g", "b"].forEach(ch => {
+      svg.appendChild(el("circle", {
+        cx: x, cy: yOf(DATA.grayFinal[ch][i]), r: "2.8",
+        fill: colors[ch], stroke: "#fff", "stroke-width": "0.8"
+      }));
+    });
+    // Invisible hover target
+    const hit = el("rect", {
+      x: x - 14, y: pad.t, width: 28, height: ph, fill: "transparent", style: "cursor:crosshair"
+    });
+    hit.addEventListener("mousemove", e => showTooltip(e,
+      `<div class="tt-title">灰阶 ${ire}% IRE</div>` +
+      `<div class="tt-row"><span class="tt-k">V3 终版 R/G/B</span><span class="mono">${DATA.grayFinal.r[i].toFixed(1)}% / ${DATA.grayFinal.g[i].toFixed(1)}% / ${DATA.grayFinal.b[i].toFixed(1)}%</span></div>` +
+      `<div class="tt-row"><span class="tt-k">未校准 R/G/B</span><span class="mono">${DATA.grayStock.r[i].toFixed(1)}% / ${DATA.grayStock.g[i].toFixed(1)}% / ${DATA.grayStock.b[i].toFixed(1)}%</span></div>`
+    ));
+    hit.addEventListener("mouseleave", hideTooltip);
+    svg.appendChild(hit);
+  });
+
+  // Inline legend
+  svg.appendChild(el("text", {
+    x: W - pad.r - 4, y: yOf(76.8), "text-anchor": "end",
+    fill: "#334155", "font-size": "11.5", "font-weight": "600"
+  }, "实线 V3 终版 (±1.8%) · 虚线未校准"));
+
+  host.appendChild(svg);
+}
+
+// === 2. Gamma Curve ===
+function renderGammaChart() {
+  const host = document.getElementById("chartGamma");
+  host.innerHTML = "";
+  const W = 400, H = 228;
+  const pad = { l: 42, r: 12, t: 10, b: 38 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  const xOf = c => pad.l + (c / 100) * pw;
+  const yOf = v => pad.t + (1 - v / 100) * ph;
+
+  [0, 25, 50, 75, 100].forEach(v => {
+    const y = yOf(v);
+    svg.appendChild(el("line", { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: "#e2e8f0", "stroke-width": "1" }));
+    svg.appendChild(el("text", {
+      x: pad.l - 7, y: y + 4, "text-anchor": "end",
+      fill: "#475569", "font-size": "11.5", class: "mono"
+    }, v + "%"));
+  });
+  [0, 25, 50, 75, 100].forEach(c => {
+    svg.appendChild(el("text", {
+      x: xOf(c), y: H - 20, "text-anchor": "middle",
+      fill: "#475569", "font-size": "11.5", class: "mono"
+    }, c + "%"));
+  });
+  svg.appendChild(el("text", {
+    x: pad.l + pw / 2, y: H - 4, "text-anchor": "middle",
+    fill: "#334155", "font-size": "12", "font-weight": "600"
+  }, "输入码值 (IRE)"));
+
+  // Smooth reference γ=2.2 curve
+  let refPts = [];
+  for (let c = 0; c <= 100; c += 2) {
+    refPts.push(`${xOf(c).toFixed(1)},${yOf(Math.pow(c / 100, 2.2) * 100).toFixed(1)}`);
+  }
+  svg.appendChild(el("polyline", {
+    points: refPts.join(" "), fill: "none", stroke: "#94a3b8", "stroke-width": "1.6", opacity: "0.7"
+  }));
+
+  // Stock dashed orange
+  const stPts = DATA.gammaCodes.map((c, i) => `${xOf(c).toFixed(1)},${yOf(DATA.gammaStock[i]).toFixed(1)}`).join(" ");
+  svg.appendChild(el("polyline", {
+    points: stPts, fill: "none", stroke: "#c26a0a", "stroke-width": "1.9", "stroke-dasharray": "5,3"
+  }));
+
+  // Final solid blue
+  const fnPts = DATA.gammaCodes.map((c, i) => `${xOf(c).toFixed(1)},${yOf(DATA.gammaFinal[i]).toFixed(1)}`).join(" ");
+  svg.appendChild(el("polyline", {
+    points: fnPts, fill: "none", stroke: "#1558a0", "stroke-width": "2.4"
+  }));
+
+  DATA.gammaCodes.forEach((c, i) => {
+    const cx = xOf(c), cy = yOf(DATA.gammaFinal[i]);
+    svg.appendChild(el("circle", { cx, cy, r: "3.1", fill: "#1558a0", stroke: "#fff", "stroke-width": "0.9" }));
+    const hit = el("circle", { cx, cy, r: "11", fill: "transparent", style: "cursor:crosshair" });
+    hit.addEventListener("mousemove", e => showTooltip(e,
+      `<div class="tt-title">输入码值 ${c}%</div>` +
+      `<div class="tt-row"><span class="tt-k">参考屏亮度</span><span class="mono">${DATA.gammaRef[i].toFixed(2)}%</span></div>` +
+      `<div class="tt-row"><span class="tt-k">V3 终版亮度</span><span class="mono">${DATA.gammaFinal[i].toFixed(2)}%</span></div>` +
+      `<div class="tt-row"><span class="tt-k">未校准亮度</span><span class="mono">${DATA.gammaStock[i].toFixed(2)}%</span></div>`
+    ));
+    hit.addEventListener("mouseleave", hideTooltip);
+    svg.appendChild(hit);
+  });
+
+  // Annotations
+  svg.appendChild(el("text", { x: pad.l + 10, y: pad.t + 16, fill: "#1558a0", "font-size": "12", "font-weight": "700" }, "蓝实线 V3 终版与参考重合"));
+  svg.appendChild(el("text", { x: pad.l + 10, y: pad.t + 34, fill: "#c26a0a", "font-size": "12", "font-weight": "600" }, "橙虚线 未校准中灰偏暗"));
+
+  host.appendChild(svg);
+}
+
+// === 3. CIE 1931 True-RGB Chromaticity Diagram (1:1 aspect ratio) ===
+const CIE_LOCUS = [
+  [0.1741,0.0050],[0.1738,0.0049],[0.1733,0.0048],[0.1726,0.0048],[0.1714,0.0051],
+  [0.1689,0.0069],[0.1644,0.0109],[0.1566,0.0177],[0.1440,0.0297],[0.1241,0.0578],
+  [0.0913,0.1327],[0.0454,0.2950],[0.0082,0.5384],[0.0139,0.7502],[0.0743,0.8338],
+  [0.1547,0.8059],[0.2296,0.7543],[0.3016,0.6923],[0.3731,0.6245],[0.4441,0.5547],
+  [0.5125,0.4866],[0.5752,0.4242],[0.6270,0.3725],[0.6658,0.3340],[0.6915,0.3083],
+  [0.7079,0.2920],[0.7190,0.2809],[0.7260,0.2740],[0.7300,0.2700],[0.7347,0.2653]
+];
+
+function pointInPoly(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const inter = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi + 1e-12) + xi);
+    if (inter) inside = !inside;
+  }
+  return inside;
+}
+
+function renderCieCanvas() {
+  const cv = document.getElementById("cieCanvas");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 74, padR = 26, padT = 22, padB = 76;
+  const maxX = 0.78, maxY = 0.86;
+  const scale = Math.min((W - padL - padR) / maxX, (H - padT - padB) / maxY);
+  const plotW = maxX * scale, plotH = maxY * scale;
+  const ox = padL, oy = padT + plotH;
+
+  const pxOf = x => ox + x * scale;
+  const pyOf = y => oy - y * scale;
+
+  // Render true-RGB horseshoe inside CIE locus
+  const img = ctx.createImageData(W, H);
+  const d = img.data;
+  const y0 = Math.max(0, Math.floor(padT));
+  const y1 = Math.min(H - 1, Math.ceil(oy));
+  const x0 = Math.max(0, Math.floor(ox));
+  const x1 = Math.min(W - 1, Math.ceil(ox + plotW));
+
+  for (let py = y0; py <= y1; py++) {
+    const y = (oy - py) / scale;
+    if (y <= 0.001) continue;
+    for (let px = x0; px <= x1; px++) {
+      const x = (px - ox) / scale;
+      if (x < 0 || x > 0.75) continue;
+      if (!pointInPoly(x, y, CIE_LOCUS)) continue;
+      const z = 1 - x - y;
+      // XYZ (with Y=1) -> linear sRGB
+      const X = x / y, Y = 1.0, Z = z / y;
+      let r =  3.2406 * X - 1.5372 * Y - 0.4986 * Z;
+      let g = -0.9689 * X + 1.8758 * Y + 0.0415 * Z;
+      let b =  0.0557 * X - 0.2040 * Y + 1.0570 * Z;
+      // Soft desaturate negatives gracefully to keep smooth spectral edge
+      const mn = Math.min(r, g, b);
+      if (mn < 0) { r -= mn * 0.25; g -= mn * 0.25; b -= mn * 0.25; }
+      r = Math.max(0, r); g = Math.max(0, g); b = Math.max(0, b);
+      const mx = Math.max(r, g, b, 1e-6);
+      r /= mx; g /= mx; b /= mx;
+      const enc = u => u <= 0.0031308 ? 12.92 * u : 1.055 * Math.pow(u, 1 / 2.4) - 0.055;
+      const idx = (py * W + px) * 4;
+      d[idx]     = Math.round(Math.min(1, enc(r)) * 255);
+      d[idx + 1] = Math.round(Math.min(1, enc(g)) * 255);
+      d[idx + 2] = Math.round(Math.min(1, enc(b)) * 255);
+      d[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Spectral locus crisp border
+  ctx.beginPath();
+  CIE_LOCUS.forEach(([x, y], i) => {
+    if (i === 0) ctx.moveTo(pxOf(x), pyOf(y));
+    else ctx.lineTo(pxOf(x), pyOf(y));
+  });
+  ctx.closePath();
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Axes ticks (no box clutter, matching studio report)
+  ctx.fillStyle = "#334155";
+  ctx.font = '600 22px ui-monospace, "SF Mono", Menlo, monospace';
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  [0.0, 0.2, 0.4, 0.6, 0.8].forEach(yv => {
+    ctx.fillText(yv.toFixed(1), ox - 14, pyOf(yv));
+  });
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  [0.0, 0.2, 0.4, 0.6].forEach(xv => {
+    ctx.fillText(xv.toFixed(1), pxOf(xv), oy + 12);
+  });
+  ctx.font = '600 23px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = "#1e293b";
+  ctx.fillText("CIE x (1:1 等比 · 真 RGB 色度图)", ox + plotW / 2, oy + 46);
+
+  function drawTri(tri, stroke, width, dash) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pxOf(tri.r[0]), pyOf(tri.r[1]));
+    ctx.lineTo(pxOf(tri.g[0]), pyOf(tri.g[1]));
+    ctx.lineTo(pxOf(tri.b[0]), pyOf(tri.b[1]));
+    ctx.closePath();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    if (dash) ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // sRGB reference (white dashed)
+  drawTri(DATA.cie.srgb, "rgba(255,255,255,0.88)", 2.8, [7, 5]);
+  // Native pure linear (dashed orange)
+  drawTri(DATA.cie.native, "#c26a0a", 3.2, [8, 5]);
+  // V3 final (solid black with white under-stroke)
+  drawTri(DATA.cie.final, "#ffffff", 5.2, null);
+  drawTri(DATA.cie.final, "#0f172a", 3.0, null);
+
+  // Vertices + White point
+  function drawDot(pt, fill, r = 6.5) {
+    ctx.beginPath();
+    ctx.arc(pxOf(pt[0]), pyOf(pt[1]), r, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(pxOf(pt[0]), pyOf(pt[1]), r - 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  drawDot(DATA.cie.final.r, "#0f172a");
+  drawDot(DATA.cie.final.g, "#0f172a");
+  drawDot(DATA.cie.final.b, "#0f172a");
+  drawDot(DATA.cie.native.w, "#c26a0a", 6);
+  drawDot(DATA.cie.final.w, "#0e6b3b", 6.5);
+
+  // White point label
+  ctx.font = '800 22px -apple-system, sans-serif';
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("W", pxOf(DATA.cie.final.w[0]) + 10, pyOf(DATA.cie.final.w[1]) - 1);
+  ctx.fillStyle = "#0f172a";
+  ctx.fillText("W", pxOf(DATA.cie.final.w[0]) + 9, pyOf(DATA.cie.final.w[1]) - 2);
+
+  // Legend top-right
+  const lx = ox + plotW * 0.50, ly = padT + 22;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.font = '700 22px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = "#c26a0a";
+  ctx.fillText("--- 纯线性原生", lx, ly);
+  ctx.fillStyle = "#0f172a";
+  ctx.fillText("— V3 终版校准", lx, ly + 32);
+  ctx.fillStyle = "#475569";
+  ctx.font = '700 20px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText("--- sRGB 参考", lx, ly + 62);
+}
+
+// === 4. 6 Pure Primaries Chroma ΔE₀₀ ===
+function renderPrimariesChart() {
+  const host = document.getElementById("chartPrimaries");
+  host.innerHTML = "";
+  const W = 430, H = 296;
+  const pad = { l: 34, r: 10, t: 18, b: 48 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+  const yMax = 7.0;
+  const yOf = v => pad.t + (1 - v / yMax) * ph;
+
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(v => {
+    const y = yOf(v);
+    svg.appendChild(el("line", {
+      x1: pad.l, y1: y, x2: W - pad.r, y2: y,
+      stroke: v === 2 ? "#0e6b3b" : "#e2e8f0",
+      "stroke-width": v === 2 ? "1.3" : "1",
+      "stroke-dasharray": v === 2 ? "4,3" : "none"
+    }));
+    svg.appendChild(el("text", {
+      x: pad.l - 7, y: y + 4, "text-anchor": "end",
+      fill: v === 2 ? "#0e6b3b" : "#475569",
+      "font-size": "11.5", "font-weight": v === 2 ? "700" : "500", class: "mono"
+    }, v === 2 ? "2.0" : String(v)));
+  });
+
+  const step = pw / DATA.primaries.length;
+  const bw = 18, gap = 3;
+
+  DATA.primaries.forEach((p, idx) => {
+    const cx = pad.l + step * (idx + 0.5);
+    const x1 = cx - bw - gap / 2;
+    const x2 = cx + gap / 2;
+    const h1 = ph - (yOf(p.stockC) - pad.t);
+    const h2 = ph - (yOf(p.finalC) - pad.t);
+
+    // Stock bar
+    svg.appendChild(el("rect", {
+      x: x1, y: yOf(p.stockC), width: bw, height: Math.max(h1, 1),
+      rx: "2", fill: "#cbd5e1"
+    }));
+    // Calibrated bar (emerald if <= 2.0 else steel blue)
+    const barColor = p.finalC <= 2.0 ? "#0e6b3b" : "#1558a0";
+    svg.appendChild(el("rect", {
+      x: x2, y: yOf(p.finalC), width: bw, height: Math.max(h2, 1),
+      rx: "2", fill: barColor
+    }));
+    // Label above calibrated bar (with crisp white halo)
+    svg.appendChild(el("text", {
+      x: x2 + bw / 2, y: yOf(p.finalC) - 5, "text-anchor": "middle",
+      fill: barColor, "font-size": "11.5", "font-weight": "700", class: "mono",
+      style: "paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round"
+    }, p.finalC.toFixed(2)));
+
+    // Swatch + Name
+    svg.appendChild(el("rect", {
+      x: cx - 12, y: pad.t + ph + 8, width: 24, height: 10, rx: "2",
+      fill: p.hex, stroke: "rgba(0,0,0,0.18)", "stroke-width": "0.8"
+    }));
+    svg.appendChild(el("text", {
+      x: cx, y: pad.t + ph + 33, "text-anchor": "middle",
+      fill: "#1e293b", "font-size": "12", "font-weight": "600"
+    }, p.label));
+
+    const hit = el("rect", {
+      x: cx - step / 2, y: pad.t, width: step, height: ph + 36,
+      fill: "transparent", style: "cursor:pointer"
+    });
+    hit.addEventListener("mousemove", e => showTooltip(e,
+      `<div class="tt-title">${p.label} (${p.name})</div>` +
+      `<div class="tt-row"><span class="tt-k">纯色度 ΔE₀₀</span><span class="mono">${p.stockC.toFixed(2)} → <b>${p.finalC.toFixed(2)}</b></span></div>` +
+      `<div class="tt-row"><span class="tt-k">完整 ΔE₀₀</span><span class="mono">${p.stockF.toFixed(2)} → ${p.finalF.toFixed(2)}</span></div>`
+    ));
+    hit.addEventListener("mouseleave", hideTooltip);
+    svg.appendChild(hit);
+  });
+
+  host.appendChild(svg);
+}
+
+// === 5. 11 Realistic Patches Full ΔE₀₀ ===
+function renderRealisticChart() {
+  const host = document.getElementById("chartRealistic");
+  host.innerHTML = "";
+  const isLand = document.body.classList.contains("layout-landscape");
+  const W = isLand ? 680 : 828;
+  const H = isLand ? 296 : 246;
+  const pad = { l: 34, r: 10, t: 16, b: 48 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+  const yMax = 6.5;
+  const yOf = v => pad.t + (1 - v / yMax) * ph;
+
+  [0, 1, 2, 3, 4, 5, 6].forEach(v => {
+    const y = yOf(v);
+    const isRef1 = v === 1;
+    const isRef2 = v === 2;
+    svg.appendChild(el("line", {
+      x1: pad.l, y1: y, x2: W - pad.r, y2: y,
+      stroke: isRef1 ? "#0e6b3b" : (isRef2 ? "#64748b" : "#e2e8f0"),
+      "stroke-width": (isRef1 || isRef2) ? "1.2" : "1",
+      "stroke-dasharray": (isRef1 || isRef2) ? "4,3" : "none",
+      opacity: isRef1 ? "0.7" : "1"
+    }));
+    svg.appendChild(el("text", {
+      x: pad.l - 7, y: y + 4, "text-anchor": "end",
+      fill: isRef1 ? "#0e6b3b" : (isRef2 ? "#334155" : "#475569"),
+      "font-size": "11.5", "font-weight": (isRef1 || isRef2) ? "700" : "500", class: "mono"
+    }, isRef1 ? "1.0" : (isRef2 ? "2.0" : String(v))));
+  });
+
+  const step = pw / DATA.realistic.length;
+  const bw = isLand ? 18 : 22;
+  const gap = 3;
+
+  DATA.realistic.forEach((p, idx) => {
+    const cx = pad.l + step * (idx + 0.5);
+    const x1 = cx - bw - gap / 2;
+    const x2 = cx + gap / 2;
+    const h1 = ph - (yOf(p.stock) - pad.t);
+    const h2 = ph - (yOf(p.final) - pad.t);
+
+    svg.appendChild(el("rect", {
+      x: x1, y: yOf(p.stock), width: bw, height: Math.max(h1, 1),
+      rx: "2", fill: "#cbd5e1"
+    }));
+    svg.appendChild(el("rect", {
+      x: x2, y: yOf(p.final), width: bw, height: Math.max(h2, 2.5),
+      rx: "2", fill: "#0e6b3b"
+    }));
+    svg.appendChild(el("text", {
+      x: x2 + bw / 2, y: yOf(p.final) - 5, "text-anchor": "middle",
+      fill: "#0e6b3b", "font-size": "11.5", "font-weight": "700", class: "mono",
+      style: "paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round"
+    }, p.final.toFixed(2)));
+
+    // Swatch
+    svg.appendChild(el("rect", {
+      x: cx - 12, y: pad.t + ph + 8, width: 24, height: 10, rx: "2",
+      fill: p.hex, stroke: "rgba(0,0,0,0.22)", "stroke-width": "0.8"
+    }));
+    svg.appendChild(el("text", {
+      x: cx, y: pad.t + ph + 33, "text-anchor": "middle",
+      fill: "#1e293b", "font-size": isLand ? "11" : "12", "font-weight": "600"
+    }, p.label));
+
+    const hit = el("rect", {
+      x: cx - step / 2, y: pad.t, width: step, height: ph + 36,
+      fill: "transparent", style: "cursor:pointer"
+    });
+    hit.addEventListener("mousemove", e => {
+      const drop = ((1 - p.final / p.stock) * 100).toFixed(1);
+      showTooltip(e,
+        `<div class="tt-title">${p.label} (${p.name})</div>` +
+        `<div class="tt-row"><span class="tt-k">未校准 ΔE₀₀</span><span class="mono">${p.stock.toFixed(2)}</span></div>` +
+        `<div class="tt-row"><span class="tt-k">V3 终版 ΔE₀₀</span><span class="mono" style="color:#4ade80;font-weight:700">${p.final.toFixed(2)}</span></div>` +
+        `<div class="tt-row"><span class="tt-k">误差降幅</span><span class="mono">-${drop}%</span></div>`
+      );
+    });
+    hit.addEventListener("mouseleave", hideTooltip);
+    svg.appendChild(hit);
+  });
+
+  host.appendChild(svg);
+}
+
+// === Populate Full 17-Patch Table ===
+function renderPatchTable() {
+  const tbody = document.querySelector("#patchTable tbody");
+  tbody.innerHTML = "";
+  DATA.allPatches.forEach(p => {
+    const tr = document.createElement("tr");
+    const clsF = p.fF < 1.0 ? "pill-ok" : (p.fF < 3.5 ? "pill-mid" : "pill-warn");
+    const clsC = p.fC < 1.0 ? "pill-ok" : (p.fC < 2.5 ? "pill-mid" : "pill-warn");
+    tr.innerHTML =
+      `<td>#${p.id}</td>` +
+      `<td><i class="chip-swatch" style="background:${p.hex}"></i>${p.name}</td>` +
+      `<td>${p.sF.toFixed(2)}</td>` +
+      `<td class="${clsF}">${p.fF.toFixed(2)}</td>` +
+      `<td>${p.sC.toFixed(2)}</td>` +
+      `<td class="${clsC}">${p.fC.toFixed(2)}</td>` +
+      `<td>${p.duv.toFixed(4)}</td>` +
+      `<td>${p.y.toFixed(3)}</td>` +
+      `<td>[${p.rgb.map(x => x.toFixed(3)).join(", ")}]</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// === Layout Switcher (Portrait 3:5 vs Landscape Desktop) ===
+function applyLayout(mode) {
+  const top = document.getElementById("chartsTop");
+  const mid = document.getElementById("chartsMid");
+  const bot = document.getElementById("chartsBottom");
+  const boxCie = document.getElementById("boxCie");
+  const boxPrim = document.getElementById("boxPrimaries");
+  const boxReal = document.getElementById("boxRealistic");
+
+  const titlePrim = document.getElementById("titlePrimaries");
+  const titleReal = document.getElementById("titleRealistic");
+
+  if (mode === "landscape") {
+    document.body.classList.remove("layout-portrait");
+    document.body.classList.add("layout-landscape");
+    top.appendChild(boxCie);
+    mid.innerHTML = "";
+    mid.appendChild(boxReal);
+    mid.appendChild(boxPrim);
+    titleReal.textContent = "4A. 11 常规色块完整 ΔE₀₀（3.98 → 0.40 · 11/11 全员 < 0.8）";
+    titlePrim.textContent = "4B. 6 纯色纯色度（去亮度 · 3.98 → 3.63）";
+    document.getElementById("btnLandscape").classList.add("active");
+    document.getElementById("btnPortrait").classList.remove("active");
+  } else {
+    document.body.classList.remove("layout-landscape");
+    document.body.classList.add("layout-portrait");
+    mid.innerHTML = "";
+    mid.appendChild(boxCie);
+    mid.appendChild(boxPrim);
+    bot.appendChild(boxReal);
+    titlePrim.textContent = "4. 6 纯色纯色度 ΔE₀₀（去亮度 · 3.98 → 3.63）";
+    titleReal.textContent = "5. 11 常规色块完整 ΔE₀₀（3.98 → 0.40 · 11/11 全员 < 0.8）";
+    document.getElementById("btnPortrait").classList.add("active");
+    document.getElementById("btnLandscape").classList.remove("active");
+  }
+  renderRealisticChart();
+}
+
+document.getElementById("btnPortrait").addEventListener("click", () => applyLayout("portrait"));
+document.getElementById("btnLandscape").addEventListener("click", () => applyLayout("landscape"));
+document.getElementById("btnDetails").addEventListener("click", function() {
+  const on = document.body.classList.toggle("show-details");
+  this.classList.toggle("active", on);
+  this.textContent = on ? "收起 17 色块明细 & 参数" : "展开 17 色块明细 & 参数";
+});
+document.getElementById("btnClean").addEventListener("click", () => document.body.classList.add("clean-mode"));
+document.getElementById("btnExitClean").addEventListener("click", () => document.body.classList.remove("clean-mode"));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") document.body.classList.remove("clean-mode");
+});
+document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+// Initial Render
+renderGrayChart();
+renderGammaChart();
+renderCieCanvas();
+renderPrimariesChart();
+renderRealisticChart();
+renderPatchTable();
+
+// URL Query Params for automated export (?clean=1&layout=portrait|landscape&poster=3x5)
+(function() {
+  const q = new URLSearchParams(window.location.search);
+  if (q.get("layout") === "landscape") applyLayout("landscape");
+  if (q.get("clean") === "1") document.body.classList.add("clean-mode", "hide-exit");
+  if (q.get("poster") === "3x5") document.body.classList.add("poster-3x5");
+  if (q.get("details") === "1") document.body.classList.add("show-details");
+})();
+</script>
+</body>
+</html>

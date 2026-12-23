@@ -55,6 +55,12 @@ CP_LENSWB_VENEER_VA = 0x00bef200
 CP_LENSWB_HOOK_VA = 0x00a569bc
 CP_LENSWB_HOOK_PREIMAGE = '2080b0bd'
 CP_DCAL_HOOKS = (
+    (0x0052fb70, 0x00bef198, 'dcal_cp_cabc_en_hook', '76f289f1'),
+    (0x0052fb7a, 0x00bef1a0, 'dcal_cp_cabc_mode_hook', '76f2f5f1'),
+    (0x0052fb82, 0x00bef1a8, 'dcal_cp_cabc_p4_hook', '76f2d4f1'),
+    (0x00ba0bb0, 0x00bef1b0, 'dcal_cp_cabc_sub_en_hook', '05f074f9'),
+    (0x00ba0bd4, 0x00bef1b8, 'dcal_cp_cabc_sub6_hook', '05f06df9'),
+    (0x005312e2, 0x00bef1c0, 'dcal_cp_ycc2rgb_hook', '74f241f3'),
     (0x00530846, 0x00bef1c8, 'dcal_cp_chroma4q_hook', '74f2a1f7'),
     (0x00530432, 0x00bef1d0, 'dcal_cp_enh_en_hook', '75f261f2'),
     (0x0053043a, 0x00bef1d8, 'dcal_cp_enh8_hook', '75f268f2'),
@@ -706,7 +712,7 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
             (CP_EARLY_STACK_LO, CP_EARLY_STACK_HI, 'CP 早期启动栈保护区'),
             (CP_ASPECT_DESC_VA, CP_ASPECT_DESC_VA + 8, '裁切状态只读描述符槽'),
             (CP_LENSWB_VENEER_VA, CP_LENSWB_VENEER_VA + 8, '镜头白平衡跳板槽'),
-            (0x00bef1c8, 0x00bef1f8, '屏幕校色 VPH 跳板槽')):
+            (0x00bef198, 0x00bef1f8, '屏幕校色 VPH 跳板槽')):
         if current[start - CP_BASE:end - CP_BASE] != bytes(end - start):
             raise ValueError(f'波形图 V2 CP {label}已被占用：{start:#x}..{end:#x}')
 
@@ -783,7 +789,7 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
     put(CP_LENSWB_VENEER_VA, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', lenswb_target))
     put(CP_LENSWB_HOOK_VA, bytes.fromhex(CP_LENSWB_HOOK_PREIMAGE),
         thumb_branch(CP_LENSWB_HOOK_VA, CP_LENSWB_VENEER_VA | 1, link=False))
-    # 4.81/4.82 LCD Display Calibration VPH P1 hooks via 6x 8B veneers at 0x00bef1c8..0x00bef1f8
+    # DCL3 LCD Display Calibration VPH P1 hooks via 12x 8B veneers at 0x00bef198..0x00bef1f8
     for dcal_va, veneer_va, sym_name, before in CP_DCAL_HOOKS:
         target_thumb = symbols[sym_name] | 1
         put(veneer_va, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', target_thumb))
