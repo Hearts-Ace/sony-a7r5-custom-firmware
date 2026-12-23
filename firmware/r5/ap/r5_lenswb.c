@@ -390,6 +390,10 @@ static void save_cfg_emmc(uint32_t enabled) {
     lwb_store_end(&s);
 }
 
+int r5_lenswb_boot_done(void) {
+    return LOAD(&g_boot_done) != 0u;
+}
+
 /* Cold-boot SD import + eMMC load. Called from r5_stage411_child after eMMC is available. */
 void r5_lenswb_boot(const uint32_t media_live[2], uint32_t required_mask, int cold) {
     if (!r5_session_current()) return;

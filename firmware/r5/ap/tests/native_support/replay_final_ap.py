@@ -78,12 +78,12 @@ def main():
         r.u.mem_write(vt+8,p64(broker_call))
         def row_lookup():
             alias=r.x(1)
-            addr=bias+0x3f46600+(alias-126)*128 if 126<=alias<=129 else r.sy['r5_aspect_menu_rows']+(alias-0x1660+4)*128
+            addr=bias+0x3f46600+(alias-126)*128 if 126<=alias<=129 else r.sy['r5_aspect_menu_rows']+(alias-0x1684+4)*128
             r.ret(addr)
         def broker_capture():
             captured.append((r.u32(r.x(1)),r.u32(r.x(2))));r.ret()
         r.callbacks[row_get]=row_lookup;r.callbacks[broker_call]=broker_capture
-        aliases=list(range(126,130))+list(range(0x1660,0x1664))
+        aliases=list(range(126,130))+list(range(0x1684,0x1688))
         native_size=r.call(bias+0x1bcfd18,126)
         for choice,alias in enumerate(aliases):
             r.call(bias+0x1bc7720,self_,alias)
@@ -96,7 +96,7 @@ def main():
             r.call(setter,choice)
             ck(r.native==(choice if choice<4 else 0),'native setter enum bounded')
             ck(r.call(get)==choice,'real getter returns choice'+str(choice))
-            alias=126+choice if choice<4 else 0x1660+choice-4
+            alias=126+choice if choice<4 else 0x1684+choice-4
             r.call(commit,alias)
             ck(('native_commit',alias if choice<4 else 126) in r.calls,'native commit alias bounded')
             saved=choice if choice>=4 else 0

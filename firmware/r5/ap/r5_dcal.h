@@ -30,6 +30,7 @@ int r5_dcal_menu_commit(unsigned alias);
 int r5_dcal_menu_blocked(void);
 
 /* Runtime / boot hooks (worker thread). */
+int r5_dcal_boot_done(void);
 void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold);
 void r5_dcal_service(void);
 

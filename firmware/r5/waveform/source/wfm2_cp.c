@@ -25,13 +25,22 @@
 
 #define WFM2_STALE_MAX              6u          /* Max consecutive notify ticks without new OPD frame */
 
+#define DCAL_SV_GAIN   (1u << 0)
+#define DCAL_SV_MTX2   (1u << 1)
+#define DCAL_SV_GAMMA  (1u << 2)
+#define DCAL_SV_CHROMA (1u << 3)
+#define DCAL_SV_ENH_EN (1u << 4)
+#define DCAL_SV_ENH8   (1u << 5)
+
 struct dcal_cp_lcd_state {
-    uint32_t active;                     /* 1 when LCD calibration active; 0 = factory passthrough */
-    uint32_t flags;                      /* DCAL_F_* bitmask */
+    uint32_t cfg_seq;                    /* Seqlock: odd = IPC writing profile, even = stable */
+    uint32_t flags;                      /* Active DCAL_F_* bitmask (0 = factory passthrough) */
+    uint32_t evf_active;                 /* 1 while EVF (disp!=0 on phys_ch 1) owns VPH P1 */
     uint32_t dsi_busy;                   /* 1 while g_wfm2_cp_state.dsi_pkt is in flight */
     uint32_t dsi_pending;                /* 1 when a concurrent DSI 0x55 update needs re-check */
     uint32_t dsi_gen;                    /* Incremented on EVF switch or SET_LCD to request fresh DSI 0x55 */
     uint32_t dsi_applied_gen;            /* Last dsi_gen successfully emitted (single-writer inside dsi_busy) */
+    uint32_t stock_valid_mask;           /* DCAL_SV_* bitmask of cached stock LCD P1 registers */
     uint16_t gain_q8[3];                 /* R, G, B in Q8 (256 = 1.0x) */
     int16_t  mtx2[9];                    /* 3x3 RGB row-major in Q9 (512 = 1.0x) */
     uint16_t gamma[3][49];               /* R, G, B x 49 pts (0..2047 direct or Q10 scale) */
@@ -39,12 +48,6 @@ struct dcal_cp_lcd_state {
     uint8_t  enh_en;                     /* 4.82 custom 0xba58f8 enable */
     uint8_t  enh8[8];                    /* 4.82 custom 0xba590e 8B params */
     uint8_t  dsi_wrcabc;                 /* 4.82 ILI7807 DCS 0x55 value */
-    uint8_t  stock_gain_valid;
-    uint8_t  stock_mtx2_valid;
-    uint8_t  stock_gam_valid;
-    uint8_t  stock_chroma_valid;
-    uint8_t  stock_enh_en_valid;
-    uint8_t  stock_enh8_valid;
     uint8_t  stock_gain[3];
     uint8_t  stock_enh_en;
     uint8_t  stock_chroma4q[32];
@@ -61,8 +64,8 @@ struct wfm2_cp_state {
     uint32_t stale_ticks;                /* Consumer-side consecutive unchanged ticks */
     uint8_t  last_aspect;                /* Producer-side cached ASP2 aspect id */
     uint8_t  screen_orient;              /* AP-synced UI screen orientation (WFM2_ORIENT_*) */
+    uint8_t  wfm2_enabled;               /* 0 = factory bypass (cold-boot default); 1 = AP Waveform On */
     uint8_t  lwb_active_override;        /* 1 when AP-matched lens WB gain override is active */
-    uint8_t  lwb_has_lens;               /* 1 when E-mount lens has valid ASCII LensModel */
     uint32_t lwb_last_crc;               /* FNV-1a of last observed BL_LENS_DATA+0x17b (IPC thread) */
     uint32_t lwb_active_rb;              /* Packed Q8 (b << 16) | r transmittance override (180..350) */
     struct wfm2_wire_frame slots[2] __attribute__((aligned(4)));
@@ -73,7 +76,7 @@ struct wfm2_cp_state {
 _Static_assert(sizeof(struct wfm2_cp_state) <= 3200u, "CP WFM2+DCAL state must fit comfortably in 4 KiB RW");
 _Static_assert((sizeof(struct wfm2_wire_frame) & 1u) == 0u, "Wire frame size must be 2-byte multiple");
 
-/* Placed at 0x00127000 (sole .bss object in CP module, zeroed by wfm2_cp_loader). */
+/* Placed at CP_RW 0x01afb000 (sole .bss object in CP module, zeroed by wfm2_cp_late_loader.S). */
 struct wfm2_cp_state g_wfm2_cp_state;
 
 /*
@@ -143,9 +146,9 @@ static inline uint32_t smap_to_ire(uint32_t raw, uint32_t scale) {
     return k_smap_to_ire_lut[idx];
 }
 
-/* Exact round(ire * 88 / 100) for all ire in 0..100 without division. */
-static inline uint32_t ire_to_bin89(uint32_t ire) {
-    return ((ire * 88u + 50u) * 5243u) >> 19;
+/* Exact round(ire * 44 / 100) for all ire in 0..100 without division (0/25/50/75/100 -> 0/11/22/33/44). */
+static inline uint32_t ire_to_bin45(uint32_t ire) {
+    return ((ire * 44u + 50u) * 5243u) >> 19;
 }
 
 /* Exact divisionless quotient floor(num / den) for 0 <= num / den < 32 (margin <= 24).
@@ -309,7 +312,6 @@ static void lwb_check_and_notify(uint32_t force_notify) {
         __atomic_store_n(&s->lwb_active_override, 0u, __ATOMIC_RELEASE);
         if (lwb_send_notify(has_lens, cur_crc, name) != 0) {
             __atomic_store_n(&s->lwb_last_crc, cur_crc, __ATOMIC_RELEASE);
-            s->lwb_has_lens = has_lens;
         }
     } else if (force_notify != 0u) {
         (void)lwb_send_notify(has_lens, cur_crc, name);
@@ -366,25 +368,49 @@ static inline uint16_t dcal_get16(const uint8_t *p) {
     return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
 }
 
-static inline uint32_t dcal_active_flags(const struct dcal_cp_lcd_state *d) {
-    if (__atomic_load_n(&d->active, __ATOMIC_ACQUIRE) == 0u) {
-        return 0u;
+/* Consistent seqlock snapshot of d->flags plus optional payload bytes when (flags & copy_mask) != 0.
+ * Returns active DCAL_F_* bitmask (0 on passthrough or contention after 3 attempts). */
+__attribute__((noinline))
+static uint32_t dcal_snapshot(const struct dcal_cp_lcd_state *d, uint32_t copy_mask,
+                              void *dst, const void *src, uint32_t len, uint32_t *out_gen) {
+    for (uint32_t attempt = 0u; attempt < 3u; ++attempt) {
+        uint32_t sq1 = __atomic_load_n(&d->cfg_seq, __ATOMIC_ACQUIRE);
+        if ((sq1 & 1u) != 0u) {
+            continue;
+        }
+        uint32_t f = d->flags;
+        if ((f & copy_mask) != 0u && len != 0u) {
+            uint8_t *dp = (uint8_t *)dst;
+            const uint8_t *sp = (const uint8_t *)src;
+            for (uint32_t i = 0u; i < len; ++i) {
+                dp[i] = sp[i];
+            }
+        }
+        uint32_t gen = (out_gen != 0) ? __atomic_load_n(&d->dsi_gen, __ATOMIC_RELAXED) : 0u;
+        __atomic_thread_fence(__ATOMIC_ACQUIRE);
+        if (__atomic_load_n(&d->cfg_seq, __ATOMIC_RELAXED) == sq1) {
+            if (out_gen != 0) {
+                *out_gen = gen;
+            }
+            return f;
+        }
     }
-    uint32_t f = d->flags;
-    return ((f & DCAL_F_ENABLE) != 0u && (f & DCAL_F_BYPASS) == 0u) ? f : 0u;
+    return 0u;
 }
 
 static void dcal_emit_gain(const struct dcal_cp_lcd_state *d, uint32_t r, uint32_t g, uint32_t b, uint32_t phys_ch) {
-    if ((dcal_active_flags(d) & DCAL_F_GAIN) != 0u) {
-        r = dcal_clamp_u8_gain((r * (uint32_t)d->gain_q8[0] + 128u) >> 8);
-        g = dcal_clamp_u8_gain((g * (uint32_t)d->gain_q8[1] + 128u) >> 8);
-        b = dcal_clamp_u8_gain((b * (uint32_t)d->gain_q8[2] + 128u) >> 8);
+    uint16_t gain[3];
+    if ((dcal_snapshot(d, DCAL_F_GAIN, gain, d->gain_q8, sizeof(gain), 0) & DCAL_F_GAIN) != 0u) {
+        r = dcal_clamp_u8_gain((r * (uint32_t)gain[0] + 128u) >> 8);
+        g = dcal_clamp_u8_gain((g * (uint32_t)gain[1] + 128u) >> 8);
+        b = dcal_clamp_u8_gain((b * (uint32_t)gain[2] + 128u) >> 8);
     }
     ((r5_vph_rgb_gain_fn)(uintptr_t)R5_VPH_WR_RGB_GAIN_FN)(r, g, b, phys_ch);
 }
 
 static void dcal_emit_mtx2(const struct dcal_cp_lcd_state *d, const uint16_t *stock_mtx, uint32_t phys_ch) {
-    if ((dcal_active_flags(d) & DCAL_F_MTX2) != 0u) {
+    int16_t m[9];
+    if ((dcal_snapshot(d, DCAL_F_MTX2, m, d->mtx2, sizeof(m), 0) & DCAL_F_MTX2) != 0u) {
         uint16_t out[9];
         int32_t b[9];
         /* Hardware VPH MTX2 is column-major: hw[col*3+row] = M[row][col]. */
@@ -394,9 +420,9 @@ static void dcal_emit_mtx2(const struct dcal_cp_lcd_state *d, const uint16_t *st
             }
         }
         for (uint32_t row = 0u; row < 3u; ++row) {
-            int32_t a0 = (int32_t)d->mtx2[row * 3u + 0u];
-            int32_t a1 = (int32_t)d->mtx2[row * 3u + 1u];
-            int32_t a2 = (int32_t)d->mtx2[row * 3u + 2u];
+            int32_t a0 = (int32_t)m[row * 3u + 0u];
+            int32_t a1 = (int32_t)m[row * 3u + 1u];
+            int32_t a2 = (int32_t)m[row * 3u + 2u];
             for (uint32_t col = 0u; col < 3u; ++col) {
                 int32_t sum = a0 * b[0u + col] + a1 * b[3u + col] + a2 * b[6u + col];
                 out[col * 3u + row] = dcal_clamp_s11((sum + 256) >> 9);
@@ -409,22 +435,13 @@ static void dcal_emit_mtx2(const struct dcal_cp_lcd_state *d, const uint16_t *st
 }
 
 static void dcal_emit_gamma(const struct dcal_cp_lcd_state *d, const uint16_t *stock_gam, uint32_t phys_ch) {
-    uint32_t f = dcal_active_flags(d);
+    uint16_t out[3 * 49];
+    uint32_t f = dcal_snapshot(d, DCAL_F_GAMMA_DIRECT | DCAL_F_GAMMA_SCALE, out, d->gamma, sizeof(out), 0);
     if ((f & (DCAL_F_GAMMA_DIRECT | DCAL_F_GAMMA_SCALE)) != 0u) {
-        uint16_t out[3 * 49];
-        if ((f & DCAL_F_GAMMA_DIRECT) != 0u) {
-            for (uint32_t c = 0u; c < 3u; ++c) {
-                for (uint32_t i = 0u; i < 49u; ++i) {
-                    out[c * 49u + i] = dcal_clamp_u11(d->gamma[c][i]);
-                }
-            }
-        } else {
-            for (uint32_t c = 0u; c < 3u; ++c) {
-                for (uint32_t i = 0u; i < 49u; ++i) {
-                    uint32_t gs = (uint32_t)(stock_gam[c * 49u + i] & 0x7ffu);
-                    uint32_t sc = (uint32_t)d->gamma[c][i];
-                    out[c * 49u + i] = dcal_clamp_u11((gs * sc + 512u) >> 10);
-                }
+        if ((f & DCAL_F_GAMMA_DIRECT) == 0u) {
+            for (uint32_t i = 0u; i < 3u * 49u; ++i) {
+                uint32_t gs = (uint32_t)(stock_gam[i] & 0x7ffu);
+                out[i] = dcal_clamp_u11((gs * (uint32_t)out[i] + 512u) >> 10);
             }
         }
         ((r5_vph_gamma_fn)(uintptr_t)R5_VPH_WR_GAMMA_FN)(out, phys_ch);
@@ -434,28 +451,36 @@ static void dcal_emit_gamma(const struct dcal_cp_lcd_state *d, const uint16_t *s
 }
 
 void dcal_cp_on_rgb_gain(uint32_t r, uint32_t g, uint32_t b, uint32_t phys_ch, uint32_t disp) {
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    if (phys_ch == 1u && disp != 0u) {
+        __atomic_store_n(&d->evf_active, 1u, __ATOMIC_RELEASE);
+    }
     if (disp != 0u || phys_ch != 1u) {
         ((r5_vph_rgb_gain_fn)(uintptr_t)R5_VPH_WR_RGB_GAIN_FN)(r, g, b, phys_ch);
         return;
     }
-    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    __atomic_store_n(&d->evf_active, 0u, __ATOMIC_RELEASE);
     d->stock_gain[0] = (uint8_t)r;
     d->stock_gain[1] = (uint8_t)g;
     d->stock_gain[2] = (uint8_t)b;
-    d->stock_gain_valid = 1u;
+    __atomic_fetch_or(&d->stock_valid_mask, DCAL_SV_GAIN, __ATOMIC_RELEASE);
     dcal_emit_gain(d, r, g, b, phys_ch);
 }
 
 void dcal_cp_on_mtx2(const uint16_t *mtx9, uint32_t phys_ch, uint32_t disp) {
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    if (phys_ch == 1u && disp != 0u) {
+        __atomic_store_n(&d->evf_active, 1u, __ATOMIC_RELEASE);
+    }
     if (disp != 0u || phys_ch != 1u || mtx9 == 0) {
         ((r5_vph_mtx2_fn)(uintptr_t)R5_VPH_WR_MTX2_FN)(mtx9, phys_ch);
         return;
     }
-    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    __atomic_store_n(&d->evf_active, 0u, __ATOMIC_RELEASE);
     for (uint32_t i = 0u; i < 9u; ++i) {
         d->stock_mtx2[i] = mtx9[i];
     }
-    d->stock_mtx2_valid = 1u;
+    __atomic_fetch_or(&d->stock_valid_mask, DCAL_SV_MTX2, __ATOMIC_RELEASE);
     dcal_emit_mtx2(d, mtx9, phys_ch);
 }
 
@@ -471,92 +496,91 @@ static const uint8_t k_enh8_zeros[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
 
 void dcal_cp_on_gamma(const uint16_t *gam49x3, uint32_t phys_ch, uint32_t disp) {
     struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
-    if (disp != 0u) {
-        /* EVF became active: bump dsi_gen so EVF->LCD switch re-emits DSI 0x55 once. */
+    if (phys_ch == 1u && disp != 0u) {
+        /* EVF became active on VPH P1: track EVF ownership and bump dsi_gen for next EVF->LCD switch. */
+        __atomic_store_n(&d->evf_active, 1u, __ATOMIC_RELEASE);
         __atomic_fetch_add(&d->dsi_gen, 1u, __ATOMIC_RELEASE);
     }
     if (disp != 0u || phys_ch != 1u || gam49x3 == 0) {
         ((r5_vph_gamma_fn)(uintptr_t)R5_VPH_WR_GAMMA_FN)(gam49x3, phys_ch);
         return;
     }
-    for (uint32_t i = 0u; i < 3u * 49u; ++i) {
-        d->stock_gamma[0][i] = gam49x3[i];
+    __atomic_store_n(&d->evf_active, 0u, __ATOMIC_RELEASE);
+    for (uint32_t c = 0u; c < 3u; ++c) {
+        for (uint32_t i = 0u; i < 49u; ++i) {
+            d->stock_gamma[c][i] = gam49x3[c * 49u + i];
+        }
     }
-    d->stock_gam_valid = 1u;
+    __atomic_fetch_or(&d->stock_valid_mask, DCAL_SV_GAMMA, __ATOMIC_RELEASE);
     dcal_emit_gamma(d, gam49x3, phys_ch);
     dcal_maybe_emit_dsi(d);
 }
 
 static void dcal_emit_chroma4q(const struct dcal_cp_lcd_state *d, const uint8_t *stock_c32, uint32_t phys_ch) {
-    uint32_t f = dcal_active_flags(d);
-    if ((f & DCAL_F_CHROMA4Q_CUSTOM) != 0u) {
-        ((r5_vph_chroma4q_fn)(uintptr_t)R5_VPH_WR_CHROMA4Q_FN)(d->chroma4q, phys_ch);
-    } else if ((f & DCAL_F_CHROMA4Q_BYPASS) != 0u) {
-        ((r5_vph_chroma4q_fn)(uintptr_t)R5_VPH_WR_CHROMA4Q_FN)(k_chroma4q_unity, phys_ch);
-    } else {
-        ((r5_vph_chroma4q_fn)(uintptr_t)R5_VPH_WR_CHROMA4Q_FN)(stock_c32, phys_ch);
-    }
+    uint8_t local_c32[32];
+    uint32_t f = dcal_snapshot(d, DCAL_F_CHROMA4Q_CUSTOM, local_c32, d->chroma4q, 32u, 0);
+    const uint8_t *src = ((f & DCAL_F_CHROMA4Q_CUSTOM) != 0u) ? local_c32
+                       : ((f & DCAL_F_CHROMA4Q_BYPASS) != 0u) ? k_chroma4q_unity : stock_c32;
+    ((r5_vph_chroma4q_fn)(uintptr_t)R5_VPH_WR_CHROMA4Q_FN)(src, phys_ch);
 }
 
 static void dcal_emit_enh_en(const struct dcal_cp_lcd_state *d, uint32_t stock_en, uint32_t phys_ch) {
-    uint32_t f = dcal_active_flags(d);
-    if ((f & DCAL_F_ENH8_CUSTOM) != 0u) {
-        ((r5_vph_enh_en_fn)(uintptr_t)R5_VPH_WR_ENH_EN_FN)(d->enh_en, phys_ch);
-    } else if ((f & DCAL_F_ENH8_BYPASS) != 0u) {
-        ((r5_vph_enh_en_fn)(uintptr_t)R5_VPH_WR_ENH_EN_FN)(0u, phys_ch);
-    } else {
-        ((r5_vph_enh_en_fn)(uintptr_t)R5_VPH_WR_ENH_EN_FN)(stock_en, phys_ch);
-    }
+    uint8_t custom_en = 0u;
+    uint32_t f = dcal_snapshot(d, DCAL_F_ENH8_CUSTOM, &custom_en, &d->enh_en, 1u, 0);
+    uint32_t out_en = ((f & DCAL_F_ENH8_CUSTOM) != 0u) ? (uint32_t)custom_en
+                    : ((f & DCAL_F_ENH8_BYPASS) != 0u) ? 0u : stock_en;
+    ((r5_vph_enh_en_fn)(uintptr_t)R5_VPH_WR_ENH_EN_FN)(out_en, phys_ch);
 }
 
 static void dcal_emit_enh8(const struct dcal_cp_lcd_state *d, const uint8_t *stock_p8, uint32_t phys_ch) {
-    uint32_t f = dcal_active_flags(d);
-    if ((f & DCAL_F_ENH8_CUSTOM) != 0u) {
-        ((r5_vph_enh8_fn)(uintptr_t)R5_VPH_WR_ENH8_FN)(d->enh8, phys_ch);
-    } else if ((f & DCAL_F_ENH8_BYPASS) != 0u) {
-        ((r5_vph_enh8_fn)(uintptr_t)R5_VPH_WR_ENH8_FN)(k_enh8_zeros, phys_ch);
-    } else {
-        ((r5_vph_enh8_fn)(uintptr_t)R5_VPH_WR_ENH8_FN)(stock_p8, phys_ch);
-    }
+    uint8_t local_p8[8];
+    uint32_t f = dcal_snapshot(d, DCAL_F_ENH8_CUSTOM, local_p8, d->enh8, 8u, 0);
+    const uint8_t *src = ((f & DCAL_F_ENH8_CUSTOM) != 0u) ? local_p8
+                       : ((f & DCAL_F_ENH8_BYPASS) != 0u) ? k_enh8_zeros : stock_p8;
+    ((r5_vph_enh8_fn)(uintptr_t)R5_VPH_WR_ENH8_FN)(src, phys_ch);
 }
 
 static void dcal_maybe_emit_dsi(struct dcal_cp_lcd_state *d) {
-    if ((dcal_active_flags(d) & DCAL_F_DSI_WRCABC) == 0u) {
+    if (__atomic_load_n(&d->dsi_applied_gen, __ATOMIC_ACQUIRE)
+        == __atomic_load_n(&d->dsi_gen, __ATOMIC_ACQUIRE)) {
         return;
     }
-    if (__atomic_load_n(&d->dsi_applied_gen, __ATOMIC_ACQUIRE) ==
-        __atomic_load_n(&d->dsi_gen, __ATOMIC_ACQUIRE)) {
+    uint32_t fast_gen = 0u;
+    if ((dcal_snapshot(d, 0u, 0, 0, 0u, &fast_gen) & DCAL_F_DSI_WRCABC) == 0u) {
         return;
     }
-    __atomic_store_n(&d->dsi_pending, 1u, __ATOMIC_RELEASE);
+    if (__atomic_load_n(&d->dsi_applied_gen, __ATOMIC_ACQUIRE) == fast_gen) {
+        return;
+    }
+    __atomic_store_n(&d->dsi_pending, 1u, __ATOMIC_SEQ_CST);
     if (__atomic_exchange_n(&d->dsi_busy, 1u, __ATOMIC_ACQ_REL) != 0u) {
         return;
     }
     for (;;) {
         __atomic_store_n(&d->dsi_pending, 0u, __ATOMIC_SEQ_CST);
-        if ((dcal_active_flags(d) & DCAL_F_DSI_WRCABC) != 0u) {
-            uint32_t gen = __atomic_load_n(&d->dsi_gen, __ATOMIC_ACQUIRE);
-            if (__atomic_load_n(&d->dsi_applied_gen, __ATOMIC_ACQUIRE) != gen) {
-                uint8_t val = d->dsi_wrcabc;
-                uint32_t *pkt = g_wfm2_cp_state.dsi_pkt;
-                for (uint32_t i = 0u; i < (0x258u / 4u); ++i) {
-                    pkt[i] = 0u;
-                }
-                pkt[0] = 0x10u; /* CMD_DCS */
-                pkt[1] = 0x3e8u;
-                pkt[2] = 1u;
-                pkt[3] = 0x00550015u | ((uint32_t)val << 24);
-                if (((r5_dsi_send_dcs_fn)(uintptr_t)R5_DSI_SEND_DCS_FN)(pkt) == 0u &&
-                    __atomic_load_n(&d->dsi_gen, __ATOMIC_ACQUIRE) == gen) {
-                    __atomic_store_n(&d->dsi_applied_gen, gen, __ATOMIC_RELEASE);
-                }
+        uint32_t gen = 0u;
+        uint8_t val = 0u;
+        if ((dcal_snapshot(d, DCAL_F_DSI_WRCABC, &val, &d->dsi_wrcabc, 1u, &gen) & DCAL_F_DSI_WRCABC) != 0u
+            && __atomic_load_n(&d->evf_active, __ATOMIC_ACQUIRE) == 0u
+            && __atomic_load_n(&d->dsi_applied_gen, __ATOMIC_ACQUIRE) != gen) {
+            uint32_t *pkt = g_wfm2_cp_state.dsi_pkt;
+            for (uint32_t i = 0u; i < (0x258u / 4u); ++i) {
+                pkt[i] = 0u;
+            }
+            pkt[0] = 0x10u; /* CMD_DCS */
+            pkt[1] = 0x3e8u;
+            pkt[2] = 1u;
+            pkt[3] = 0x00550015u | ((uint32_t)val << 24);
+            /* Sentinel: 0x00227f14 skips writing pkt+0x254 on trylock contention; 0x007055e2 returns pkt+0x254 as rc. */
+            pkt[0x254u / 4u] = 0xffffffffu;
+            uint32_t rc = ((r5_dsi_send_dcs_fn)(uintptr_t)R5_DSI_SEND_DCS_FN)(pkt);
+            if (rc == 0u && pkt[5] == 0u
+                && __atomic_load_n(&d->dsi_gen, __ATOMIC_ACQUIRE) == gen) {
+                __atomic_store_n(&d->dsi_applied_gen, gen, __ATOMIC_RELEASE);
             }
         }
-        if (__atomic_load_n(&d->dsi_pending, __ATOMIC_ACQUIRE) != 0u) {
-            continue;
-        }
         __atomic_store_n(&d->dsi_busy, 0u, __ATOMIC_SEQ_CST);
-        if (__atomic_load_n(&d->dsi_pending, __ATOMIC_ACQUIRE) == 0u ||
+        if (__atomic_load_n(&d->dsi_pending, __ATOMIC_SEQ_CST) == 0u ||
             __atomic_exchange_n(&d->dsi_busy, 1u, __ATOMIC_ACQ_REL) != 0u) {
             break;
         }
@@ -564,68 +588,87 @@ static void dcal_maybe_emit_dsi(struct dcal_cp_lcd_state *d) {
 }
 
 void dcal_cp_on_chroma4q(const uint8_t *c32, uint32_t phys_ch, uint32_t disp) {
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    if (phys_ch == 1u && disp != 0u) {
+        __atomic_store_n(&d->evf_active, 1u, __ATOMIC_RELEASE);
+    }
     if (disp != 0u || phys_ch != 1u || c32 == 0) {
         ((r5_vph_chroma4q_fn)(uintptr_t)R5_VPH_WR_CHROMA4Q_FN)(c32, phys_ch);
         return;
     }
-    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    __atomic_store_n(&d->evf_active, 0u, __ATOMIC_RELEASE);
     for (uint32_t i = 0u; i < 32u; ++i) {
         d->stock_chroma4q[i] = c32[i];
     }
-    d->stock_chroma_valid = 1u;
+    __atomic_fetch_or(&d->stock_valid_mask, DCAL_SV_CHROMA, __ATOMIC_RELEASE);
     dcal_emit_chroma4q(d, c32, phys_ch);
 }
 
 void dcal_cp_on_enh_en(uint32_t en, uint32_t phys_ch, uint32_t disp) {
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    if (phys_ch == 1u && disp != 0u) {
+        __atomic_store_n(&d->evf_active, 1u, __ATOMIC_RELEASE);
+    }
     if (disp != 0u || phys_ch != 1u) {
         ((r5_vph_enh_en_fn)(uintptr_t)R5_VPH_WR_ENH_EN_FN)(en, phys_ch);
         return;
     }
-    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
-    d->stock_enh_en = (uint8_t)(en ? 1u : 0u);
-    d->stock_enh_en_valid = 1u;
+    __atomic_store_n(&d->evf_active, 0u, __ATOMIC_RELEASE);
+    d->stock_enh_en = (uint8_t)(en & 1u);
+    __atomic_fetch_or(&d->stock_valid_mask, DCAL_SV_ENH_EN, __ATOMIC_RELEASE);
     dcal_emit_enh_en(d, en, phys_ch);
 }
 
 void dcal_cp_on_enh8(const uint8_t *p8, uint32_t phys_ch, uint32_t disp) {
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    if (phys_ch == 1u && disp != 0u) {
+        __atomic_store_n(&d->evf_active, 1u, __ATOMIC_RELEASE);
+    }
     if (disp != 0u || phys_ch != 1u || p8 == 0) {
         ((r5_vph_enh8_fn)(uintptr_t)R5_VPH_WR_ENH8_FN)(p8, phys_ch);
         return;
     }
-    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    __atomic_store_n(&d->evf_active, 0u, __ATOMIC_RELEASE);
     for (uint32_t i = 0u; i < 8u; ++i) {
         d->stock_enh8[i] = p8[i];
     }
-    d->stock_enh8_valid = 1u;
+    __atomic_fetch_or(&d->stock_valid_mask, DCAL_SV_ENH8, __ATOMIC_RELEASE);
     dcal_emit_enh8(d, p8, phys_ch);
 }
 
+__attribute__((noinline))
+static uint32_t dcal_lcd_is_live(const struct dcal_cp_lcd_state *d) {
+    return (__atomic_load_n(&d->evf_active, __ATOMIC_ACQUIRE) == 0u
+            && *(const volatile uint32_t *)(uintptr_t)R5_VPH_P1_WIDTH_REG != 0x00000500u) ? 1u : 0u;
+}
+
 static void dcal_apply_live_lcd(void) {
-    /* LCD-only: NEVER touch VPH P1 registers while EVF (width == 0x500) is active! */
-    if (*(const volatile uint32_t *)(uintptr_t)R5_VPH_P1_WIDTH_REG == 0x00000500u) {
+    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
+    /* LCD-only: NEVER touch VPH P1 registers while EVF is active! */
+    if (dcal_lcd_is_live(d) == 0u) {
         return;
     }
-    struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
-    if (d->stock_gain_valid != 0u) {
+    uint32_t sv = __atomic_load_n(&d->stock_valid_mask, __ATOMIC_ACQUIRE);
+    if ((sv & DCAL_SV_GAIN) != 0u) {
         dcal_emit_gain(d, d->stock_gain[0], d->stock_gain[1], d->stock_gain[2], 1u);
     }
-    if (d->stock_mtx2_valid != 0u) {
+    if ((sv & DCAL_SV_MTX2) != 0u) {
         dcal_emit_mtx2(d, d->stock_mtx2, 1u);
     }
-    if (d->stock_gam_valid != 0u) {
+    if ((sv & DCAL_SV_GAMMA) != 0u) {
         dcal_emit_gamma(d, &d->stock_gamma[0][0], 1u);
     }
-    if (d->stock_chroma_valid != 0u) {
+    if ((sv & DCAL_SV_CHROMA) != 0u) {
         dcal_emit_chroma4q(d, d->stock_chroma4q, 1u);
     }
-    if (d->stock_enh_en_valid != 0u) {
+    if ((sv & DCAL_SV_ENH_EN) != 0u) {
         dcal_emit_enh_en(d, d->stock_enh_en, 1u);
     }
-    if (d->stock_enh8_valid != 0u) {
+    if ((sv & DCAL_SV_ENH8) != 0u) {
         dcal_emit_enh8(d, d->stock_enh8, 1u);
     }
     __asm__ volatile ("dsb sy" ::: "memory");
-    if (d->stock_gam_valid != 0u) {
+    if ((sv & DCAL_SV_GAMMA) != 0u && dcal_lcd_is_live(d) != 0u) {
         dcal_maybe_emit_dsi(d);
     }
 }
@@ -640,8 +683,12 @@ uint32_t wfm2_cp_on_orient_msg(const uint8_t *p, uint32_t source) {
         if (p[1] == DCAL_IPC_VER && p[2] == DCAL_OP_SET_LCD && lwb_get32(p + 12u) == lwb_fnv(p, n, 1u)) {
             struct dcal_cp_lcd_state *d = &g_wfm2_cp_state.dcal;
             const uint8_t *lp = p + 16u;
-            __atomic_store_n(&d->active, 0u, __ATOMIC_RELEASE);
-            d->flags = lwb_get32(lp + 0u) & DCAL_F_VALID_MASK;
+            uint32_t sq = __atomic_load_n(&d->cfg_seq, __ATOMIC_RELAXED);
+            __atomic_store_n(&d->cfg_seq, sq + 1u, __ATOMIC_RELAXED);
+            __atomic_thread_fence(__ATOMIC_ACQ_REL);
+            uint32_t raw_flags = lwb_get32(lp + 0u) & DCAL_F_VALID_MASK;
+            d->flags = (p[3] != 0u && (raw_flags & DCAL_F_ENABLE) != 0u && (raw_flags & DCAL_F_BYPASS) == 0u)
+                     ? raw_flags : 0u;
             for (uint32_t c = 0u; c < 3u; ++c) {
                 uint16_t g = dcal_get16(lp + 4u + c * 2u);
                 d->gain_q8[c] = (g >= 1u && g <= 512u) ? g : 256u;
@@ -666,8 +713,8 @@ uint32_t wfm2_cp_on_orient_msg(const uint8_t *p, uint32_t source) {
                 d->enh8[i] = lp[373u + i];
             }
             d->dsi_wrcabc = lp[381u];
-            __atomic_fetch_add(&d->dsi_gen, 1u, __ATOMIC_RELEASE); /* Force fresh DSI 0x55 emit */
-            __atomic_store_n(&d->active, (p[3] != 0u) ? 1u : 0u, __ATOMIC_RELEASE);
+            __atomic_fetch_add(&d->dsi_gen, 1u, __ATOMIC_RELAXED); /* Force fresh DSI 0x55 emit */
+            __atomic_store_n(&d->cfg_seq, sq + 2u, __ATOMIC_RELEASE);
             dcal_apply_live_lcd();
         }
         return 1u;
@@ -705,15 +752,31 @@ uint32_t wfm2_cp_on_orient_msg(const uint8_t *p, uint32_t source) {
         return 0u;
     }
     uint8_t ver = p[1];
-    uint8_t orient = p[2];
+    uint8_t payload = p[2];
+    uint8_t orient = (uint8_t)(payload & (uint8_t)~WFM2_IPC_DISABLE_BIT);
+    uint8_t disabled = (uint8_t)((payload & WFM2_IPC_DISABLE_BIT) != 0u ? 1u : 0u);
     uint8_t chk = p[3];
     uint32_t token = lwb_get32(p + 8u);
     if (ver == WFM2_IPC_ORIENT_VER && orient < WFM2_ORIENT_COUNT
-        && chk == (uint8_t)(orient ^ WFM2_IPC_ORIENT_XOR)
-        && token == (WFM2_IPC_ORIENT_MAGIC ^ (uint32_t)orient)) {
-        __atomic_store_n(&g_wfm2_cp_state.screen_orient, orient, __ATOMIC_RELEASE);
+        && chk == (uint8_t)(payload ^ WFM2_IPC_ORIENT_XOR)
+        && token == (WFM2_IPC_ORIENT_MAGIC ^ (uint32_t)payload)) {
+        if (disabled != 0u) {
+            __atomic_store_n(&g_wfm2_cp_state.wfm2_enabled, 0u, __ATOMIC_RELEASE);
+        } else {
+            __atomic_store_n(&g_wfm2_cp_state.screen_orient, orient, __ATOMIC_RELEASE);
+            __atomic_store_n(&g_wfm2_cp_state.wfm2_enabled, 1u, __ATOMIC_RELEASE);
+        }
     }
     return 1u;
+}
+
+uint32_t wfm2_cp_clamp_vdf_div(uint32_t div) {
+    if (__atomic_load_n(&g_wfm2_cp_state.wfm2_enabled, __ATOMIC_RELAXED) != 0u
+        && *(const volatile uint32_t *)(uintptr_t)VFX_HIST_CONT_VA != 0u
+        && div > 2u) {
+        return 2u;
+    }
+    return div;
 }
 
 void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
@@ -721,13 +784,10 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
         return;
     }
     struct wfm2_cp_state *s = &g_wfm2_cp_state;
-    if (*(const volatile uint32_t *)(uintptr_t)VFX_HIST_CONT_VA == 0u
-        && *(const volatile uint32_t *)(uintptr_t)VFX_HIST_DONE_CB_VA == 0u) {
-        if (__atomic_load_n(&s->slot_seq[0], __ATOMIC_RELAXED) != 0u
-            || __atomic_load_n(&s->slot_seq[1], __ATOMIC_RELAXED) != 0u) {
-            __atomic_store_n(&s->slot_seq[0], 0u, __ATOMIC_RELEASE);
-            __atomic_store_n(&s->slot_seq[1], 0u, __ATOMIC_RELEASE);
-        }
+    if (__atomic_load_n(&s->wfm2_enabled, __ATOMIC_ACQUIRE) == 0u
+        || (*(const volatile uint32_t *)(uintptr_t)VFX_HIST_CONT_VA == 0u
+            && *(const volatile uint32_t *)(uintptr_t)VFX_HIST_DONE_CB_VA == 0u)) {
+        /* Keep slot_seq monotonic (never reset to 0) to avoid seqlock ABA; pack_notify gates on wfm2_enabled/stale_ticks. */
         return;
     }
     const uint8_t *item = *(const uint8_t * const volatile *)(ctrl + OPD_CTRL_CUR_COMPLETED_OFF);
@@ -879,8 +939,6 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
     if (active_rows > WFM2_MAX_ROWS) {
         active_rows = WFM2_MAX_ROWS;
     }
-    uint8_t peak_ire = 0u;
-    uint8_t floor_ire = 100u;
 
     for (uint32_t i = 0u; i < WFM2_MASK_BYTES; ++i) {
         wf->clip_mask[i] = 0u;
@@ -915,19 +973,13 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
                 uint32_t raw = (w0 * ra + w1 * rb + 16u) >> 5;
                 uint32_t raw_dom = (w0 >= w1) ? ra : rb;
                 uint32_t ire = smap_to_ire(raw, scale);
-                if (ire > peak_ire) {
-                    peak_ire = (uint8_t)ire;
-                }
-                if (ire < floor_ire) {
-                    floor_ire = (uint8_t)ire;
-                }
                 if (ire >= 100u || raw_dom >= OPD_CLIP_RAW) {
                     c_clip = 1u;
                 }
                 if (ire <= 2u) {
                     c_crush = 1u;
                 }
-                cnt[ire_to_bin89(ire)]++;
+                cnt[ire_to_bin45(ire)]++;
             }
         } else {
             /* Portrait: screen L->R = sensor y (CW90: y1-1->y0, CCW90: y0->y1-1), aggregate along sensor x. */
@@ -951,19 +1003,13 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
                 uint32_t raw = (w0 * ra + w1 * rb + 16u) >> 5;
                 uint32_t raw_dom = (w0 >= w1) ? ra : rb;
                 uint32_t ire = smap_to_ire(raw, scale);
-                if (ire > peak_ire) {
-                    peak_ire = (uint8_t)ire;
-                }
-                if (ire < floor_ire) {
-                    floor_ire = (uint8_t)ire;
-                }
                 if (ire >= 100u || raw_dom >= OPD_CLIP_RAW) {
                     c_clip = 1u;
                 }
                 if (ire <= 2u) {
                     c_crush = 1u;
                 }
-                cnt[ire_to_bin89(ire)]++;
+                cnt[ire_to_bin45(ire)]++;
             }
         }
 
@@ -1001,8 +1047,8 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
     wf->active_rows = (uint8_t)active_rows;
     wf->col_start = 0u;
     wf->col_end = (uint8_t)WFM2_COLS;
-    wf->peak_ire = peak_ire;
-    wf->floor_ire = floor_ire;
+    wf->peak_ire = 0u;
+    wf->floor_ire = 0u;
     wf->aspect_id = aspect_id;
     wf->orient = (uint8_t)orient;
 
@@ -1014,6 +1060,9 @@ void wfm2_cp_on_opd_publish(const uint8_t *ctrl) {
 uint32_t wfm2_cp_override_vsync_arm(uint32_t native_arm) {
     if (native_arm != 0u) {
         return native_arm;
+    }
+    if (__atomic_load_n(&g_wfm2_cp_state.wfm2_enabled, __ATOMIC_RELAXED) == 0u) {
+        return 0u;
     }
     if (*(const volatile uint32_t *)(uintptr_t)VFX_HIST_CONT_VA == 1u
         && *(const volatile uint32_t *)(uintptr_t)VFX_HIST_INTERLACE_VA == 0u) {
@@ -1031,7 +1080,8 @@ void wfm2_cp_pack_notify(const uint16_t *y_src, uint8_t *pkt_base) {
     uint8_t *tail = pkt_base + 0x10au;
     struct wfm2_cp_state *s = &g_wfm2_cp_state;
 
-    if (*(const volatile uint32_t *)(uintptr_t)OPD_RUN_STATE_VA != 2u) {
+    if (__atomic_load_n(&s->wfm2_enabled, __ATOMIC_ACQUIRE) == 0u
+        || *(const volatile uint32_t *)(uintptr_t)OPD_RUN_STATE_VA != 2u) {
         s->stale_ticks = WFM2_STALE_MAX + 1u;
         zero_u16(tail, WFM2_NOTIFY_AUX_CAP / 2u);
         return;

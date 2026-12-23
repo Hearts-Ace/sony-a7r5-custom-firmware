@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build R5 4.83 from immutable original inputs and the locked current source.
+"""Build R5 4.85 from immutable original inputs and the locked current source.
 
 No camera, SD-card, USB, deployment or network operation exists here. Cross-platform
 and cross-compiler AP/CP hash differences against validation.lock.json are allowed
@@ -120,7 +120,7 @@ def main():
             package_args += ['--strict-component-hashes']
         run('05-package', SUPPORT / 'package_firmware.py', *package_args)
     check()  # All build intermediates must remain outside the source tree.
-    report = dict(passed=True, version='4.83', stage=args.stage,
+    report = dict(passed=True, version='4.85', stage=args.stage,
         source_lock_sha256=sha(HERE / 'sources.lock.json'), source_files=len(lock),
         components={key:dict(path=str(path.relative_to(out)), **actual[key]) for key,path in components.items()},
         partition_manifest=str((partitions / 'build.json').relative_to(out)),

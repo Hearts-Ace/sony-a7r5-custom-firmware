@@ -1,7 +1,7 @@
 #ifndef R5_ASPECT_STATE_H
 #define R5_ASPECT_STATE_H
 #include <stdint.h>
-#define R5_ASPECT_ALIAS_FIRST 0x1660u
+#define R5_ASPECT_ALIAS_FIRST 0x1684u
 #define R5_ASPECT_COUNT 4u
 #define R5_ASPECT_TEXT_FIRST 0x0200ab4cu
 #define R5_ASPECT_ICON_FIRST 0x02001e90u

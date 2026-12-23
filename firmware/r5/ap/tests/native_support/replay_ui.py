@@ -141,7 +141,7 @@ def page_masks(m):
                         m.write(m.addr('r5_aspect_selection'),0x308|selected)
                         if page:m.model(values)
                         else:
-                            m.write(PRESENTER+0x5830,33);m.write(PRESENTER+0x7180,0x1660+selected-4)
+                            m.write(PRESENTER+0x5830,33);m.write(PRESENTER+0x7180,0x1684+selected-4)
                             for off,name in ((0x128,'x'),(0x148,'y'),(0x168,'w'),(0x188,'h'),
                                              (0x1e8,'route'),(0x208,'format'),(0x6378,'direction'),(0x5a60,'mapping')):
                                 m.write(PRESENTER+0xf00+off,values[name])
@@ -164,7 +164,7 @@ def page_masks(m):
             m.write(m.addr('r5_aspect_selection'),0x408|4)
             if page:m.model(values)
             else:
-                m.write(PRESENTER+0x5830,33);m.write(PRESENTER+0x7180,0x1660)
+                m.write(PRESENTER+0x5830,33);m.write(PRESENTER+0x7180,0x1684)
                 for off,name in ((0x128,'x'),(0x148,'y'),(0x168,'w'),(0x188,'h'),
                                  (0x1e8,'route'),(0x208,'format'),(0x6378,'direction'),(0x5a60,'mapping')):
                     m.write(PRESENTER+0xf00+off,values[name])

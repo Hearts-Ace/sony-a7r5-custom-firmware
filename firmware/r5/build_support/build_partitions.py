@@ -16,7 +16,7 @@ import tarfile
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / 'vendor'), str(HERE / 'lib'), str(HERE.parent)]
-from af_port.af_overlay import patch_adam_partition, patch_cp_dmm
+from af_port.af_overlay import patch_adam_partition, patch_cp_dmm, verify_donor_bytes
 from a7r5dat.ext2_patch import reader
 from a7r5dat.fat import FatImage
 from partition_support import patch_partition, verify_lut_layout
@@ -90,8 +90,8 @@ def main():
     layout.unlink()  # Reproducible temporary layout, already verified and held in memory.
     fs = reader(before)
     donor_dir = args.donor_cache.expanduser().resolve()
-    donor_nab = (donor_dir / 'default.nab').read_bytes()
-    donor_adam = (donor_dir / 'adam_app.bin').read_bytes()
+    donor_nab = verify_donor_bytes('nab', (donor_dir / 'default.nab').read_bytes())
+    donor_adam = verify_donor_bytes('adam', (donor_dir / 'adam_app.bin').read_bytes())
     replacements = {path: (fs.read_inode(fs.walk(path)), components[key].read_bytes())
         for path, key in (('/lib/appFw.so', 'AP'), ('/lib/libmpr.so', 'MPR'))}
     replacements['/data/ai_dict/default/default.nab'] = (fs.read_inode(fs.walk('/data/ai_dict/default/default.nab')), donor_nab)
@@ -124,7 +124,7 @@ def main():
         receipt.update(identity(target))
         save(evidence / (part + '.json'), receipt)
     apply_recipe(config['stock_nflasha5'], parts / 'nflasha5', 'nflasha5')
-    report = dict(passed=True, version='4.83', camera_io=False,
+    report = dict(passed=True, version='4.85', camera_io=False,
         source='Original R5 4.00 plus declared component/layout patches',
         previous_custom_firmware_input=False,
         components={key: identity(path) for key, path in components.items()},

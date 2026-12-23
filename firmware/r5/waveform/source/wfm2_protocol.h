@@ -5,9 +5,9 @@
 
 #define WFM2_MAGIC          0x334d4657u /* "WFM3" little-endian */
 #define WFM2_COLS           48u         /* Full hardware OPD max width (16:9 1:1, 3:2/4:3/1:1 Q5 resampled) */
-#define WFM2_BINS           89u         /* 0..88: exact 1 px/bin on plot_h=89, 0/25/50/75/100 -> 0/22/44/66/88 */
+#define WFM2_BINS           45u         /* 0..44: exact 2 px/bin on plot_h=89, 0/25/50/75/100 -> 0/11/22/33/44 */
 #define WFM2_MAX_ROWS       30u         /* Hardware OPD y_size upper bound */
-#define WFM2_COL_BYTES      15u         /* 120 bits >= WFM2_MAX_ROWS + (WFM2_BINS - 1) = 118 bits */
+#define WFM2_COL_BYTES      10u         /* 80 bits >= WFM2_MAX_ROWS + (WFM2_BINS - 1) = 74 bits */
 #define WFM2_MASK_BYTES     6u          /* 48 bits: 1 bit per column */
 #define WFM2_NOTIFY_AUX_CAP 768u /* fp + 0x10a .. fp + 0x409 in 0x40a packet */
 
@@ -35,7 +35,7 @@
 #define WFM2_ORIENT_PORTRAIT_CCW90 2u /* Vertical UI ((dir==2)!=(map==4)): screen L->R = sensor y0 -> y1-1 */
 #define WFM2_ORIENT_COUNT          3u
 
-/* AP -> CP 12-byte one-way orientation sync packet on CP_QUEUE (0x90030001, src 0x80020002) */
+/* AP -> CP 12-byte one-way orientation & enable sync packet on CP_QUEUE (0x90030001, src 0x80020002) */
 #define WFM2_IPC_AP_SRC            0x80020002u
 #define WFM2_IPC_CP_QUEUE          0x90030001u
 #define WFM2_IPC_ORIENT_TAG        0xe8u
@@ -43,6 +43,7 @@
 #define WFM2_IPC_ORIENT_MAGIC      0x4f4d4657u /* "WFMO" little-endian */
 #define WFM2_IPC_ORIENT_XOR        0x5au
 #define WFM2_IPC_ORIENT_LEN        12u
+#define WFM2_IPC_DISABLE_BIT       0x80u       /* Bit 7 of msg[2]: 1 = Waveform Off (CP bypass), 0 = On */
 
 /* 4.79 Per-Lens WB Calibration 0xE7 IPC constants (mirrors common/r5_lenswb_proto.h) */
 #define LWB_MAGIC                  0x4342574Cu /* "LWBC" little-endian */
@@ -63,7 +64,7 @@ struct __attribute__((packed)) wfm2_wire_frame {
     uint32_t magic;                                 /* 0x000: WFM2_MAGIC ("WFM3") */
     uint16_t seq;                                   /* 0x004: monotonic frame counter */
     uint8_t  cols;                                  /* 0x006: WFM2_COLS (48) */
-    uint8_t  bins;                                  /* 0x007: WFM2_BINS (89) */
+    uint8_t  bins;                                  /* 0x007: WFM2_BINS (45) */
     uint8_t  flags;                                 /* 0x008: WFM2_FLAG_* */
     uint8_t  active_rows;                           /* 0x009: active vertical metering rows (1..30) */
     uint8_t  col_start;                             /* 0x00a: active start col (0..47) */
@@ -74,10 +75,10 @@ struct __attribute__((packed)) wfm2_wire_frame {
     uint8_t  orient;                                /* 0x00f: WFM2_ORIENT_* (0..2) */
     uint8_t  clip_mask[WFM2_MASK_BYTES];            /* 0x010..0x015: bit c = col c clip alert */
     uint8_t  crush_mask[WFM2_MASK_BYTES];           /* 0x016..0x01b: bit c = col c crush alert */
-    uint8_t  col_stream[WFM2_COLS][WFM2_COL_BYTES]; /* 0x01c..0x2eb: 48 x 15B LSB-first Stars-and-Bars */
+    uint8_t  col_stream[WFM2_COLS][WFM2_COL_BYTES]; /* 0x01c..0x1fb: 48 x 10B LSB-first Stars-and-Bars */
 };
 
-_Static_assert(sizeof(struct wfm2_wire_frame) == 748u, "WFM3 wire frame must be 748 bytes");
+_Static_assert(sizeof(struct wfm2_wire_frame) == 508u, "WFM3 Plan-B wire frame must be 508 bytes");
 _Static_assert(__builtin_offsetof(struct wfm2_wire_frame, aspect_id) == 0x0eu, "aspect_id offset must be 0x0e");
 _Static_assert(__builtin_offsetof(struct wfm2_wire_frame, orient) == 0x0fu, "orient offset must be 0x0f");
 _Static_assert(sizeof(struct wfm2_wire_frame) <= WFM2_NOTIFY_AUX_CAP, "WFM3 wire frame exceeds 768B notify tail");

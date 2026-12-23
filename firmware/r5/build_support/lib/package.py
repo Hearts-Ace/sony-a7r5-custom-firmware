@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the R5 4.83 build offline from original R5 inputs.
+"""Package the R5 4.85 build offline from original R5 inputs.
 
 AP/CP/WBI/AVCAM/MPR replacements are verified independently; any user-supplied
 2048-bit RSA keypair is accepted for signing. No camera or block-device access is performed.

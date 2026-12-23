@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "version": "4.85",
+  "stage": "all",
+  "source_lock_sha256": "baeb59004eb6285a0469db8e890a857e4a5af71cbb001116216f2f92429f4ada",
+  "source_files": 225,
+  "components": {
+    "AP": {
+      "path": "ap/appFw.so",
+      "bytes": 97583104,
+      "sha256": "75d75f6a94afd2450a75c601824b2c7e7e1ce885e2a9b03d45bdbb1fec03e8f5"
+    },
+    "CP": {
+      "path": "cp/cpapp-b.bin",
+      "bytes": 17617008,
+      "sha256": "60079092e67e5031c744fa42552042069c1dd6e505426ba8e471e898f0427723"
+    },
+    "AVCAM": {
+      "path": "retained/avcam/av-cam.bin",
+      "bytes": 12959384,
+      "sha256": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594"
+    },
+    "MPR": {
+      "path": "retained/mpr/libmpr.so",
+      "bytes": 3607404,
+      "sha256": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
+    }
+  },
+  "partition_manifest": "partitions-build/build.json",
+  "package": {
+    "path": "package/BODYDATA.DAT",
+    "bytes": 754525608,
+    "sha256": "c0189b8ce048ecccd4b8690222f6cf9de676bd9d58f4589a5c58eb1294e9ff56"
+  },
+  "validation_receipt_sha256": "5cd6e00844cf3f6c56b707f9c61f56c5ec1fb6382d61513941ef56040d11f29c",
+  "component_hash_diffs": {},
+  "release_status": "unverified_candidate",
+  "previous_custom_firmware_input": false,
+  "camera_io": false,
+  "device_acceptance_tested": false,
+  "summary": "4.85: includes 4.84+4.85 upgrades — (1) A7CR 2.01 / FX2 ADAM AI runtime upgrades in R5 adam_app.bin zero cave 0x0FE10200 (human pose KP 14/15 eye rescue + candidate box affine crop scaling fix); (2) fix Aspect vs Filter menu row ID collision at 0x1660 by relocating R5_ASPECT_ALIAS_FIRST to 0x1684 with compile-time static assert; (3) Waveform V2 Plan-B load reduction (45 bins, 960 sprite slots, 5x2 palette, AP 2-frame step, CP bypass when waveform off, exponential backoff IPC resend, full r0-r3/r12/lr save in vdf_div_hook); (4) DCAL CP seqlock snapshot, symmetric evf_active tracking across all 6 VPH P1 hooks, DSI 0x55 trylock sentinel fix, DCAL/LensWB warm-wake fast sync & unchanged-SD toggle preservation; (5) AP waveform RX budget tightened to 16 KiB before 0x08f24000. Offline strict-component-hash verified."
+}

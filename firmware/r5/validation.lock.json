@@ -1,12 +1,12 @@
 {
-  "version": "4.83",
+  "version": "4.85",
   "release_status": "unverified_candidate",
   "passed": false,
   "offline_only": true,
   "device_acceptance_tested": false,
   "components": {
-    "AP": "6aeba9893afb064ec0b6bc99f242a90a57fae8eafe1444051f578eafd2cf8ae1",
-    "CP": "6f1d61c86d3b53dd4beb1cf98daa5c932714494b837b22402cabc7289f97fa61",
+    "AP": "75d75f6a94afd2450a75c601824b2c7e7e1ce885e2a9b03d45bdbb1fec03e8f5",
+    "CP": "60079092e67e5031c744fa42552042069c1dd6e505426ba8e471e898f0427723",
     "AVCAM": "98eabb3965487e75aadc12518a0821290e4a05994755fa6eea0a13d9ce2d4594",
     "MPR": "0448a14ce06383128c6afc89fdf64be9523fc08190e506cb4d63839116da7709"
   },

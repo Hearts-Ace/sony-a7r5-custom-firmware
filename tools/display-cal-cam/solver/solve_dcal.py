@@ -211,6 +211,14 @@ def encode_dcal_bin(
 ) -> bytes:
     if flags is None:
         flags = DCAL_F_ENABLE | DCAL_F_MTX2 | DCAL_F_GAMMA_SCALE | DCAL_F_GAIN
+    if (flags & ~0x7FF) != 0:
+        raise ValueError(f"Unsupported DCAL flags bits: 0x{flags:x}")
+    if len(gain_q8) != 3 or any(not (1 <= int(v) <= 512) for v in gain_q8):
+        raise ValueError(f"gain_q8 must have 3 values in 1..512, got {gain_q8}")
+    if len(mtx2_q9) != 9 or any(not (-1024 <= int(v) <= 1023) for v in mtx2_q9):
+        raise ValueError(f"mtx2_q9 must have 9 values in -1024..1023, got {mtx2_q9}")
+    if len(gamma_q10) != 3 or any(len(ch) != 49 or any(not (0 <= int(v) <= 2047) for v in ch) for ch in gamma_q10):
+        raise ValueError("gamma_q10 must be 3x49 values in 0..2047")
     if len(chroma4q) != 32:
         raise ValueError(f"chroma4q must be 32 bytes, got {len(chroma4q)}")
     if len(enh8) != 8:
@@ -274,6 +282,7 @@ def decode_dcal_bin_full(path: Path) -> dict:
         raise ValueError("Invalid DCL2 v2 DCAL.BIN header")
     if (zlib.crc32(blob[16:]) & 0xFFFFFFFF) != crc:
         raise ValueError("DCAL.BIN CRC32 mismatch")
+    master_enable = struct.unpack_from("<I", blob, 16)[0]
     lcd = blob[32 : 32 + DCAL_PROFILE_SIZE]
     flags = struct.unpack_from("<I", lcd, 0)[0]
     gain_q8 = list(struct.unpack_from("<3H", lcd, 4))
@@ -281,6 +290,7 @@ def decode_dcal_bin_full(path: Path) -> dict:
     gamma_q10 = [list(struct.unpack_from("<49H", lcd, 28 + c * 98)) for c in range(3)]
     name = lcd[324:340].split(b"\x00", 1)[0].decode("ascii", errors="ignore")
     return {
+        "master_enable": master_enable,
         "flags": flags,
         "gain_q8": gain_q8,
         "mtx2_q9": mtx2_q9,
@@ -291,11 +301,6 @@ def decode_dcal_bin_full(path: Path) -> dict:
         "enh8": bytes(lcd[373:381]),
         "dsi_wrcabc": int(lcd[381]),
     }
-
-
-def decode_dcal_bin(path: Path) -> tuple[list[int], list[int], list[list[int]], str]:
-    d = decode_dcal_bin_full(path)
-    return d["gain_q8"], d["mtx2_q9"], d["gamma_q10"], d["name"]
 
 
 # ---------------------------------------------------------------------------
@@ -431,7 +436,7 @@ def solve_decoupled_mtx2(L_map: dict[int, list[float]], Mn: dict[int, list[float
     # Convert to Q9 off-diagonals with encoded-domain Magenta-balanced damping
     raw_q9 = [[M_wb[r][c] * 512.0 for c in range(3)] for r in range(3)]
     m21 = max(-24, min(52, round(raw_q9[2][1] * 1.12)))
-    # Cap m01 close to m21 (+4 headroom) so R_Magenta = 512 - m01 matches B_Magenta = 512 - m21
+    # Cap m01 close to m21 (+6 headroom) so R_Magenta = 512 - m01 matches B_Magenta = 512 - m21
     m01 = max(-24, min(m21 + 6, round(raw_q9[0][1] * 0.56)))
     m02 = max(-20, min(12, round(raw_q9[0][2] * 2.0) - 2))
     m10 = max(-16, min(32, round(raw_q9[1][0] * 1.15)))
@@ -446,6 +451,17 @@ def solve_decoupled_mtx2(L_map: dict[int, list[float]], Mn: dict[int, list[float
     for r in range(3):
         assert sum(mtx_q9[r * 3 : (r + 1) * 3]) == 512
     return mtx_q9
+
+
+def _gray_patch_ids(common: list[int], lcd_map: dict[int, dict]) -> list[int]:
+    return sorted(
+        (
+            i for i in common
+            if i >= 2
+            and lcd_map[i]["targetRGB"][0] == lcd_map[i]["targetRGB"][1] == lcd_map[i]["targetRGB"][2]
+        ),
+        key=lambda i: lcd_map[i]["targetRGB"][0],
+    )
 
 
 def solve_open_loop(
@@ -464,11 +480,7 @@ def solve_open_loop(
     gain_f = [g / 256.0 for g in gain_q8]
 
     # 2. Exact 49-node Gamma Scale mapped onto SDR nodes 0..NODE_WHITE (40), 41..48 flat
-    gray_ids = [
-        i for i in common
-        if i >= 2
-        and lcd_map[i]["targetRGB"][0] == lcd_map[i]["targetRGB"][1] == lcd_map[i]["targetRGB"][2]
-    ]
+    gray_ids = _gray_patch_ids(common, lcd_map)
     gamma_q10: list[list[int]] = []
     for c in range(3):
         xs = [0.0]
@@ -516,14 +528,14 @@ def solve_refine(
     dsi_wrcabc: int | None = None,
 ) -> None:
     prev = decode_dcal_bin_full(prev_bin)
+    if prev["master_enable"] == 0 or (prev["flags"] & DCAL_F_ENABLE) == 0 or (prev["flags"] & DCAL_F_BYPASS) != 0:
+        raise ValueError(f"Cannot refine disabled/bypassed/cleared DCAL.BIN: {prev_bin}")
+    if (prev["flags"] & DCAL_F_GAMMA_DIRECT) != 0 or (prev["flags"] & DCAL_F_GAMMA_SCALE) == 0:
+        raise ValueError(f"solve_refine requires a DCAL_F_GAMMA_SCALE profile (got flags=0x{prev['flags']:03x})")
     gain_q8, mtx2_q9, prev_gam, prev_name = prev["gain_q8"], prev["mtx2_q9"], prev["gamma_q10"], prev["name"]
     _, lcd_map, common, L_map, Mn, _, _, _, _ = load_contact_json(json_path)
 
-    gray_ids = [
-        i for i in common
-        if i >= 2
-        and lcd_map[i]["targetRGB"][0] == lcd_map[i]["targetRGB"][1] == lcd_map[i]["targetRGB"][2]
-    ]
+    gray_ids = _gray_patch_ids(common, lcd_map)
     new_gam: list[list[int]] = []
     for c in range(3):
         xs = [0.0]
@@ -543,13 +555,15 @@ def solve_refine(
         row.extend([row[NODE_WHITE]] * (49 - len(row)))
         new_gam.append(row)
 
+    base_mask = DCAL_F_GAIN | DCAL_F_MTX2
+    preserved_base = prev["flags"] & base_mask
     v2_mask = DCAL_F_CHROMA4Q_BYPASS | DCAL_F_CHROMA4Q_CUSTOM | DCAL_F_ENH8_BYPASS | DCAL_F_ENH8_CUSTOM | DCAL_F_DSI_WRCABC
     preserved_v2 = prev["flags"] & v2_mask
     if extra_flags & DCAL_F_CHROMA4Q_BYPASS:
         preserved_v2 &= ~DCAL_F_CHROMA4Q_CUSTOM
     if extra_flags & DCAL_F_ENH8_BYPASS:
         preserved_v2 &= ~DCAL_F_ENH8_CUSTOM
-    flags = DCAL_F_ENABLE | DCAL_F_MTX2 | DCAL_F_GAMMA_SCALE | DCAL_F_GAIN | preserved_v2 | extra_flags
+    flags = DCAL_F_ENABLE | DCAL_F_GAMMA_SCALE | preserved_base | preserved_v2 | extra_flags
     eff_dsi = prev["dsi_wrcabc"] if dsi_wrcabc is None else dsi_wrcabc
     blob = encode_dcal_bin(
         gain_q8,

@@ -199,6 +199,11 @@ unsigned char r5_dcal_menu_descriptor[0xc0] __attribute__((aligned(8)));
 static unsigned char g_rows[R5_DCAL_ROW_COUNT][0x80] __attribute__((aligned(8)));
 static struct dcal_pair g_menu_pair, g_row_pairs[R5_DCAL_ROW_COUNT];
 static unsigned g_menu_init;
+static uint32_t g_cfg_fail_cnt;
+
+int r5_dcal_boot_done(void) {
+    return LOAD(&g_boot_done) != 0u;
+}
 
 static void bcopy_u8(unsigned char *d, const unsigned char *s, unsigned n) {
     while (n--) *d++ = *s++;
@@ -229,6 +234,7 @@ int r5_dcal_menu_commit(unsigned alias) {
     unsigned n = alias - R5_DCAL_ROW_FIRST;
     if (n >= R5_DCAL_ROW_COUNT || r5_dcal_menu_blocked()) return -1;
     STORE(&g_menu_on, n ? 1u : 0u);
+    STORE(&g_cfg_fail_cnt, 0u);
     STORE(&g_cfg_dirty, 1u);
     STORE(&g_sync_dirty, 1u);
     __atomic_fetch_add(&g_revision, 1u, __ATOMIC_RELEASE);
@@ -398,13 +404,14 @@ static int cfg_decode(const uint8_t buf[DCAL_CFG_SIZE], uint32_t *out_enabled) {
     return 0;
 }
 
-static void save_cfg_emmc(uint32_t enabled) {
+static int save_cfg_emmc(uint32_t enabled) {
     struct dcal_store s = {0};
     uint8_t buf[DCAL_CFG_SIZE];
-    if (dcal_store_begin(&s)) return;
+    if (dcal_store_begin(&s)) return -1;
     cfg_encode(enabled, buf);
-    (void)dcal_emmc_atomic_write(&s.dir, DCAL_CFG_PENDING, DCAL_CFG_FILE, buf, DCAL_CFG_SIZE);
+    int rc = dcal_emmc_atomic_write(&s.dir, DCAL_CFG_PENDING, DCAL_CFG_FILE, buf, DCAL_CFG_SIZE);
     dcal_store_end(&s);
+    return rc;
 }
 
 void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold) {
@@ -416,7 +423,6 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
         const struct timespec64 delay = {0, 100000000};
         uint8_t buf[DCAL_FILE_SIZE + 1u];
         int imported = 0;
-        int cleared = 0;
         struct r5_dcal_profile parsed;
         uint32_t parsed_master = 0u;
         uint32_t tried_mask = 0u;
@@ -450,7 +456,6 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
                 if (used == 0u) {
                     r5_dcal_encode_empty(buf);
                     used = DCAL_FILE_SIZE;
-                    cleared = 1;
                 }
                 if (r5_dcal_parse(buf, used, &parsed, &parsed_master) == 0) {
                     imported = 1;
@@ -467,8 +472,23 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
             int import_committed = 0;
             uint32_t master_en = 0u;
             if (imported) {
-                if (dcal_emmc_atomic_write(&s.dir, DCAL_STORE_PENDING, DCAL_STORE_FILE,
-                                           buf, DCAL_FILE_SIZE) == 0) {
+                uint8_t prev_buf[DCAL_FILE_SIZE + 1u];
+                size_t prev_len = 0;
+                int same_as_emmc = 0;
+                if (dcal_emmc_read(&s.dir, DCAL_STORE_FILE, prev_buf, DCAL_FILE_SIZE, &prev_len) == 0
+                    && prev_len == DCAL_FILE_SIZE) {
+                    same_as_emmc = 1;
+                    for (size_t i = 0; i < DCAL_FILE_SIZE; i++) {
+                        if (prev_buf[i] != buf[i]) { same_as_emmc = 0; break; }
+                    }
+                }
+                if (same_as_emmc) {
+                    /* SD DCAL.BIN unchanged vs eMMC: skip redundant write and preserve saved DCAL_CFG.BIN toggle. */
+                    g_lcd = parsed;
+                    master_en = parsed_master;
+                    have_profile = 1;
+                } else if (dcal_emmc_atomic_write(&s.dir, DCAL_STORE_PENDING, DCAL_STORE_FILE,
+                                                  buf, DCAL_FILE_SIZE) == 0) {
                     g_lcd = parsed;
                     master_en = parsed_master;
                     have_profile = 1;
@@ -491,10 +511,15 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
             STORE(&g_dcal_valid, dcal_valid);
 
             if (import_committed) {
-                /* Fresh valid import activates immediately; 0-byte clear turns off. */
-                uint32_t next_on = (dcal_valid && !cleared) ? 1u : 0u;
+                /* Fresh valid import activates immediately; 0-byte clear turns off (dcal_valid == 0). */
+                uint32_t next_on = dcal_valid ? 1u : 0u;
                 STORE(&g_menu_on, next_on);
-                STORE(&g_cfg_dirty, 1u);
+                STORE(&g_cfg_fail_cnt, 0u);
+                uint8_t cfg_out[DCAL_CFG_SIZE];
+                cfg_encode(next_on, cfg_out);
+                if (dcal_emmc_atomic_write(&s.dir, DCAL_CFG_PENDING, DCAL_CFG_FILE, cfg_out, DCAL_CFG_SIZE) != 0) {
+                    STORE(&g_cfg_dirty, 1u);
+                }
             } else {
                 uint8_t cfg_buf[DCAL_CFG_SIZE + 1u];
                 size_t cfg_len = 0;
@@ -549,7 +574,15 @@ void r5_dcal_service(void) {
     if (!LOAD(&g_boot_done) || !r5_session_current()) return;
 
     if (__atomic_exchange_n(&g_cfg_dirty, 0u, __ATOMIC_ACQ_REL)) {
-        save_cfg_emmc(LOAD(&g_menu_on));
+        if (save_cfg_emmc(LOAD(&g_menu_on)) == 0) {
+            STORE(&g_cfg_fail_cnt, 0u);
+        } else {
+            uint32_t fails = LOAD(&g_cfg_fail_cnt) + 1u;
+            STORE(&g_cfg_fail_cnt, fails);
+            if (fails < 3u) {
+                STORE(&g_cfg_dirty, 1u);
+            }
+        }
     }
 
     if (__atomic_exchange_n(&g_sync_dirty, 0u, __ATOMIC_ACQ_REL)) {

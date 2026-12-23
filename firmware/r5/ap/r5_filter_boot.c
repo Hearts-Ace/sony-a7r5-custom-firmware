@@ -163,14 +163,26 @@ done:
         /* Wait for internal mount readiness by read-only attempts. Publish is
          * attempted exactly once: uncertain rename/fsync is never blindly retried. */
         {int rc=-1;
+         int lwb_early=0,dcal_early=0;
+         /* On warm wake, already-booted LENSWB/DCAL only re-sync CP IPC without eMMC I/O;
+          * if cold boot failed/interrupted (!boot_done), defer until eMMC mount poll succeeds. */
+         if(!cold){
+             if(r5_lenswb_boot_done()){r5_lenswb_boot(s->media,0u,0);lwb_early=1;}
+             if(r5_dcal_boot_done()){r5_dcal_boot(s->media,0u,0);dcal_early=1;}
+         }
          if(now_ms(clock,&start))goto complete;last=start;
          for(poll=0;poll<151;poll++){
              if(!within(clock,start,&last,15000u))goto complete;
              rc=r5_filter_store_available();if(!rc)break;
              if(poll==150||sleep(&delay,0))goto complete;
          }
-         /* Decouple LENSWB & DCAL cold-boot import from filter store health. */
-         {uint32_t lwb_req=0u;for(slot=0;slot<2u;slot++){uint32_t st=LOAD(&s->scan.initial_status[slot]);if(st-1u<2u)lwb_req|=1u<<slot;}r5_lenswb_boot(s->media,lwb_req,cold);r5_dcal_boot(s->media,lwb_req,cold);}
+         /* Decouple LENSWB & DCAL cold-boot/recovery import from filter store health. */
+         if(!lwb_early||!dcal_early){
+             uint32_t aux_req=0u;
+             if(cold){for(slot=0;slot<2u;slot++){uint32_t st=LOAD(&s->scan.initial_status[slot]);if(st-1u<2u)aux_req|=1u<<slot;}}
+             if(!lwb_early)r5_lenswb_boot(s->media,aux_req,cold);
+             if(!dcal_early)r5_dcal_boot(s->media,aux_req,cold);
+         }
          if(result==R5_IMPORTED){
              if(r5_filter_store_publish(bytes,used,&index)){
                  result=R5_COMMIT_ERROR;rc=r5_filter_store_index(&index);

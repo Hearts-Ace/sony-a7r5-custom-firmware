@@ -33,6 +33,7 @@ int r5_lenswb_menu_commit(unsigned alias);
 int r5_lenswb_menu_blocked(void);
 
 /* Runtime / boot / IPC hooks (worker & inbound thread). */
+int r5_lenswb_boot_done(void);
 void r5_lenswb_boot(const uint32_t media_live[2], uint32_t required_mask, int cold);
 int r5_lenswb_inbound(const uint8_t *p, uint32_t source);
 void r5_lenswb_service(void);

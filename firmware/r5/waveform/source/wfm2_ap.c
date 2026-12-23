@@ -6,18 +6,18 @@
 #include "wfm2_protocol.h"
 
 #define WFM2_AP_READY_BIT       0x80000000u
-/* Tight non-truncating Sprite slot upper bound for WFM3 (48 cols x 89 bins, <= 30 samples/col):
+/* Plan-B Golden-Balance Sprite budget for WFM3 (48 cols x 45 bins, 2 px/bin, 5x2 palette, no bridges):
  *   - Static bezel/graticule/ticks/labels max: 58 rects (geom_idx 0..1; 2..3 = 33; 4 = 10)
- *   - Per column max distinct spans: <= 30 real points + <= 29 single-px bridges = 59 -> 48 * 59 = 2832 rects
- *   - Top clip + bottom crush 1px alert runs (alternating every other column): 2 * 24 = 48 rects
+ *   - Top clip + bottom crush 1px alert runs reserved first: <= 48 rects
+ *   - Waveform body budget: 854..902 rects (~18 rects/column headroom for high-detail scenes)
+ *   - Total Sprite capacity: 960 slots (-67.3% vs 2938), AP throttled to every 2nd OPD frame (~15-20 Hz)
  */
 #define WFM2_MAX_STATIC_RECTS   58u
-#define WFM2_MAX_COL_SPANS      (2u * WFM2_MAX_ROWS - 1u)
-#define WFM2_MAX_WAVE_RECTS     (WFM2_COLS * WFM2_MAX_COL_SPANS)
 #define WFM2_MAX_ALERT_RECTS    (2u * ((WFM2_COLS + 1u) / 2u))
-#define WFM2_TOTAL_RECTS        (WFM2_MAX_STATIC_RECTS + WFM2_MAX_WAVE_RECTS + WFM2_MAX_ALERT_RECTS)
+#define WFM2_TOTAL_RECTS        960u
 #define WFM2_SPRITE_STAMP       (((uint32_t)WFM2_TOTAL_RECTS << 16u) | (uint32_t)WFM2_TOTAL_RECTS)
 #define WFM2_STOCK_SPRITE_STAMP 0x00400040u
+#define WFM2_AP_SEQ_STEP        2u
 #define WFM2_WIDGET_SLOTS       4u
 #define WFM2_LV_CONTAINER_W     217
 #define WFM2_LV_CONTAINER_H     101
@@ -26,8 +26,9 @@
 #define WFM2_LV_PAD_T           6
 #define WFM2_LV_PAD_B           6
 
-_Static_assert(WFM2_TOTAL_RECTS == 2938u, "WFM2_TOTAL_RECTS must equal exact non-truncating bound 58+2832+48");
-_Static_assert(WFM2_SPRITE_STAMP == 0x0b7a0b7au, "WFM2_SPRITE_STAMP must equal 0x0b7a0b7a");
+_Static_assert(WFM2_TOTAL_RECTS == 960u, "WFM2_TOTAL_RECTS must equal 960-slot budget");
+_Static_assert(WFM2_MAX_STATIC_RECTS + WFM2_MAX_ALERT_RECTS < WFM2_TOTAL_RECTS, "Static + alert rects must leave waveform budget");
+_Static_assert(WFM2_SPRITE_STAMP == 0x03c003c0u, "WFM2_SPRITE_STAMP must equal 0x03c003c0");
 _Static_assert(WFM2_TOTAL_RECTS <= 0xffffu, "WFM2_TOTAL_RECTS must fit uint16_t Sprite capacity");
 _Static_assert(WFM2_SPRITE_STAMP != WFM2_STOCK_SPRITE_STAMP, "V2 Sprite stamp must differ from stock 64-bar stamp");
 
@@ -70,29 +71,17 @@ extern void wfm2_native_update_trampoline(uint8_t *this_data) __attribute__((vis
 /* Exact RGBA4444 palette indices (all channels calibrated to n * 0x11) */
 enum wfm2_color_id {
     WFM2_COL_NONE = 0,
-    /* Exposure-zoned phosphor ramps: indices 1..22 */
+    /* Plan-B 5 exposure zones x 2 phosphor tiers: indices 1..10 */
     WFM2_COL_CRUSH_0 = 1,
     WFM2_COL_CRUSH_1,
-    WFM2_COL_CRUSH_2,
-    WFM2_COL_CRUSH_3,
     WFM2_COL_SHADOW_0,
     WFM2_COL_SHADOW_1,
-    WFM2_COL_SHADOW_2,
-    WFM2_COL_SHADOW_3,
     WFM2_COL_MID_0,
     WFM2_COL_MID_1,
-    WFM2_COL_MID_2,
-    WFM2_COL_MID_3,
-    WFM2_COL_MID_4,
-    WFM2_COL_MID_5,
     WFM2_COL_WARM_0,
     WFM2_COL_WARM_1,
-    WFM2_COL_WARM_2,
-    WFM2_COL_WARM_3,
     WFM2_COL_CLIP_0,
     WFM2_COL_CLIP_1,
-    WFM2_COL_CLIP_2,
-    WFM2_COL_CLIP_3,
     /* Static chrome, graticule, labels, and laser alerts */
     WFM2_COL_GLASS_BG,
     WFM2_COL_OUTER_FRAME,
@@ -116,33 +105,21 @@ enum wfm2_color_id {
 
 static const uint16_t k_palette_rgba4444[WFM2_COLOR_COUNT] = {
     [WFM2_COL_NONE]        = 0x0000u,
-    /* Shadow crush (b_eq=0..2, 4 tiers) */
-    [WFM2_COL_CRUSH_0]     = 0x2AE5u,
-    [WFM2_COL_CRUSH_1]     = 0x3CF8u,
-    [WFM2_COL_CRUSH_2]     = 0x5DFCu,
-    [WFM2_COL_CRUSH_3]     = 0x9FFFu,
-    /* Shadows (b_eq=3..21, 4 tiers) */
-    [WFM2_COL_SHADOW_0]    = 0x6AC4u,
-    [WFM2_COL_SHADOW_1]    = 0x8CD7u,
-    [WFM2_COL_SHADOW_2]    = 0xBDEBu,
-    [WFM2_COL_SHADOW_3]    = 0xEFFFu,
-    /* Midtones (b_eq=22..72, 6 tiers) */
-    [WFM2_COL_MID_0]       = 0xABD4u,
-    [WFM2_COL_MID_1]       = 0xBCE7u,
-    [WFM2_COL_MID_2]       = 0xCDF9u,
-    [WFM2_COL_MID_3]       = 0xDEFBu,
-    [WFM2_COL_MID_4]       = 0xEFFDu,
-    [WFM2_COL_MID_5]       = 0xFFFFu,
-    /* Near-highlight champagne gold (b_eq=73..83, 4 tiers) */
-    [WFM2_COL_WARM_0]      = 0xEC84u,
-    [WFM2_COL_WARM_1]      = 0xFD88u,
-    [WFM2_COL_WARM_2]      = 0xFD9Cu,
-    [WFM2_COL_WARM_3]      = 0xFFBFu,
-    /* Highlight clip coral red (b_eq=84..88, 4 tiers) */
-    [WFM2_COL_CLIP_0]      = 0xF656u,
-    [WFM2_COL_CLIP_1]      = 0xF54Au,
-    [WFM2_COL_CLIP_2]      = 0xF53Eu,
-    [WFM2_COL_CLIP_3]      = 0xF85Fu,
+    /* Shadow crush (bin 0..1, 2 tiers) */
+    [WFM2_COL_CRUSH_0]     = 0x3CF8u,
+    [WFM2_COL_CRUSH_1]     = 0x9FFFu,
+    /* Shadows (bin 2..10, 2 tiers) */
+    [WFM2_COL_SHADOW_0]    = 0x8CD7u,
+    [WFM2_COL_SHADOW_1]    = 0xEFFFu,
+    /* Midtones (bin 11..36, 2 tiers) */
+    [WFM2_COL_MID_0]       = 0xBCE7u,
+    [WFM2_COL_MID_1]       = 0xFFFFu,
+    /* Near-highlight champagne gold (bin 37..41, 2 tiers) */
+    [WFM2_COL_WARM_0]      = 0xFD88u,
+    [WFM2_COL_WARM_1]      = 0xFFBFu,
+    /* Highlight clip coral red (bin 42..44, 2 tiers) */
+    [WFM2_COL_CLIP_0]      = 0xF54Au,
+    [WFM2_COL_CLIP_1]      = 0xF85Fu,
     /* Frame, scale, graticule, labels, alerts */
     [WFM2_COL_GLASS_BG]    = 0x001Cu,
     [WFM2_COL_OUTER_FRAME] = 0x345Eu,
@@ -165,7 +142,7 @@ static const uint16_t k_palette_rgba4444[WFM2_COLOR_COUNT] = {
 
 /* Aspect-matched inner plot dimensions for geom_idx 0..1 inside 217x101 container.
  * 2.39:1 uses 191x80 (2.3875:1, -0.105% error, box 216x92 bottom-aligned at box_y0=9);
- * all other 7 ratios keep plot_h = 89 (1 bin = 1 px, all 8 ratios within < 0.4% error).
+ * all other 7 ratios keep plot_h = 89 (~2 px/bin for 45 bins, all 8 ratios within < 0.4% error).
  */
 static const uint8_t k_aspect_plot_w[WFM2_ASPECT_COUNT] = {
     [WFM2_ASPECT_3_2]   = 134u, /* 134x89 -> 1.5056 (+0.37%), sub-box 159x101 */
@@ -212,9 +189,10 @@ struct wfm2_ap_shared {
     struct wfm2_wire_frame slots[3];
     uint32_t next_evict;
     uint32_t palette_ready;
-    uint8_t last_sent_orient_plus1; /* 0 = unsent, 1..3 = sent orient + 1 */
+    uint8_t last_sent_state_plus1; /* 0 = unsent, else ((disabled<<7)|orient) + 1 */
     uint8_t orient_mismatch_cnt;
-    uint8_t orient_pad[2];
+    uint8_t invalid_snap_cnt;
+    uint8_t force_disable_sync;    /* Set by IPC RX if WFM3 arrives while Waveform Off */
     struct stella_ccolor palette[WFM2_COLOR_COUNT];
     struct wfm2_ap_widget_cache widgets[WFM2_WIDGET_SLOTS];
 };
@@ -275,35 +253,39 @@ static inline uint8_t wfm2_current_screen_orient(void) {
         : (uint8_t)WFM2_ORIENT_PORTRAIT_CCW90;
 }
 
-static void wfm2_send_orient_to_cp(uint8_t orient) {
+static int wfm2_send_state_to_cp(uint8_t payload) {
     uint8_t *msg = NULL;
     if (ap_plt_osal_alloc(WFM2_IPC_CP_QUEUE, (void **)&msg, WFM2_IPC_ORIENT_LEN, 0u) != 0 || msg == NULL) {
-        return;
+        return 0;
     }
     ap_plt_osal_set_src(msg, WFM2_IPC_AP_SRC);
     msg[0] = (uint8_t)WFM2_IPC_ORIENT_TAG;
     msg[1] = (uint8_t)WFM2_IPC_ORIENT_VER;
-    msg[2] = orient;
-    msg[3] = (uint8_t)(orient ^ WFM2_IPC_ORIENT_XOR);
+    msg[2] = payload;
+    msg[3] = (uint8_t)(payload ^ WFM2_IPC_ORIENT_XOR);
     uint32_t magic = WFM2_IPC_ORIENT_MAGIC;
-    uint32_t token = WFM2_IPC_ORIENT_MAGIC ^ (uint32_t)orient;
+    uint32_t token = WFM2_IPC_ORIENT_MAGIC ^ (uint32_t)payload;
     __builtin_memcpy(msg + 4u, &magic, 4u);
     __builtin_memcpy(msg + 8u, &token, 4u);
     if (ap_plt_osal_send(WFM2_IPC_CP_QUEUE, msg) != 0) {
         (void)ap_plt_osal_free(WFM2_IPC_CP_QUEUE, msg);
+        return 0;
     }
+    return 1;
 }
 
-static void wfm2_sync_orient_if_needed(uint8_t orient, uint32_t force) {
-    uint8_t tag = (uint8_t)(orient + 1u);
-    uint8_t prev = g_wfm2_ap_state.last_sent_orient_plus1;
-    if (force == 0u && prev == 0u && orient == WFM2_ORIENT_LANDSCAPE) {
-        g_wfm2_ap_state.last_sent_orient_plus1 = tag;
+static void wfm2_sync_cp_state(uint8_t orient, uint8_t disabled, uint32_t force) {
+    uint8_t payload = (uint8_t)((orient & 0x03u) | (disabled != 0u ? WFM2_IPC_DISABLE_BIT : 0u));
+    uint8_t tag = (uint8_t)(payload + 1u);
+    uint8_t prev = g_wfm2_ap_state.last_sent_state_plus1;
+    if (force == 0u && prev == 0u && disabled != 0u) {
+        g_wfm2_ap_state.last_sent_state_plus1 = tag;
         return;
     }
     if (force != 0u || prev != tag) {
-        wfm2_send_orient_to_cp(orient);
-        g_wfm2_ap_state.last_sent_orient_plus1 = tag;
+        if (wfm2_send_state_to_cp(payload) != 0) {
+            g_wfm2_ap_state.last_sent_state_plus1 = tag;
+        }
     }
 }
 
@@ -368,17 +350,23 @@ const char *wfm2_lookup_menu_text(uint32_t idx) {
 
 void *wfm2_ap_on_notify(void *dst, const uint8_t *src_hist, size_t len) {
     void *ret = ap_plt_memcpy(dst, src_hist, len);
-    if (!wfm2_is_enabled()) {
-        if (__atomic_load_n(&g_wfm2_ap_state.active, __ATOMIC_RELAXED) != 0u) {
-            __atomic_store_n(&g_wfm2_ap_state.active, 0u, __ATOMIC_SEQ_CST);
-        }
-        return ret;
-    }
     const uint8_t *pkt = src_hist - 0x0au;
     uint16_t pkt_len = 0u;
     uint16_t mode = 0u;
     __builtin_memcpy(&pkt_len, pkt + 4u, 2u);
     __builtin_memcpy(&mode, pkt + 8u, 2u);
+    if (!wfm2_is_enabled()) {
+        if (__atomic_load_n(&g_wfm2_ap_state.active, __ATOMIC_RELAXED) != 0u) {
+            __atomic_store_n(&g_wfm2_ap_state.active, 0u, __ATOMIC_SEQ_CST);
+        }
+        if (pkt_len == 0x040au && mode == 0u) {
+            const struct wfm2_wire_frame *wf = (const struct wfm2_wire_frame *)(pkt + 0x10au);
+            if (wf->magic == WFM2_MAGIC) {
+                __atomic_store_n(&g_wfm2_ap_state.force_disable_sync, 1u, __ATOMIC_RELEASE);
+            }
+        }
+        return ret;
+    }
 
     if (pkt_len == 0x040au && mode == 0u) {
         const struct wfm2_wire_frame *wf = (const struct wfm2_wire_frame *)(pkt + 0x10au);
@@ -408,7 +396,7 @@ enum wfm2_snapshot_status {
 
 /* Single IPC producer + single GUI reader lock-free snapshot:
  *   WFM2_SNAP_INVALID   = no valid frame (active not READY, invalid slot, or invalidated during verify)
- *   WFM2_SNAP_UNCHANGED = valid frame, unchanged (seq, flags & aspect_id match; skipped 748 B copy)
+ *   WFM2_SNAP_UNCHANGED = valid frame, unchanged (seq, flags & aspect_id match; skipped 508 B copy)
  *   WFM2_SNAP_NEW       = valid new frame copied into *out
  *   WFM2_SNAP_CONTENDED = both verify windows saw concurrent valid publishes; keep existing display
  */
@@ -437,7 +425,7 @@ static enum wfm2_snapshot_status fetch_snapshot(struct wfm2_wire_frame *out,
         }
         const struct wfm2_wire_frame *src = &g_wfm2_ap_state.slots[slot];
         if (has_drawn
-            && src->seq == drawn_seq
+            && (uint16_t)(src->seq - drawn_seq) < WFM2_AP_SEQ_STEP
             && src->flags == drawn_flags
             && src->aspect_id == drawn_aspect
             && src->orient == drawn_orient) {
@@ -509,52 +497,23 @@ static void wfm2_decode_col_stream(const uint8_t stream[WFM2_COL_BYTES],
     }
 }
 
-static inline uint8_t wfm2_row_to_cidx(uint32_t b_eq, uint8_t cnt, uint32_t is_bridge,
-                                       uint32_t active_rows) {
-    if (cnt == 0u && is_bridge == 0u) {
+static inline uint8_t wfm2_row_to_cidx(uint32_t b, uint8_t cnt, uint32_t active_rows) {
+    if (cnt == 0u) {
         return WFM2_COL_NONE;
     }
-    if (b_eq >= 22u && b_eq <= 72u) {
-        if (cnt == 0u) {
-            return WFM2_COL_MID_0;
-        }
-        uint32_t pct100 = (uint32_t)cnt * 100u;
-        uint32_t tier;
-        if (pct100 < 7u * active_rows) {
-            tier = 1u;
-        } else if (pct100 < 14u * active_rows) {
-            tier = 2u;
-        } else if (pct100 < 25u * active_rows) {
-            tier = 3u;
-        } else if (pct100 < 40u * active_rows) {
-            tier = 4u;
-        } else {
-            tier = 5u;
-        }
-        return (uint8_t)(WFM2_COL_MID_0 + tier);
-    }
     uint32_t base;
-    if (b_eq <= 2u) {
+    if (b <= 1u) {
         base = WFM2_COL_CRUSH_0;
-    } else if (b_eq <= 21u) {
+    } else if (b <= 10u) {
         base = WFM2_COL_SHADOW_0;
-    } else if (b_eq <= 83u) {
+    } else if (b <= 36u) {
+        base = WFM2_COL_MID_0;
+    } else if (b <= 41u) {
         base = WFM2_COL_WARM_0;
     } else {
         base = WFM2_COL_CLIP_0;
     }
-    if (cnt == 0u) {
-        return (uint8_t)base;
-    }
-    uint32_t pct100 = (uint32_t)cnt * 100u;
-    uint32_t tier;
-    if (pct100 < 12u * active_rows) {
-        tier = 1u;
-    } else if (pct100 < 30u * active_rows) {
-        tier = 2u;
-    } else {
-        tier = 3u;
-    }
+    uint32_t tier = ((uint32_t)cnt * 100u >= 20u * active_rows) ? 1u : 0u;
     return (uint8_t)(base + tier);
 }
 
@@ -719,7 +678,7 @@ static uint16_t wfm2_configure_static(void *sprite, uint32_t geom_idx,
     uint16_t idx = 0u;
     const uint16_t limit = WFM2_TOTAL_RECTS;
     int32_t span = g.plot_h - 1;
-    /* Bottom-up endpoint-aligned rounding matching 89 -> row_count aggregation (exact 0 px alignment). */
+    /* Bottom-up endpoint-aligned rounding for 0/25/50/75/100 IRE guide lines. */
     int32_t ire_y[5] = {
         g.plot_y0,                    /* 100 IRE */
         g.plot_y0 + span - (3 * span + 2) / 4, /*  75 IRE */
@@ -806,10 +765,10 @@ static uint16_t wfm2_configure_static(void *sprite, uint32_t geom_idx,
 }
 
 static void wfm2_emit_span(void *sprite, uint16_t *rect_idx, uint16_t limit,
-                           const struct wfm2_plot_geom *g, uint32_t row_count,
+                           const struct wfm2_plot_geom *g,
                            const struct wfm2_rle_span *sp) {
-    int32_t y_bot = g->plot_y0 + g->plot_h - ((int32_t)sp->b_start * g->plot_h) / (int32_t)row_count;
-    int32_t y_top = g->plot_y0 + g->plot_h - ((int32_t)(sp->b_end + 1u) * g->plot_h) / (int32_t)row_count;
+    int32_t y_bot = g->plot_y0 + g->plot_h - ((int32_t)sp->b_start * g->plot_h) / (int32_t)WFM2_BINS;
+    int32_t y_top = g->plot_y0 + g->plot_h - ((int32_t)(sp->b_end + 1u) * g->plot_h) / (int32_t)WFM2_BINS;
     int32_t rh = y_bot - y_top;
     if (rh < 1) {
         rh = 1;
@@ -892,7 +851,8 @@ static uint32_t wfm2_restore_stock_if_needed(uint8_t *this_data) {
 
 static void wfm2_ap_setup_liveview(uint8_t *this_data) {
     wfm2_ensure_palette();
-    wfm2_sync_orient_if_needed(wfm2_current_screen_orient(), 0u);
+    uint32_t force_sync = ((__atomic_load_n(&g_wfm2_ap_state.active, __ATOMIC_RELAXED) & WFM2_AP_READY_BIT) == 0u) ? 1u : 0u;
+    wfm2_sync_cp_state(wfm2_current_screen_orient(), 0u, force_sync);
 
     uint8_t *vh = this_data - 0x670u;
     uint8_t *vh_icon = this_data - 0x360u;
@@ -1053,7 +1013,7 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
 
     wfm2_ensure_palette();
     uint8_t cur_orient = wfm2_current_screen_orient();
-    wfm2_sync_orient_if_needed(cur_orient, 0u);
+    wfm2_sync_cp_state(cur_orient, 0u, 0u);
 
     struct wfm2_wire_frame wf;
     enum wfm2_snapshot_status snap = fetch_snapshot(&wf,
@@ -1063,11 +1023,20 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
                                                     entry->aspect_id,
                                                     entry->drawn_orient);
     if (snap == WFM2_SNAP_UNCHANGED || snap == WFM2_SNAP_CONTENDED) {
+        g_wfm2_ap_state.invalid_snap_cnt = 0u;
         return;
     }
 
     uint16_t static_end = entry->static_end;
-    if (snap == WFM2_SNAP_INVALID || !wfm2_wire_valid(&wf)) {
+    if (snap == WFM2_SNAP_INVALID) {
+        uint8_t cnt = ++g_wfm2_ap_state.invalid_snap_cnt;
+        /* Exponential backoff resend (8 -> 16 -> 32 -> 64 cap) to self-heal lost IPC without spamming idle modes */
+        if (cnt == 8u || cnt == 24u || cnt == 56u || cnt == 120u) {
+            wfm2_sync_cp_state(cur_orient, 0u, 1u);
+        } else if (cnt >= 184u) {
+            g_wfm2_ap_state.invalid_snap_cnt = 120u;
+            wfm2_sync_cp_state(cur_orient, 0u, 1u);
+        }
         if (entry->draw_state == 1u) {
             return;
         }
@@ -1079,11 +1048,12 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
         entry->draw_state = 1u;
         return;
     }
+    g_wfm2_ap_state.invalid_snap_cnt = 0u;
 
     if (wf.orient != cur_orient) {
         if (++g_wfm2_ap_state.orient_mismatch_cnt >= 4u) {
             g_wfm2_ap_state.orient_mismatch_cnt = 0u;
-            wfm2_sync_orient_if_needed(cur_orient, 1u);
+            wfm2_sync_cp_state(cur_orient, 0u, 1u);
         }
     } else {
         g_wfm2_ap_state.orient_mismatch_cnt = 0u;
@@ -1101,12 +1071,10 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
         return;
     }
 
-    /* Layer 2: O(89)-stack 1-px pixel-exact 2D-RLE phosphor waveform renderer */
+    /* Layer 2: O(45)-stack 2-px 2D-RLE phosphor waveform renderer (no bridge fragmentation) */
     uint16_t alert_runs = wfm2_count_alert_runs(&wf);
-    uint16_t wave_limit = (alert_runs < WFM2_TOTAL_RECTS)
-        ? (uint16_t)(WFM2_TOTAL_RECTS - alert_runs) : 0u;
+    uint16_t wave_limit = (uint16_t)(WFM2_TOTAL_RECTS - alert_runs);
     uint16_t rect_idx = static_end;
-    uint32_t row_count = (g.plot_h <= (int32_t)WFM2_BINS) ? (uint32_t)g.plot_h : WFM2_BINS;
     uint32_t active_rows = wf.active_rows;
 
     struct wfm2_rle_span active_buf[2][WFM2_BINS];
@@ -1119,44 +1087,23 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
         uint16_t x1 = (uint16_t)(g.plot_x0 + ((int32_t)(c + 1u) * g.plot_w) / (int32_t)WFM2_COLS);
 
         uint8_t row_cnt[WFM2_BINS];
-        if (row_count == WFM2_BINS) {
-            wfm2_decode_col_stream(wf.col_stream[c], wf.active_rows, row_cnt);
-        } else {
-            uint8_t raw_cnt[WFM2_BINS];
-            wfm2_decode_col_stream(wf.col_stream[c], wf.active_rows, raw_cnt);
-            for (uint32_t r = 0u; r < row_count; ++r) {
-                row_cnt[r] = 0u;
-            }
-            for (uint32_t b = 0u; b < WFM2_BINS; ++b) {
-                if (raw_cnt[b] != 0u) {
-                    uint32_t dst_r = (b * (row_count - 1u) + ((WFM2_BINS - 1u) >> 1u))
-                        / (WFM2_BINS - 1u);
-                    row_cnt[dst_r] = (uint8_t)(row_cnt[dst_r] + raw_cnt[b]);
-                }
-            }
-        }
+        wfm2_decode_col_stream(wf.col_stream[c], wf.active_rows, row_cnt);
 
         uint8_t cidxs[WFM2_BINS];
-        for (uint32_t r = 0u; r < row_count; ++r) {
-            uint8_t cnt = row_cnt[r];
-            uint32_t is_bridge = (cnt == 0u && r > 0u && r + 1u < row_count
-                                  && row_cnt[r - 1u] != 0u && row_cnt[r + 1u] != 0u) ? 1u : 0u;
-            uint32_t b_eq = (row_count == WFM2_BINS)
-                ? r
-                : ((r * (WFM2_BINS - 1u) + ((row_count - 1u) >> 1u)) / (row_count - 1u));
-            cidxs[r] = wfm2_row_to_cidx(b_eq, cnt, is_bridge, active_rows);
+        for (uint32_t r = 0u; r < WFM2_BINS; ++r) {
+            cidxs[r] = wfm2_row_to_cidx(r, row_cnt[r], active_rows);
         }
 
         uint32_t cur_cnt = 0u;
         uint32_t r = 0u;
-        while (r < row_count) {
+        while (r < WFM2_BINS) {
             uint8_t cidx = cidxs[r];
             if (cidx == WFM2_COL_NONE) {
                 ++r;
                 continue;
             }
             uint32_t r_end = r;
-            while (r_end + 1u < row_count && cidxs[r_end + 1u] == cidx) {
+            while (r_end + 1u < WFM2_BINS && cidxs[r_end + 1u] == cidx) {
                 ++r_end;
             }
             cur_spans[cur_cnt].x0 = x0;
@@ -1184,13 +1131,13 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
                     next[next_cnt].x1 = x1;
                     ++next_cnt;
                 } else {
-                    wfm2_emit_span(sprite, &rect_idx, wave_limit, &g, row_count, &prev[pi]);
+                    wfm2_emit_span(sprite, &rect_idx, wave_limit, &g, &prev[pi]);
                     next[next_cnt++] = cur_spans[qi];
                 }
                 ++pi;
                 ++qi;
             } else if (prev[pi].b_start < cur_spans[qi].b_start) {
-                wfm2_emit_span(sprite, &rect_idx, wave_limit, &g, row_count, &prev[pi]);
+                wfm2_emit_span(sprite, &rect_idx, wave_limit, &g, &prev[pi]);
                 ++pi;
             } else {
                 next[next_cnt++] = cur_spans[qi];
@@ -1198,7 +1145,7 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
             }
         }
         while (pi < prev_cnt) {
-            wfm2_emit_span(sprite, &rect_idx, wave_limit, &g, row_count, &prev[pi]);
+            wfm2_emit_span(sprite, &rect_idx, wave_limit, &g, &prev[pi]);
             ++pi;
         }
         while (qi < cur_cnt) {
@@ -1212,7 +1159,7 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
 
     struct wfm2_rle_span *tail = active_buf[buf_idx];
     for (uint32_t pi = 0u; pi < prev_cnt; ++pi) {
-        wfm2_emit_span(sprite, &rect_idx, wave_limit, &g, row_count, &tail[pi]);
+        wfm2_emit_span(sprite, &rect_idx, wave_limit, &g, &tail[pi]);
     }
 
     /* Layer 3: Horizontally-merged 1px top clip (red) and bottom crush (cyan) alerts */
@@ -1252,9 +1199,17 @@ static void wfm2_ap_update_liveview(uint8_t *this_data) {
     entry->draw_state = 2u;
 }
 
+static inline uint32_t wfm2_consume_force_disable(void) {
+    if (__atomic_load_n(&g_wfm2_ap_state.force_disable_sync, __ATOMIC_RELAXED) == 0u) {
+        return 0u;
+    }
+    return __atomic_exchange_n(&g_wfm2_ap_state.force_disable_sync, 0u, __ATOMIC_ACQ_REL);
+}
+
 __attribute__((visibility("hidden")))
 void wfm2_ap_setup_dispatch(uint8_t *this_data) {
     if (!wfm2_is_enabled()) {
+        wfm2_sync_cp_state(WFM2_ORIENT_LANDSCAPE, 1u, wfm2_consume_force_disable());
         if (!wfm2_restore_stock_if_needed(this_data)) {
             wfm2_native_setup_trampoline(this_data);
         }
@@ -1266,6 +1221,7 @@ void wfm2_ap_setup_dispatch(uint8_t *this_data) {
 __attribute__((visibility("hidden")))
 void wfm2_ap_update_dispatch(uint8_t *this_data) {
     if (!wfm2_is_enabled()) {
+        wfm2_sync_cp_state(WFM2_ORIENT_LANDSCAPE, 1u, wfm2_consume_force_disable());
         (void)wfm2_restore_stock_if_needed(this_data);
         wfm2_native_update_trampoline(this_data);
         return;

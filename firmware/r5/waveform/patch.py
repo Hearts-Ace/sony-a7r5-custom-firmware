@@ -20,6 +20,7 @@ STOCK_AP = '41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7'
 STOCK_CP = '3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8'
 
 AP_RX = 0x08f20000
+AP_RX_LIMIT = 0x4000  # 16 KiB budget before af_overlay AP_AUTO_SENDER_VA (0x08f24000)
 AP_RW = 0x08f30000
 AP_PAGE_ALIGN = 0x10000
 
@@ -238,9 +239,14 @@ def _find_rela_offset(elf, target_va, expected_addend):
 
 
 def _source_fingerprints(names):
-    files = [Path(__file__), SOURCE_DIR / 'wfm2_protocol.h', *(SOURCE_DIR / n for n in names)]
+    files = [
+        Path(__file__),
+        SOURCE_DIR / 'wfm2_protocol.h',
+        HERE.parent / 'common' / 'r5_dcal_proto.h',
+        *(SOURCE_DIR / n for n in names),
+    ]
     return {
-        path.relative_to(HERE).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+        path.relative_to(HERE.parent).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in files
     }
 
@@ -303,8 +309,8 @@ def compile_ap(output, code_address, rw_address=AP_RW, *, prev_set_string=AP_TEX
         raise ValueError('波形图 V2 AP 不允许包含已初始化可写数据节')
     if bss_bytes == 0 or bss_bytes > AP_PAGE_ALIGN:
         raise ValueError(f'波形图 V2 AP BSS 大小异常：{bss_bytes}')
-    if len(rxdata) > AP_PAGE_ALIGN:
-        raise ValueError(f'波形图 V2 AP 代码超出 64 KiB RX 段预算：{len(rxdata)}')
+    if len(rxdata) > AP_RX_LIMIT:
+        raise ValueError(f'波形图 V2 AP 代码超出 16 KiB RX 段预算（0x8f20000..0x8f24000）：{len(rxdata)}')
     symbols = {k: v for k, v in all_syms.items() if k not in bindings}
     missing = [name for name in AP_REQUIRED_SYMBOLS if name not in symbols]
     if missing:
@@ -777,7 +783,7 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
     put(CP_LENSWB_VENEER_VA, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', lenswb_target))
     put(CP_LENSWB_HOOK_VA, bytes.fromhex(CP_LENSWB_HOOK_PREIMAGE),
         thumb_branch(CP_LENSWB_HOOK_VA, CP_LENSWB_VENEER_VA | 1, link=False))
-    # 4.81 LCD Display Calibration VPH P1 hooks via 3x 8B veneers at 0x00bef1e0..0x00bef1f8
+    # 4.81/4.82 LCD Display Calibration VPH P1 hooks via 6x 8B veneers at 0x00bef1c8..0x00bef1f8
     for dcal_va, veneer_va, sym_name, before in CP_DCAL_HOOKS:
         target_thumb = symbols[sym_name] | 1
         put(veneer_va, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', target_thumb))

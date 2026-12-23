@@ -34,9 +34,11 @@ wfm2_cp_vsync_arm_hook:
 .global wfm2_cp_vdf_div_hook
 .thumb_func
 wfm2_cp_vdf_div_hook:
-    cmp     r5, #2
-    it      hi
-    movhi   r5, #2
+    push    {r0-r3, r12, lr}
+    mov     r0, r5
+    bl      wfm2_cp_clamp_vdf_div
+    mov     r5, r0
+    pop     {r0-r3, r12, lr}
     ldrb.w  r0, [sb, #0x1cd]
     bx      lr
 

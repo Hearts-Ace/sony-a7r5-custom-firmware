@@ -6,10 +6,12 @@
 #include "r5_sound_menu437.h"
 #include "r5_lenswb.h"
 #include "r5_dcal.h"
+#include "r5_aspect_state.h"
 _Static_assert(R5SOUND_ROW_FIRST + R5SOUND_ROW_COUNT <= R5SOUND_VOLUME_ROW_FIRST, "sound/volume row overlap");
 _Static_assert(R5SOUND_VOLUME_ROW_FIRST + R5SOUND_VOLUME_ROW_COUNT <= R5_FILTER_ROW_FIRST, "volume/filter row overlap");
 _Static_assert(R5_FILTER_ROW_FIRST + R5_FILTER_ROW_COUNT <= R5_LENSWB_ROW_FIRST, "filter/lenswb row overlap");
 _Static_assert(R5_LENSWB_ROW_FIRST + R5_LENSWB_ROW_COUNT <= R5_DCAL_ROW_FIRST, "lenswb/dcal row overlap");
+_Static_assert(R5_DCAL_ROW_FIRST + R5_DCAL_ROW_COUNT <= R5_ASPECT_ALIAS_FIRST, "dcal/aspect row overlap");
 extern unsigned r5_filter_selected(void);
 extern int r5_filter_request(unsigned);
 extern uint32_t r5_filter_available_mask(void);
