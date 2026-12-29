@@ -53,4 +53,8 @@ python3 firmware/r5/build.py \
   --stage all
 ```
 
-本仓库仅分发开源源码、工具与滤镜/声音资源，不含原厂固件二进制或个人备份。来源和许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。滤镜更新后由 Pages 运行时自动读取，无需重新部署。
+本仓库仅分发源码、工具与滤镜/声音资源，不含原厂固件二进制或个人备份。来源和许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。滤镜更新后由 Pages 运行时自动读取，无需重新部署。
+
+## 许可
+
+本仓库原创代码按根目录 [PolyForm Noncommercial License 1.0.0](LICENSE) 发布，**仅限非商业用途**；商业使用需另行取得版权持有人的授权。第三方代码、Sony 固件、原始镜像、签名材料等遵循各自声明，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

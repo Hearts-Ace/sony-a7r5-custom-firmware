@@ -17,4 +17,4 @@ Use a Sony Multi breakout that exposes these signals. The four wires of an ordin
 
 Built on 2026-10-13 from [DavidBuchanan314/ILCE-7M4-RE](https://github.com/DavidBuchanan314/ILCE-7M4-RE/tree/2328d18/tools/uart_boot), using Arduino-Pico 6.3.0 and board rp2040:rp2040:waveshare_rp2040_zero, with -DOPEN_DRAIN. Source files: uart_boot.ino and serialboot.pio. The UF2 family, block structure, GPIO immediates and open-drain-only PIO were checked in the original build record; size/hash and all 299 UF2 blocks were checked again before this upload.
 
-This third-party build is attributed to its upstream authors; the repository's MIT license does not relicense it. The camera-side RAM payload and bootloader script package are separate and are not included.
+This third-party build is attributed to its upstream authors; the repository's PolyForm Noncommercial License 1.0.0 does not relicense it. The camera-side RAM payload and bootloader script package are separate and are not included.
