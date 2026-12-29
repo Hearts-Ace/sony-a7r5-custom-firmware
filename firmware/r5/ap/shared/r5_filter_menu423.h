@@ -1,7 +1,7 @@
 #ifndef R5_FILTER_MENU423_H
 #define R5_FILTER_MENU423_H
 #include <stdint.h>
-#define R5_FILTER_MENU_ID 0x635u
+#define R5_FILTER_MENU_ID 0xc90u
 #define R5_FILTER_ROW_FIRST 0x1660u
 #define R5_FILTER_ROW_COUNT 31u
 #define R5_FILTER_TITLE_RESOURCE 0x02ff4230u

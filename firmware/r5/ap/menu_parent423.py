@@ -12,9 +12,9 @@ from sound_menu_parent437 import patch_sound_group
 
 GROUP = 0x5053628
 DCAL_GROUP = 0x505f148
-MENU_ID = 0x635
-LENSWB_MENU_ID = 0x638
-DCAL_MENU_ID = 0x639
+MENU_ID = 0xc90
+LENSWB_MENU_ID = 0xc93
+DCAL_MENU_ID = 0xc94
 DESCRIPTOR = 'r5_filter_menu_descriptor'
 LENSWB_DESCRIPTOR = 'r5_lenswb_menu_descriptor'
 DCAL_DESCRIPTOR = 'r5_dcal_menu_descriptor'
@@ -143,9 +143,9 @@ def patch_menu_parent(image, rx_file, runtime_code, module_audit, rx_capacity=65
         dcal_descriptor=hex(dcal_descriptor), dcal_relative_target=hex(dcal_target),
         count_before=7,count_after=8,new_index=2,moved_relocations=moved,
         new_relative_target=hex(new_target),new_relative_addend=hex(descriptor),
-        added_relative_entries=5,sound_menu=dict(menu_id='0x636',group='0x505fcc8',count_before=8,count_after=10,
+        added_relative_entries=5,sound_menu=dict(menu_id='0xc91',group='0x505fcc8',count_before=8,count_after=10,
             descriptor=hex(sound_descriptor),relative_target=hex(sound_relas[0][0]),original_eight_records_exact=True,
-            volume_menu_id='0x637',volume_descriptor=hex(volume_descriptor),volume_relative_target=hex(sound_relas[1][0]),
+            volume_menu_id='0xc92',volume_descriptor=hex(volume_descriptor),volume_relative_target=hex(sound_relas[1][0]),
             native_volume_GL_fields_changed=0,native_825_On_Off_unchanged=True,native_827_record_and_RELA_unchanged=True,
             independent_volume_steps=10,independent_volume_default=5),
         plt_bytes=len(old_plt),plt_sha256=hashlib.sha256(old_plt).hexdigest(),

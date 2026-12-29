@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include "r5_dcal_proto.h"
 
-#define R5_DCAL_MENU_ID        0x639u
+#define R5_DCAL_MENU_ID        0xc94u
 #define R5_DCAL_ROW_FIRST      0x1682u
 #define R5_DCAL_ROW_COUNT      2u
 #define R5_DCAL_TITLE_RESOURCE 0x02ff4710u
