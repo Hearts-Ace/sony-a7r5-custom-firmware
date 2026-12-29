@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include "r5_lenswb_proto.h"
 
-#define R5_LENSWB_MENU_ID        0x638u
+#define R5_LENSWB_MENU_ID        0xc93u
 #define R5_LENSWB_ROW_FIRST      0x1680u
 #define R5_LENSWB_ROW_COUNT      2u
 #define R5_LENSWB_TITLE_RESOURCE 0x02ff4700u

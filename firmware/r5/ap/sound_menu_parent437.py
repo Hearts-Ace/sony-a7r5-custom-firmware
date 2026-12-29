@@ -29,7 +29,7 @@ def patch_sound_group(image,descriptor,volume_descriptor):
  def edit(at,after):
   before=bytes(result[at:at+len(after)]);result[at:at+len(after)]=after
   changes.append(dict(offset=at,before=before.hex(),after=after.hex()))
- edit(g+8,struct.pack('<I',10));edit(a,struct.pack('<6Q',0x636,descriptor,0,0x637,volume_descriptor,0))
+ edit(g+8,struct.pack('<I',10));edit(a,struct.pack('<6Q',0xc91,descriptor,0,0xc92,volume_descriptor,0))
  old_relas=elf.get_section_by_name('.rela.dyn')
  targets=(RECORD+8,RECORD+24+8)
  if any(r['r_offset'] in targets for r in old_relas.iter_relocations()):raise ValueError('New relative target already used')

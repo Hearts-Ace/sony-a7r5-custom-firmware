@@ -115,11 +115,11 @@ def main():
     at=align(menu_report['final_rx_bytes'],16);wrapper=RX+at;entry=0x1bd2020
     delta=(0x5959000//4096)-((wrapper+48)//4096);assert -(1<<20)<=delta<(1<<20)
     adrp=0x90000000|((delta&3)<<29)|(((delta>>2)&0x7ffff)<<5)
-    secondary=struct.pack('<12I',0x7100003f|(0x635<<10),0x54000120,0x7100003f|(0x636<<10),0x540000e0,0x7100003f|(0x637<<10),0x540000a0,0x7100003f|(0x638<<10),0x54000060,0x7100003f|(0x639<<10),0x54000061,0x2a0103e0,0xd65f03c0)+struct.pack('<I',adrp)+branch(wrapper+52,entry+4)
-    # Whitelist private MID 0x635 in Still/Movie Fn BK4 slot validator (apid 0x07ad..0x07c4)
+    secondary=struct.pack('<12I',0x7100003f|(0xc90<<10),0x54000120,0x7100003f|(0xc91<<10),0x540000e0,0x7100003f|(0xc92<<10),0x540000a0,0x7100003f|(0xc93<<10),0x54000060,0x7100003f|(0xc94<<10),0x54000061,0x2a0103e0,0xd65f03c0)+struct.pack('<I',adrp)+branch(wrapper+52,entry+4)
+    # Whitelist private MID 0xc90 in Still/Movie Fn BK4 slot validator (apid 0x07ad..0x07c4)
     # so firmware updates do not reset Custom Filter out of user Fn slots.
     fn_val_at=align(at+len(secondary),16);fn_val_va=RX+fn_val_at;fn_val_orig=0x2905360
-    fn_slot_val=struct.pack('<2I',0x7100001f|(0x635<<10),0x54000040)+branch(fn_val_va+8,fn_val_orig,False)+struct.pack('<2I',0x52800020,0xd65f03c0)
+    fn_slot_val=struct.pack('<2I',0x7100001f|(0xc90<<10),0x54000040)+branch(fn_val_va+8,fn_val_orig,False)+struct.pack('<2I',0x52800020,0xd65f03c0)
     final_rx_size=fn_val_at+len(fn_slot_val);assert final_rx_size<=CAPACITY
     edit(rxfile+at,secondary,bytes(len(secondary)),'secondary_mid_identity');edit(off(entry),branch(entry,wrapper),bytes.fromhex('20ec01f0'),'secondary_mid_hook')
     edit(rxfile+fn_val_at,fn_slot_val,bytes(len(fn_slot_val)),'fn_slot_val_0635')
