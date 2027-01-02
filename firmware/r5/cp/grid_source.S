@@ -2,18 +2,7 @@
 .arch armv7-a
 .thumb
 
-.macro GRID_SAVE
- push {r0-r3,r12,lr}
- mrs r12,apsr
- push {r4,r12}
-.endm
-.macro GRID_RESTORE
- pop {r4,r12}
- msr APSR_nzcvqg,r12
- pop {r0-r3,r12,lr}
-.endm
-
-.section .text.od_grid_source_gate,"ax",%progbits
+.section .text.od_grid_gates,"ax",%progbits
 .global od_grid_source_gate
 .thumb_func
 od_grid_source_gate:
@@ -46,9 +35,7 @@ od_grid_source_gate:
  movs r2,#0
  str.w r2,[r5,#0x184]
  ldr pc,=0x230eeb
- .ltorg
 
-.section .text.od_grid_snapshot_gate,"ax",%progbits
 .global od_grid_snapshot_gate
 .thumb_func
 od_grid_snapshot_gate:
@@ -61,22 +48,19 @@ od_grid_snapshot_gate:
  adds r0,#0x4c
  add.w r0,r0,#0x14
  ldr pc,=0x2310d9
- .ltorg
 
-.section .text.od_grid_packet_gate,"ax",%progbits
 .global od_grid_packet_gate
 .thumb_func
 od_grid_packet_gate:
- GRID_SAVE
+ push {r0-r3,r12,lr}
  mov r0,r10
- ldr r1,[sp,#24] /* saved native env in r12 */
- bl od_grid_packet
- GRID_RESTORE
+ mov r1,r12
+ ldr r2,=od_grid_packet
+ bl od_apsr_call_r2
+ pop {r0-r3,r12,lr}
  ldrd r0,r1,[r12,#0x44]
  ldr pc,=0x728c13
- .ltorg
 
-.section .text.od_grid_clear_gates,"ax",%progbits
 .thumb_func
 od_grid_clear_common:
  mrs r12,apsr
@@ -116,33 +100,29 @@ od_grid_packet_reset1:
  str r0,[sp,#24]
  add.w r0,r4,#0x350
  b.n od_grid_clear_common
- .ltorg
 
-.section .text.od_grid_fixed_reset,"ax",%progbits
 .global od_grid_fixed_reset
 .thumb_func
 od_grid_fixed_reset:
- GRID_SAVE
- bl od_grid_fixed_init
- GRID_RESTORE
+ push {r0-r3,r12,lr}
+ ldr r2,=od_grid_fixed_init
+ bl od_apsr_call_r2
+ pop {r0-r3,r12,lr}
  movw r0,#0x7f98
  ldr pc,=0xaacfa5
- .ltorg
 
 /* The only AA entry is wrapped. Original prologue and continuation remain
  * byte-for-byte; the two stacked arguments retain their original ABI. */
-.section .text.od_grid_aa_original,"ax",%progbits
 .global od_grid_aa_original
 .thumb_func
 od_grid_aa_original:
  push {r4-r7,lr}
  add r7,sp,#12
  ldr pc,=0x414f49
- .ltorg
 
-.section .text.od_grid_uploaded_gate,"ax",%progbits
 .global od_grid_uploaded_gate
 .thumb_func
 od_grid_uploaded_gate:
  ldr r2,[r6,#28]
  b.w od_grid_uploaded
+ .ltorg

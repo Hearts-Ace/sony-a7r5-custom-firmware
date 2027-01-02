@@ -54,7 +54,7 @@ def sha(data):
 
 def sha_file(path):
     h = hashlib.sha256()
-    with Path(path).open('rb') as f:
+    with path.open('rb') as f:
         for chunk in iter(lambda: f.read(4 << 20), b''):
             h.update(chunk)
     return h.hexdigest()
@@ -157,13 +157,18 @@ def build_templates(source_tar, output_dir, extra_updates=None, *, expected_arch
     template payloads are identical. All source templates and CRC entries must
     match the pinned R5 defaults. No output is written before validation ends.
     """
-    source_tar, output_dir = Path(source_tar).resolve(), Path(output_dir).resolve()
+    output_dir = Path(output_dir).resolve()
+    if isinstance(source_tar, (str, Path)):
+        source_tar = Path(source_tar).resolve()
+        archive_source = relative(source_tar)
+    else:
+        archive_source = 'verified R5 4.00 stock partition view'
     archive_sha = sha_file(source_tar)
     if expected_archive_sha256 is not None:
         require(archive_sha == expected_archive_sha256, 'Source archive identity mismatch')
     fields = colour_fields(extra_updates)
     prepared, rows, source_payloads = {}, [], {}
-    with tarfile.open(source_tar, 'r:') as t:
+    with source_tar.open('rb') as stream, tarfile.open(fileobj=stream, mode='r:') as t:
         members = t.getmembers()
         by = {m.name: m for m in members}
         require(len(by) == len(members), 'Duplicate TAR members')
@@ -217,7 +222,7 @@ def build_templates(source_tar, output_dir, extra_updates=None, *, expected_arch
     manifest = {
         'schema': 'r5-sd-colour-preservation434/1', 'passed': True, 'camera_io': False,
         'upstream_commit': 'd4649e21f72e9074031c0c95c9ec2dc23ecb6807',
-        'source_archive': relative(source_tar), 'source_archive_sha256': archive_sha,
+        'source_archive': archive_source, 'source_archive_sha256': archive_sha,
         'matrix_mode': 'dynamic', 'why_not_upstream_default_fixed_a1': 'Preserve authorized 4.32 / 086df3b dynamic B/A1/A2 baseline; only adopt the template-preservation mechanism.',
         'count': len(rows), 'FL23_fields_each': 10, 'FL23_field_bytes_each': 2504,
         'additional_ST_AWB_ranges_each': 3, 'additional_ST_AWB_field_bytes_each': 626,

@@ -63,7 +63,7 @@ static void drop_cell(struct r5g_cell *c)
     (void)__atomic_fetch_sub(&c->state, 1u, __ATOMIC_ACQ_REL);
 }
 
-struct r5g_lease r5g_pin(struct r5g_pool *p, uint32_t ticket)
+__attribute__((noinline)) struct r5g_lease r5g_pin(struct r5g_pool *p, uint32_t ticket)
 {
     if ((ticket & 3u) != 0 && (ticket >> 2) != 0) {
         struct r5g_cell *c = cell(p, ticket);
@@ -85,7 +85,7 @@ struct r5g_lease r5g_pin(struct r5g_pool *p, uint32_t ticket)
     return (struct r5g_lease){0, 0};
 }
 
-void r5g_drop(struct r5g_pool *p, struct r5g_lease *lease)
+__attribute__((noinline)) void r5g_drop(struct r5g_pool *p, struct r5g_lease *lease)
 {
     uint32_t ticket = lease->ticket;
     *lease = (struct r5g_lease){0, 0};

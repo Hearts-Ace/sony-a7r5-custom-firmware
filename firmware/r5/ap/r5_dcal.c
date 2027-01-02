@@ -1,6 +1,6 @@
-/* LCD Display Color Calibration (AP resident DCL3 v3 profile + native menu 0x639).
- * Cold-boot SD import mirrors LENSWB: root DCAL.BIN, 0-byte clears eMMC, valid 864-byte
- * 'DCL3' v3 overwrites eMMC and enables LCD calibration (strictly rejects legacy DCL1/DCL2);
+/* LCD Display Color Calibration (AP resident DCL4 v4 profile + analytic + native menu 0x639).
+ * Cold-boot SD import mirrors LENSWB: root DCAL.BIN, 0-byte clears eMMC, valid 2,064-byte
+ * 'DCL4' v4 overwrites eMMC and enables LCD calibration (strictly rejects legacy DCL1..DCL3);
  * EVF stays 100% factory passthrough. */
 #include "r5_dcal.h"
 #ifndef R5_DCAL_HOST_TEST
@@ -17,6 +17,9 @@ extern const unsigned char r5_native_menu_template[0xc0];
 extern const unsigned char r5_native_row_template[0x80];
 extern void r5_native_menu_insert(void *, const void *, const void *);
 extern void r5_native_row_insert(void *, const void *, const void *);
+#ifdef R5_MLUT_DIAG_HELP
+extern const char *r5_mlut_diag_line(void);
+#endif
 #endif
 
 #define LOAD(p)  __atomic_load_n((p), __ATOMIC_ACQUIRE)
@@ -38,6 +41,9 @@ static uint32_t get32(const uint8_t *p) {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8)
          | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
+static int32_t gets32(const uint8_t *p) {
+    return (int32_t)get32(p);
+}
 static void put16(uint8_t *p, uint16_t v) {
     p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8);
 }
@@ -54,6 +60,16 @@ static uint32_t crc32_ieee(const uint8_t *p, size_t n) {
             c = (c >> 1) ^ (0xedb88320u & (0u - (c & 1u)));
     }
     return ~c;
+}
+
+static uint32_t wire_fnv(const uint8_t *p, size_t n) {
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; i < n; i++) {
+        uint8_t b = (i >= 12u && i < 16u) ? 0u : p[i];
+        h ^= b;
+        h *= 16777619u;
+    }
+    return h;
 }
 
 static void profile_identity(struct r5_dcal_profile *p) {
@@ -95,6 +111,28 @@ static void profile_identity(struct r5_dcal_profile *p) {
     p->pad2[1] = 0u;
 }
 
+static void analytic_identity(struct r5_dcal_analytic *a) {
+    a->flags = 0u;
+    for (unsigned i = 0; i < 9u; i++)
+        a->lin_mtx[i] = (i == 0u || i == 4u || i == 8u) ? 16384 : 0;
+    for (unsigned i = 0; i < 257u; i++)
+        a->degamma[i] = i << 12; /* Linear identity: i * 4096 in [0..1048576] */
+    for (unsigned i = 0; i < 17u; i++)
+        a->regamma[i] = 0u;
+    for (unsigned oct = 0; oct < 16u; oct++) {
+        uint32_t base = 1u << (oct + 4u);
+        uint32_t step = 1u << oct;
+        for (unsigned sub = 0; sub < 16u; sub++) {
+            uint32_t lin = base + sub * step;
+            uint32_t q13 = (lin * 8191u + 524288u) >> 20;
+            if (q13 > DCAL_REGAMMA_MAX) q13 = DCAL_REGAMMA_MAX;
+            a->regamma[16u + (oct << 4) + sub] = (uint16_t)q13;
+        }
+    }
+    a->regamma[272u] = (uint16_t)DCAL_REGAMMA_MAX;
+    a->regamma[273u] = 0u;
+}
+
 static void encode_profile(const struct r5_dcal_profile *p, uint8_t out[DCAL_PROFILE_SIZE]) {
     put32(out + 0, p->flags & DCAL_F_VALID_MASK);
     for (unsigned c = 0; c < 3u; c++)
@@ -132,25 +170,41 @@ static void encode_profile(const struct r5_dcal_profile *p, uint8_t out[DCAL_PRO
     out[415u] = 0u;
 }
 
-void r5_dcal_encode_empty(uint8_t out[DCAL_FILE_SIZE]) {
-    struct r5_dcal_profile id;
-    profile_identity(&id);
-    for (size_t i = 0; i < DCAL_FILE_SIZE; i++) out[i] = 0;
-    put32(out + 0, DCAL_FILE_MAGIC);
-    put32(out + 4, DCAL_FILE_VERSION);
-    put32(out + 8, DCAL_FILE_SIZE);
-    put32(out + 16, 0u); /* master_enable = 0 */
-    encode_profile(&id, out + 32u);
-    encode_profile(&id, out + 32u + DCAL_PROFILE_SIZE);
-    put32(out + 12, crc32_ieee(out + 16u, DCAL_FILE_SIZE - 16u));
+static void encode_analytic(const struct r5_dcal_analytic *a, uint8_t out[DCAL_ANALYTIC_SIZE]) {
+    put32(out + 0x000u, a->flags & DCAL_AF_VALID_MASK);
+    for (unsigned i = 0; i < 9u; i++)
+        put32(out + 0x004u + i * 4u, (uint32_t)a->lin_mtx[i]);
+    for (unsigned i = 0; i < 257u; i++)
+        put32(out + 0x028u + i * 4u, a->degamma[i]);
+    for (unsigned i = 0; i < 273u; i++)
+        put16(out + 0x42cu + i * 2u, a->regamma[i]);
+    put16(out + 0x42cu + 273u * 2u, 0u);
 }
 
-int r5_dcal_parse(const uint8_t *bytes, size_t len, struct r5_dcal_profile *out_lcd, uint32_t *out_master) {
+void r5_dcal_encode_empty(uint8_t out[DCAL_FILE_SIZE]) {
+    struct r5_dcal_profile id_lcd;
+    struct r5_dcal_analytic id_ana;
+    profile_identity(&id_lcd);
+    analytic_identity(&id_ana);
+    for (size_t i = 0; i < DCAL_FILE_SIZE; i++) out[i] = 0;
+    put32(out + 0u, DCAL_FILE_MAGIC);
+    put32(out + 4u, DCAL_FILE_VERSION);
+    put32(out + 8u, DCAL_FILE_SIZE);
+    put32(out + 16u, 0u); /* master_enable = 0 */
+    encode_profile(&id_lcd, out + 32u);
+    encode_analytic(&id_ana, out + 32u + DCAL_PROFILE_SIZE);
+    put32(out + 12u, crc32_ieee(out + 16u, DCAL_FILE_SIZE - 16u));
+}
+
+int r5_dcal_parse(const uint8_t *bytes, size_t len,
+                  struct r5_dcal_profile *out_lcd,
+                  struct r5_dcal_analytic *out_analytic,
+                  uint32_t *out_master) {
     if (!bytes || !out_lcd || len != DCAL_FILE_SIZE) return -1;
-    if (get32(bytes + 0) != DCAL_FILE_MAGIC) return -1;
-    if (get32(bytes + 4) != DCAL_FILE_VERSION) return -1;
-    if (get32(bytes + 8) != DCAL_FILE_SIZE) return -1;
-    if (get32(bytes + 12) != crc32_ieee(bytes + 16u, DCAL_FILE_SIZE - 16u)) return -1;
+    if (get32(bytes + 0u) != DCAL_FILE_MAGIC) return -1;
+    if (get32(bytes + 4u) != DCAL_FILE_VERSION) return -1;
+    if (get32(bytes + 8u) != DCAL_FILE_SIZE) return -1;
+    if (get32(bytes + 12u) != crc32_ieee(bytes + 16u, DCAL_FILE_SIZE - 16u)) return -1;
 
     uint32_t master = get32(bytes + 16u) ? 1u : 0u;
     const uint8_t *lp = bytes + 32u;
@@ -223,22 +277,98 @@ int r5_dcal_parse(const uint8_t *bytes, size_t len, struct r5_dcal_profile *out_
         }
     }
 
+    const uint8_t *ap = bytes + 32u + DCAL_PROFILE_SIZE;
+    struct r5_dcal_analytic tmp_a;
+    analytic_identity(&tmp_a);
+    uint32_t raw_aflags = get32(ap + 0x000u);
+    if ((raw_aflags & ~DCAL_AF_VALID_MASK) != 0u) return -1;
+    tmp_a.flags = raw_aflags;
+    if ((raw_aflags & DCAL_AF_LIN_MTX) != 0u) {
+        for (unsigned i = 0; i < 9u; i++) {
+            int32_t m = gets32(ap + 0x004u + i * 4u);
+            if (m < DCAL_LIN_MTX_MIN || m > DCAL_LIN_MTX_MAX) return -1;
+            tmp_a.lin_mtx[i] = m;
+        }
+    }
+    if ((raw_aflags & DCAL_AF_DEGAMMA) != 0u) {
+        uint32_t prev = 0u;
+        for (unsigned i = 0; i < 257u; i++) {
+            uint32_t v = get32(ap + 0x028u + i * 4u);
+            if (v > DCAL_DEGAMMA_MAX) return -1;
+            if (i == 0u) {
+                if (v != 0u) return -1;
+            } else if (v < prev) {
+                return -1;
+            }
+            tmp_a.degamma[i] = v;
+            prev = v;
+        }
+    }
+    if ((raw_aflags & DCAL_AF_REGAMMA) != 0u) {
+        uint16_t prev = 0u;
+        for (unsigned i = 0; i < 273u; i++) {
+            uint16_t v = get16(ap + 0x42cu + i * 2u);
+            if (v > DCAL_REGAMMA_MAX) return -1;
+            if (i == 0u) {
+                if (v != 0u) return -1;
+            } else if (v < prev) {
+                return -1;
+            }
+            tmp_a.regamma[i] = v;
+            prev = v;
+        }
+        if (get16(ap + 0x42cu + 273u * 2u) != 0u) return -1;
+        tmp_a.regamma[273u] = 0u;
+    }
+
     *out_lcd = tmp;
+    if (out_analytic) *out_analytic = tmp_a;
     if (out_master) *out_master = master;
     return 0;
 }
 
-#ifndef R5_DCAL_HOST_TEST
-
-static uint32_t wire_fnv(const uint8_t *p, size_t n) {
-    uint32_t h = 2166136261u;
-    for (size_t i = 0; i < n; i++) {
-        uint8_t b = (i >= 12u && i < 16u) ? 0u : p[i];
-        h ^= b;
-        h *= 16777619u;
+void r5_dcal_build_set_lcd_pkt(const struct r5_dcal_profile *lcd, uint32_t active,
+                               uint32_t seq, uint8_t out[DCAL_SET_LCD_LEN]) {
+    for (size_t i = 0; i < DCAL_SET_LCD_LEN; i++) out[i] = 0u;
+    struct r5_dcal_profile payload;
+    uint32_t on = (active != 0u && lcd != 0) ? 1u : 0u;
+    if (on) {
+        payload = *lcd;
+        payload.flags = (payload.flags & ~(DCAL_F_BYPASS | DCAL_F_ANALYTIC)) | DCAL_F_ENABLE;
+    } else {
+        profile_identity(&payload);
     }
-    return h;
+    out[0] = DCAL_IPC_TAG;
+    out[1] = DCAL_IPC_VER;
+    out[2] = DCAL_OP_SET_LCD;
+    out[3] = (uint8_t)on;
+    put32(out + 4u, DCAL_FILE_MAGIC);
+    put32(out + 8u, seq);
+    encode_profile(&payload, out + 16u);
+    put32(out + 12u, wire_fnv(out, DCAL_SET_LCD_LEN));
 }
+
+void r5_dcal_build_set_analytic_pkt(const struct r5_dcal_analytic *analytic, uint32_t active,
+                                    uint8_t out[DCAL_SET_ANALYTIC_LEN]) {
+    for (size_t i = 0; i < DCAL_SET_ANALYTIC_LEN; i++) out[i] = 0u;
+    struct r5_dcal_analytic payload;
+    uint32_t on = (active != 0u && analytic != 0 && (analytic->flags & DCAL_AF_ENABLE) != 0u) ? 1u : 0u;
+    if (on) {
+        payload = *analytic;
+    } else {
+        analytic_identity(&payload);
+    }
+    out[0] = DCAL_IPC_TAG;
+    out[1] = DCAL_IPC_VER;
+    out[2] = DCAL_OP_SET_ANALYTIC;
+    out[3] = (uint8_t)on;
+    put32(out + 4u, DCAL_FILE_MAGIC);
+    encode_analytic(&payload, out + 16u);
+    put32(out + 8u, crc32_ieee(out + 16u, DCAL_ANALYTIC_SIZE));
+    put32(out + 12u, wire_fnv(out, DCAL_SET_ANALYTIC_LEN));
+}
+
+#ifndef R5_DCAL_HOST_TEST
 
 /* Resident AP RAM state. */
 static struct r5_dcal_profile g_lcd;
@@ -379,6 +509,10 @@ const char *r5_dcal_menu_text(unsigned id) {
     if (id == R5_DCAL_NAME_RESOURCE) return "关";
     if (id == R5_DCAL_NAME_RESOURCE + 1u) return "开";
     if (id == R5_DCAL_HELP_RESOURCE) {
+#ifdef R5_MLUT_DIAG_HELP
+        const char *diag = r5_mlut_diag_line();
+        if (diag) return diag;
+#endif
         if (!LOAD(&g_dcal_valid)) return "未导入校准文件（SD根目录DCAL.BIN）";
         return "已加载LCD校色数据；开/关实时生效（EVF原厂直通）";
     }
@@ -485,7 +619,7 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
         uint32_t parsed_master = 0u;
         uint32_t tried_mask = 0u;
 
-        /* 1. Scan SD slots for root DCAL.BIN (0-byte clears, valid 864B DCL3 v3 overwrites). */
+        /* 1. Scan SD slots for root DCAL.BIN (0-byte clears, valid 2,064B DCL4 v4 overwrites). */
         for (unsigned wait_tick = 0u; wait_tick < 25u && !imported; wait_tick++) {
             if (!r5_session_current()) return;
             for (uint32_t slot = 0; slot < 2u && !imported; slot++) {
@@ -502,7 +636,7 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
                 if (r5_native_fsys_open(path, 1u, &handle) != 0) continue;
                 size_t used = 0;
                 int read_ok = 0;
-                for (unsigned calls = 0u; calls < 16u && used < DCAL_FILE_SIZE + 1u; calls++) {
+                for (unsigned calls = 0u; calls < 64u && used < DCAL_FILE_SIZE + 1u; calls++) {
                     uint64_t req = (uint64_t)((DCAL_FILE_SIZE + 1u) - used);
                     uint64_t got = 0;
                     if (r5_native_fsys_read(handle, buf + used, req, &got) != 0 || got > req) break;
@@ -515,7 +649,7 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
                     r5_dcal_encode_empty(buf);
                     used = DCAL_FILE_SIZE;
                 }
-                if (r5_dcal_parse(buf, used, &parsed, &parsed_master) == 0) {
+                if (r5_dcal_parse(buf, used, &parsed, 0, &parsed_master) == 0) {
                     imported = 1;
                 }
             }
@@ -523,7 +657,8 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
             if (!sleep_fn || wait_tick == 24u || sleep_fn(&delay, 0)) break;
         }
 
-        /* 2. Publish imported DCL3 or load existing eMMC DCL3 + persisted toggle. */
+        /* 2. Publish imported DCL4 or load existing eMMC DCL4 + persisted toggle.
+         * Legacy DCL1..DCL3 files left on eMMC are rejected silently -> factory passthrough. */
         struct dcal_store s = {0};
         if (dcal_store_begin(&s) == 0) {
             int have_profile = 0;
@@ -556,7 +691,7 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
             if (!have_profile) {
                 size_t got_len = 0;
                 if (dcal_emmc_read(&s.dir, DCAL_STORE_FILE, buf, DCAL_FILE_SIZE, &got_len) == 0
-                    && r5_dcal_parse(buf, got_len, &parsed, &parsed_master) == 0) {
+                    && r5_dcal_parse(buf, got_len, &parsed, 0, &parsed_master) == 0) {
                     g_lcd = parsed;
                     master_en = parsed_master;
                     have_profile = 1;
@@ -605,25 +740,12 @@ void r5_dcal_boot(const uint32_t media_live[2], uint32_t required_mask, int cold
 }
 
 static void send_set_lcd(void) {
-    uint8_t pkt[DCAL_SET_LCD_LEN];
-    for (size_t i = 0; i < DCAL_SET_LCD_LEN; i++) pkt[i] = 0;
+    uint8_t pkt_lcd[DCAL_SET_LCD_LEN];
+    /* Keep DCL4 on disk. Only send the VPH P1 profile. The analytic
+     * transform used the unsafe secondary VDF transfer in 4.95. */
     uint32_t active = (LOAD(&g_dcal_valid) && LOAD(&g_menu_on)) ? 1u : 0u;
-    struct r5_dcal_profile payload;
-    if (active) {
-        payload = g_lcd;
-        payload.flags = (payload.flags & ~DCAL_F_BYPASS) | DCAL_F_ENABLE;
-    } else {
-        profile_identity(&payload);
-    }
-    pkt[0] = DCAL_IPC_TAG;
-    pkt[1] = DCAL_IPC_VER;
-    pkt[2] = DCAL_OP_SET_LCD;
-    pkt[3] = (uint8_t)active;
-    put32(pkt + 4u, DCAL_FILE_MAGIC);
-    put32(pkt + 8u, ++g_sync_seq);
-    encode_profile(&payload, pkt + 16u);
-    put32(pkt + 12u, wire_fnv(pkt, DCAL_SET_LCD_LEN));
-    if (r5_native_ap_send(0, pkt, DCAL_SET_LCD_LEN) != 0) {
+    r5_dcal_build_set_lcd_pkt(&g_lcd, active, ++g_sync_seq, pkt_lcd);
+    if (r5_native_ap_send(0, pkt_lcd, DCAL_SET_LCD_LEN) != 0) {
         STORE(&g_sync_dirty, 1u);
     }
 }

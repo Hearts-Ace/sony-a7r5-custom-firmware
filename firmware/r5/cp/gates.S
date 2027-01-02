@@ -11,6 +11,7 @@ od_gamma_inner:
  push {r4,lr}
  sub sp,sp,#16
  push {r0-r3}
+ mov r2,r0
  mov r0,r1
  add r1,sp,#24
  bl od_gamma_acquire
@@ -69,8 +70,7 @@ od_cc1_gate:
  add sp,sp,#8
  pop {r0-r6,lr}
  ldr pc,=0x71e747
- .ltorg
-.section .text.od_b13_gate,"ax",%progbits
+
 .global od_b13_gate
 .thumb_func
 od_b13_gate:
@@ -79,12 +79,11 @@ od_b13_gate:
  mov r0,r6
  mov r1,r3
  bl od_available
- cmp r0,#0
- beq 1f
  msr APSR_nzcvq,r4
+ cbz r0,1f
  pop {r0-r5,r12,lr}
  ldr pc,=0x71d6f3
-1: msr APSR_nzcvq,r4
+1:
  pop {r0-r5,r12,lr}
  cmp r3,#53
  beq 2f

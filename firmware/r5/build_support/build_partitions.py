@@ -87,7 +87,6 @@ def main():
     layout_receipt = apply_recipe(config['stock_nflasha15'], layout, 'nflasha15_layout')
     before = layout.read_bytes()
     assert hashlib.sha256(before).hexdigest() == layout_receipt['sha256']
-    layout.unlink()  # Reproducible temporary layout, already verified and held in memory.
     fs = reader(before)
     donor_dir = args.donor_cache.expanduser().resolve()
     donor_nab = verify_donor_bytes('nab', (donor_dir / 'default.nab').read_bytes())
@@ -103,7 +102,18 @@ def main():
         assert hashlib.sha256(original).hexdigest() == row['input_sha256']
         replacements[path] = original, target.read_bytes()
     after, receipt = patch_partition(before, replacements)
-    (parts / 'nflasha15').write_bytes(after)
+    # Patch only changed blocks in our own derived layout. No stock file is opened for writing.
+    if len(before) != len(after):
+        raise ValueError('Unexpected change in ext2 size')
+    with layout.open('r+b') as dest:
+        for off in range(0, len(after), 16384):
+            chunk = after[off:off+16384]
+            if chunk != before[off:off+16384]:
+                dest.seek(off)
+                dest.write(chunk)
+    if sha(layout) != hashlib.sha256(after).hexdigest():
+        raise ValueError('Partition writeback mismatch')
+    layout.rename(parts / 'nflasha15')
     receipt.update(layout=verify_lut_layout(after, True), stock_layout_recipe=layout_receipt)
     del fs, before, after, replacements
     checked = subprocess.run([str(args.e2fsck), '-fn', str(parts / 'nflasha15')], capture_output=True, text=True)
@@ -111,7 +121,7 @@ def main():
     assert checked.returncode == 0, 'Derived ext2 failed read-only e2fsck'
     receipt['e2fsck_readonly_passed'] = True
     save(evidence / 'nflasha15.json', receipt)
-    with tarfile.open(config['original_tar'], 'r:') as archive:
+    with config['original_tar'].open('rb') as source_stream, tarfile.open(fileobj=source_stream, mode='r:') as archive:
         raw_n3 = archive.extractfile('0700_part_image/dev/nflasha3').read()
     raw_n3_adam = patch_adam_partition(raw_n3, donor_adam)
     raw_n8_dmm = patch_cp_dmm(config['stock_nflasha8'].read_bytes())
@@ -124,7 +134,7 @@ def main():
         receipt.update(identity(target))
         save(evidence / (part + '.json'), receipt)
     apply_recipe(config['stock_nflasha5'], parts / 'nflasha5', 'nflasha5')
-    report = dict(passed=True, version='4.85', camera_io=False,
+    report = dict(passed=True, version='5.26', camera_io=False,
         source='Original R5 4.00 plus declared component/layout patches',
         previous_custom_firmware_input=False,
         components={key: identity(path) for key, path in components.items()},

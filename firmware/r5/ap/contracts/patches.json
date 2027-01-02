@@ -229,6 +229,18 @@
       "before_addend": 29965704,
       "symbol": "r5_aspect_menu_commit",
       "reason": "Commit native alias126 then persist private choice"
+    },
+    {
+      "va": 92576248,
+      "before_addend": 29815740,
+      "symbol": "r5_pp_browse",
+      "reason": "Keep PP Off accessible while a custom slot is active or pending"
+    },
+    {
+      "va": 92576256,
+      "before_addend": 29972232,
+      "symbol": "r5_pp_commit",
+      "reason": "Keep PP Off accessible while a custom slot is active or pending"
     }
   ]
 }

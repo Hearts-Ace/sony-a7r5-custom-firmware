@@ -36,23 +36,28 @@ static unsigned od_grid_level(const uint8_t *root)
     return root[0x2f] <= 7 ? root[0x2f] : 0;
 }
 
-static __attribute__((noinline)) const struct od_context *od_grid_pin(
+static __attribute__((noinline)) int od_grid_pin(
     const uint32_t *work, struct r5g_lease *pin, unsigned live)
 {
     const uint8_t *root = PTR(const uint8_t, work[0]);
     const uint8_t *env = PTR(const uint8_t, work[1]);
     const struct od_context *ctx = od_work_pin(work, pin);
-    if (!root[0x36] && od_match(ctx, work, env[0x25], 1) &&
+    int m;
+    if (!root[0x36] && (m = od_match(ctx, work, env[0x25], 1)) &&
         (!live || (env[6] <= 1 && ctx->value.grid_enabled == 1)))
-        return ctx;
+        return m;
     od_work_drop(pin);
     return 0;
 }
 
+static __attribute__((noinline)) void *od_grid_zero(void *dst, uint32_t size)
+{
+    return ((void *(*)(void *, uint32_t))(uintptr_t)0x5f58b0u)(dst, size);
+}
+
 /* Keep the original detector's port and settings history current. The
- * custom source rebuilds for a new owner, strength or native force request.
- * The native detector's other inputs need not rebuild an unchanged custom
- * table, including the unconditional decision in native env[6] == 1. */
+ * custom source rebuilds for a new owner, preview/final switch, strength
+ * or native force request. */
 unsigned od_grid_live_changed(const uint32_t *work, const uint32_t *out)
 {
     unsigned changed = ((unsigned (*)(const uint32_t *, const uint32_t *))
@@ -64,15 +69,18 @@ unsigned od_grid_live_changed(const uint32_t *work, const uint32_t *out)
         return changed;
     struct r5g_lease pin;
     unsigned built = __atomic_load_n(&OD_STATE->grid_built[camera][index], __ATOMIC_RELAXED);
-    if (!od_grid_pin(work, &pin, 1))
+    int m = od_grid_pin(work, &pin, 1);
+    if (!m)
         return built || changed;
-    unsigned key = (pin.ticket << 3) | od_grid_level(root);
+    unsigned key = (m == 2 ? 0x80000000u : 0u) | (pin.ticket << 3) | od_grid_level(root);
     od_work_drop(&pin);
     return key != built || LIVE_FORCE_REBUILD;
 }
 
 /* Substitute the packed table only at native live build calls. The original
- * controller owns the buffer, upload request, acknowledgement and cleanup. */
+ * controller owns the buffer, upload request, acknowledgement and cleanup.
+ * In dual-track mode (has_preview), Photo EE uploads preview 5x9x9 while
+ * Movie EE/REC uploads an all-zero identity 5x9x9 ahead of VFX 17^3 MLUT. */
 void od_grid_live_build(const uint32_t *work, const uint32_t *out)
 {
     const uint8_t *root = PTR(const uint8_t, work[0]);
@@ -83,16 +91,21 @@ void od_grid_live_build(const uint32_t *work, const uint32_t *out)
     void *table = base && index < 3 ? PTR(void, base + index * 1620u) : 0;
     unsigned camera = od_grid_camera(root);
     struct r5g_lease pin;
-    const struct od_context *ctx = camera < 4 && table ? od_grid_pin(work, &pin, 1) : 0;
-    if (ctx) {
+    int m = camera < 4 && table ? od_grid_pin(work, &pin, 1) : 0;
+    if (m) {
+        const struct od_context *ctx = pin.data;
         unsigned level = od_grid_level(root);
+        unsigned prev = m == 2 ? 0x80000000u : 0u;
         /* State 3 consumes the flag in the original controller. During
          * state 4 this build satisfies the request in place. Consume it
          * before copying so an arrival during the copy remains pending. */
         if (history[0x27] == 4)
             LIVE_FORCE_REBUILD = 0;
-        od_native_memcpy(table, ctx->packed_grid[level], 1620);
-        __atomic_store_n(&OD_STATE->grid_built[camera][index], (pin.ticket << 3) | level, __ATOMIC_RELEASE);
+        if (ctx->has_preview && !prev)
+            od_grid_zero(table, 1620);
+        else
+            od_native_memcpy(table, ctx->packed_grid[level], 1620);
+        __atomic_store_n(&OD_STATE->grid_built[camera][index], prev | (pin.ticket << 3) | level, __ATOMIC_RELEASE);
         od_work_drop(&pin);
         return;
     }
@@ -117,7 +130,7 @@ unsigned od_grid_source(const uint32_t *work, const uint32_t *out)
     unsigned index = PTR(const uint8_t, out[4])[0xb];
     struct r5g_lease pin;
     unsigned still = root[1];
-    const struct od_context *c = od_grid_pin(work, &pin, !still);
+    const struct od_context *c = od_grid_pin(work, &pin, !still) ? pin.data : 0;
     if (!still || !c) {
         (void)od_grid_state_stock(state);
         if (c) {
@@ -129,7 +142,7 @@ unsigned od_grid_source(const uint32_t *work, const uint32_t *out)
     }
 
     unsigned level = od_grid_level(root);
-    unsigned selected = c->value.grid_enabled == 1 &&
+    unsigned selected = !c->has_preview && c->value.grid_enabled == 1 &&
         still == 1 && !root[2] && !env[6] &&
         ((env[0xc] == 6 && index == 3) || (env[0xc] == 0xb && index == 1));
     if (!selected || !od_grid_state_own(state, &pin, level)) {
@@ -250,12 +263,7 @@ void *od_grid_live_copy(uint8_t *dst, const uint8_t *src, uint32_t size)
     return result;
 }
 
-static __attribute__((noinline)) void *od_grid_zero(void *dst, uint32_t size)
-{
-    return ((void *(*)(void *, uint32_t))(uintptr_t)0x5f58b0u)(dst, size);
-}
-
-static void od_grid_reset_built(void)
+static __attribute__((noinline)) void od_grid_reset_built(void)
 {
     (void)od_grid_zero(OD_STATE->grid_built, sizeof(OD_STATE->grid_built));
     __atomic_thread_fence(__ATOMIC_RELEASE);

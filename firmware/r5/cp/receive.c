@@ -9,7 +9,6 @@
 #define FN(a,t) ((t)(uintptr_t)(a))
 struct __attribute__((packed)) u32p { uint32_t v; };
 static uint32_t get(const uint8_t *p){return ((const struct u32p *)p)->v;}
-static void put(uint8_t *p,uint32_t x){((struct u32p *)p)->v=x;}
 static __attribute__((noinline)) uint32_t crc(const uint8_t *p,unsigned n,int wire){uint32_t c=~0u;for(unsigned i=0;i<n;i++){c^=wire&&i>=28&&i<32?0:p[i];for(unsigned k=0;k<8;k++)c=(c>>1)^(0xedb88320u&(0u-(c&1u)));}return ~c;}
 struct __attribute__((packed)) i16p { int16_t v; };
 static int signed16(const uint8_t *p){return ((const struct i16p *)p)->v;}
@@ -18,11 +17,11 @@ static int name_valid(const uint8_t *p){unsigned i=0;if(!p[0])return 0;
  if(i==32)return 0;for(;i<32;i++)if(p[i])return 0;return 1;
 }
 static int valid(const uint8_t *p){uint32_t last=0;unsigned i,g;
- if(!name_valid(p)||get(p+1172)!=1||p[2391])return 0;
- for(i=0;i<1215;i++){if((uint32_t)((int8_t)p[1176+i]+64)>127u)return 0;}
+ if(!name_valid(p)||get(p+1172)!=1||p[2391]>1u)return 0;
  for(g=0;g<3;g++)for(i=0;i<8;i++){int v=signed16(p+32+2*i);if(g)v+=signed16(p+32+16*g+2*i);if(i<4?(uint32_t)(v+1024)>2047u:(uint32_t)v>1023u)return 0;}
  for(i=0;i<288;i++){if((uint32_t)(signed16(p+80+2*i)+8192)>16383u)return 0;}
  for(i=0;i<129;i++){uint32_t v=get(p+656+4*i);if((!i&&v)||v<last||v>131071)return 0;last=v;}
+ for(i=0;i<1215;i++){if((uint32_t)((int8_t)p[1176+i]+64)>127u)return 0;}
  return 1;
 }
 static void dispose(void *p){FN(0x5ef73cu,void(*)(void *))(p);}
@@ -30,23 +29,24 @@ static void *prepare(const void *p){
  struct od_context *c=FN(0x5ef69cu,void*(*)(uint32_t))(sizeof(*c));
  if(!c)return 0;
  od_native_memcpy(&c->value,p,sizeof(c->value));
+ c->has_preview=c->value.dual_preview;
+ if(c->has_preview)od_native_memcpy(&c->preview,R5S_PREVIEW_STAGE->data,sizeof(c->preview));
  od_grid_prepare(c);return c;
 }
 static __attribute__((noinline)) void reply(struct r5s_key key,unsigned op,unsigned status,unsigned detail){
  typedef int(*alloc_fn)(uint32_t,void **,uint32_t,uint32_t);
  void *allocation=0;
  if(FN(0x53c221u,alloc_fn)(AP_QUEUE,&allocation,40,0)||!allocation)return;
- uint8_t *p=allocation;
- FN(0xbaaaa1u,void(*)(void *,uint32_t))(p,CP_QUEUE);
- FN(0x5f58b0u,void*(*)(void *,uint32_t))(p,40);
- p[0]=0xe7;p[1]=1;p[2]=op|0x80;
- put(p+4,R5S_MAGIC);put(p+8,key.epoch);put(p+12,key.sequence);
- put(p+16,key.slot);put(p+20,key.digest);put(p+24,8);
- put(p+32,status);put(p+36,detail);put(p+28,crc(p,40,1));
- if(FN(0x53bb55u,int(*)(uint32_t,void *))(AP_QUEUE,p))
-  (void)FN(0x53c31du,int(*)(uint32_t,void *))(AP_QUEUE,p);
+ uint32_t *w=allocation;
+ FN(0xbaaaa1u,void(*)(void *,uint32_t))(w,CP_QUEUE);
+ w[0]=0x000001e7u|((op|0x80u)<<16);
+ w[1]=R5S_MAGIC;w[2]=key.epoch;w[3]=key.sequence;
+ w[4]=key.slot;w[5]=key.digest;w[6]=8u;
+ w[8]=status;w[9]=detail;w[7]=crc(allocation,40,1);
+ if(FN(0x53bb55u,int(*)(uint32_t,void *))(AP_QUEUE,w))
+  (void)FN(0x53c31du,int(*)(uint32_t,void *))(AP_QUEUE,w);
 }
-unsigned od_collect(void){
+__attribute__((noinline)) unsigned od_collect(void){
  r5g_collect(&OD_STATE->submit.pool,dispose);
  unsigned outstanding=0;
  for(unsigned i=0;i<R5G_CELLS;i++){
@@ -69,6 +69,11 @@ int r5_cp_stage413_consume(const uint8_t *p,uint32_t source){
  if(op==R5S_PREPARE){
   if(key.slot){
    if(n!=2424||get(p+24)!=2392||key.digest!=crc(p+32,2392,0)||!valid(p+32))goto done;
+   if(p[32+2391]){
+    const struct r5s_preview_stage *st=R5S_PREVIEW_STAGE;
+    if(__atomic_load_n(&st->magic,__ATOMIC_ACQUIRE)!=R5S_MAGIC||
+       st->epoch!=key.epoch||st->slot!=key.slot||st->seq+1u!=key.sequence)goto done;
+   }
   }else if(n!=32||get(p+24)||key.digest)goto done;
   status=r5s_prepare(&OD_STATE->submit,key,p+32,prepare,dispose,&detail);
  }else if(op==R5S_ABORT){

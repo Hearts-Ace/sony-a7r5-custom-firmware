@@ -108,7 +108,7 @@ def verify_plain(package,layout,prefix,total,iv):
             digest.update(payload);offset+=len(payload);blocks+=len(words);done+=len(encoded)
     require(offset==total and expected.read(1)==b'','Incomplete verification');expected.close()
     head=FdatHeader.unpack(io.BytesIO(prefix[:512]));fs=FdatFileSystemHeader.unpack(head.fileSystemHeaders,0)
-    require((head.versionMajor,head.versionMinor)==(4,int(VERSION.split('.')[1], 16)) and head.model==0x11030080 and head.region==0 and
+    require((head.versionMajor,head.versionMinor)==(int(VERSION.split('.')[0], 16),int(VERSION.split('.')[1], 16)) and head.model==0x11030080 and head.region==0 and
             head.modeType==b'U' and head.luwFlag==b'N','Wrong '+VERSION+' target header')
     require(head.firmwareOffset==len(prefix) and head.firmwareSize==TAR.stat().st_size and
             fs.offset==512 and fs.size==len(prefix)-512 and zlib.crc32(prefix[12:512])==head.checksum,'Wrong FDAT geometry/CRC')
@@ -136,10 +136,10 @@ def build_package():
         require(head.model==0x11030080 and head.region==0 and head.firmwareSize==TAR.stat().st_size and
                 zlib.crc32(old_header[12:])==head.checksum,'Wrong original plaintext header')
         f.seek(oldfs.offset);require(f.read(oldfs.size)==(ROOT/'inputs/updater.img').read_bytes(),'Updater source mismatch')
-    header=bytearray(old_header);header[32:34]=bytes((int(VERSION.split('.')[1], 16),4))
+    header=bytearray(old_header);header[32:34]=bytes((int(VERSION.split('.')[1], 16),int(VERSION.split('.')[0], 16)))
     struct.pack_into('<I',header,48,512+len(updater));struct.pack_into('<I',header,72,len(updater))
     struct.pack_into('<I',header,8,zlib.crc32(header[12:]))
-    allowed={8,9,10,11,32}
+    allowed={8,9,10,11,32,33}
     require(all(i in allowed for i,(a,b) in enumerate(zip(old_header,header)) if a!=b),'Unexpected header change')
     (OUT/f'FDAT.header.{VERSION}.bin').write_bytes(header)
     prefix=bytes(header)+updater;total=len(prefix)+TAR.stat().st_size;blocks=(total+1019)//1020

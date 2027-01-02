@@ -43,7 +43,7 @@ int r5_fsys_read_file(void *context, uintptr_t handle, uint8_t *dst,
     if (!r || !r->opened || handle!=(uintptr_t)r->handle || !dst ||
             !capacity || !r->calls_remaining || !r->remaining) return R5_IO_ERROR;
     request=capacity;
-    if (request>1024) request=1024;
+    if (request>16384) request=16384;
     if (request>r->remaining) request=r->remaining;
     r->calls_remaining--;
     status=r->api.read(r->handle,dst,request,&count);r->last_native_status=status;

@@ -118,7 +118,7 @@ static int handle_ok(struct r5_lut_directory *d,uintptr_t fd) {
 }
 int r5_lut_directory_read(void *ctx,uintptr_t fd,uint8_t *b,size_t n,size_t *out) {
     struct r5_lut_directory *d=ctx;intptr_t got;if(!out)return -1;*out=0;
-    if(!handle_ok(d,fd) || !b || !n || n>1024)return -1;
+    if(!handle_ok(d,fd) || !b || !n || n>16384u)return -1;
     got=d->api.read((int)fd,b,n);if(got<0)return error(d);if((size_t)got>n)return -1;
     d->last_errno=0;*out=(size_t)got;return 0;
 }

@@ -37,10 +37,10 @@ AP_VAL_081D_STOCK_TARGET = 0x02905250
 
 CP_BASE = 0x00108000
 CP_RX_START = 0x01af9000
-CP_RX_LIMIT = 0x01afb000
+CP_RX_LIMIT = 0x01afd000
 CP_PAYLOAD_BYTES = CP_RX_LIMIT - CP_RX_START
 CP_RW = CP_RX_LIMIT
-CP_RW_LIMIT = 0x01afc000
+CP_RW_LIMIT = 0x01aff000
 CP_EARLY_LOADER_VA = 0x01aa3900
 CP_EARLY_LOADER_FILE_VA = 0x01199900
 CP_EARLY_LOADER_MAX = 0x700
@@ -55,6 +55,12 @@ CP_LENSWB_VENEER_VA = 0x00bef200
 CP_LENSWB_HOOK_VA = 0x00a569bc
 CP_LENSWB_HOOK_PREIMAGE = '2080b0bd'
 CP_DCAL_HOOKS = (
+    (0x001514a6, 0x00bef168, 'mlut_cp_boot_hook', '64f22dda'),
+    (0x00b4374e, 0x00bef170, 'mlut_cp_uipc_hook', 'c9f539f4'),
+    (0x00b73866, 0x00bef178, 'mlut_cp_frame_hook', 'fef7ecfd'),
+    (0x00b764d6, 0x00bef180, 'mlut_cp_preserve_hook', 'faf7bcfd'),
+    (0x00b764fc, 0x00bef188, 'mlut_cp_preserve_sub_hook', 'fbf79afd'),
+    (0x00b73f50, 0x00bef190, 'mlut_cp_vfx_open_hook', '02f0c9fa'),
     (0x0052fb70, 0x00bef198, 'dcal_cp_cabc_en_hook', '76f289f1'),
     (0x0052fb7a, 0x00bef1a0, 'dcal_cp_cabc_mode_hook', '76f2f5f1'),
     (0x0052fb82, 0x00bef1a8, 'dcal_cp_cabc_p4_hook', '76f2d4f1'),
@@ -67,11 +73,22 @@ CP_DCAL_HOOKS = (
     (0x00ba0b9c, 0x00bef1e0, 'dcal_cp_gain_hook', '05f0c4fa'),
     (0x005303fc, 0x00bef1e8, 'dcal_cp_mtx2_hook', '75f2bdf6'),
     (0x0053040c, 0x00bef1f0, 'dcal_cp_gamma_hook', '75f235f7'),
+    (0x004c9268, 0x00bef208, 'mlut_live_start', '5cf022f8'),
+    (0x00525910, 0x00bef210, 'mlut_live_kick', '4ef229f5'),
+    (0x004683ac, 0x00bef1f8, 'mlut_capture_start', 'bcf080ff'),
+    (0x00468554, 0x00befdd0, 'mlut_open_a', 'bcf0f6f9'),
+    (0x00468582, 0x00befdd8, 'mlut_open_b', '0af3c6f4'),
+    (0x004685fc, 0x00befde0, 'mlut_close_a', '0af398f0'),
+    (0x00468624, 0x00befde8, 'mlut_close_b', '0af37df5'),
+    (0x004687d0, 0x00befde0, 'mlut_close_a', '09f3aef7'),
+    (0x006c49e6, 0x00befdf0, 'mlut_stock_start', '60f663fc'),
+    (0x004687d8, 0x00befdf8, 'mlut_close_b', '0af3a3f4'),
+    (0x00b735d8, 0x00befdc8, 'mlut_cp_preserve_sub_hook', 'fef72cfd'),
 )
 
 AP_SOURCES = ('wfm2_ap_hooks.S', 'wfm2_ap.c')
 CP_SOURCES = ('wfm2_cp_hooks.S', 'wfm2_cp.c')
-CP_FILES = (*CP_SOURCES, 'wfm2_cp_late_loader.S')
+CP_FILES = (*CP_SOURCES, 'wfm2_cp_late_loader.S', 'mlut_release.h')
 
 NATIVE_AP = {
     'ap_plt_memcpy': 0x016d9770,
@@ -249,6 +266,8 @@ def _source_fingerprints(names):
         Path(__file__),
         SOURCE_DIR / 'wfm2_protocol.h',
         HERE.parent / 'common' / 'r5_dcal_proto.h',
+        HERE.parent / 'common' / 'r5_mlut_proto.h',
+        HERE.parent / 'common' / 'wire.h',
         *(SOURCE_DIR / n for n in names),
     ]
     return {
@@ -584,6 +603,7 @@ def compile_cp(output, code_address=CP_RX_START, *, sources=CP_SOURCES, bindings
             '-mthumb',
             '-mfloat-abi=soft',
             '-Oz',
+            '-mllvm', '-enable-machine-outliner=always', '-mllvm', '-machine-outliner-reruns=2',
             '-std=c11',
             '-ffreestanding',
             '-fno-builtin',
@@ -591,7 +611,7 @@ def compile_cp(output, code_address=CP_RX_START, *, sources=CP_SOURCES, bindings
             '-fno-unwind-tables',
             '-fno-asynchronous-unwind-tables',
             '-fno-jump-tables',
-            '-ffunction-sections',
+            '-fno-function-sections',  # Compact CP text without per-function padding.
             '-fdata-sections',
             '-Wall',
             '-Wextra',
@@ -673,7 +693,7 @@ def compile_cp(output, code_address=CP_RX_START, *, sources=CP_SOURCES, bindings
     if len(code) == 0:
         raise ValueError('波形图 V2 CP 未生成可执行代码')
     if len(code) > CP_PAYLOAD_BYTES:
-        raise ValueError(f'波形图 V2 CP 代码超出 8 KiB 预算：{code_address + len(code):#x} ({len(code)} B)')
+        raise ValueError(f'波形图 V2 CP 代码超出 {CP_PAYLOAD_BYTES} B 预算：{code_address + len(code):#x} ({len(code)} B)')
 
     for oi, si, name, kind, off in pending:
         target = locals_list[oi].get(si, globals_.get(name))
@@ -704,7 +724,7 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
     if hashlib.sha256(stock).hexdigest() != STOCK_CP or len(current) != len(stock):
         raise ValueError('波形图 V2 CP 需要精确 Sony 4.00 原厂 cpapp-b.bin 及等长当前组件')
     if not veneers or len(veneers) != len(CP_HOOKS):
-        raise ValueError('波形图 V2 CP 需要 5 个常驻区长跳转跳板地址')
+        raise ValueError(f'波形图 V2 CP 需要 {len(CP_HOOKS)} 个常驻区长跳转跳板地址')
     fingerprints = _source_fingerprints(CP_FILES)
     for start, end, label in (
             (CP_SOURCE, CP_SOURCE + CP_PAYLOAD_BYTES, '文件载荷'),
@@ -712,7 +732,9 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
             (CP_EARLY_STACK_LO, CP_EARLY_STACK_HI, 'CP 早期启动栈保护区'),
             (CP_ASPECT_DESC_VA, CP_ASPECT_DESC_VA + 8, '裁切状态只读描述符槽'),
             (CP_LENSWB_VENEER_VA, CP_LENSWB_VENEER_VA + 8, '镜头白平衡跳板槽'),
-            (0x00bef198, 0x00bef1f8, '屏幕校色 VPH 跳板槽')):
+            (0x00bef168, 0x00bef200, '屏幕校色/MLUT 跳板槽 A'),
+            (0x00bef208, 0x00bef218, 'MLUT VFX 跳板槽 B'),
+            (0x00befdc8, 0x00befe00, 'MLUT Capture/Open/Close/Preserve 跳板槽 C')):
         if current[start - CP_BASE:end - CP_BASE] != bytes(end - start):
             raise ValueError(f'波形图 V2 CP {label}已被占用：{start:#x}..{end:#x}')
 
@@ -790,9 +812,15 @@ def patch_cp(current, stock, assembly, *, aspect_desc=None, veneers=None):
     put(CP_LENSWB_HOOK_VA, bytes.fromhex(CP_LENSWB_HOOK_PREIMAGE),
         thumb_branch(CP_LENSWB_HOOK_VA, CP_LENSWB_VENEER_VA | 1, link=False))
     # DCL3 LCD Display Calibration VPH P1 hooks via 12x 8B veneers at 0x00bef198..0x00bef1f8
+    # Two capture Close calls share the same target and Thumb veneer.
+    dcal_veneers = {}
     for dcal_va, veneer_va, sym_name, before in CP_DCAL_HOOKS:
         target_thumb = symbols[sym_name] | 1
-        put(veneer_va, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', target_thumb))
+        if veneer_va not in dcal_veneers:
+            put(veneer_va, bytes(8), bytes.fromhex('dff800f0') + struct.pack('<I', target_thumb))
+            dcal_veneers[veneer_va] = target_thumb
+        elif dcal_veneers[veneer_va] != target_thumb:
+            raise ValueError(f'CP 跳板目标冲突 {veneer_va:#x}')
         put(dcal_va, bytes.fromhex(before), thumb_branch(dcal_va, veneer_va | 1, link=True))
 
     reverse = bytearray(candidate)

@@ -3,28 +3,24 @@
 
 #include <stdint.h>
 
-/* 864-byte 'DCL3' v3 Display Color Calibration file format (R5 4.86+, breaks DCL2 v2).
- * Full BIONZ XR VPH P1 LCD color/CABC pipeline control:
- *   - RGB Gain (0xba6128), 3x3 MTX2 (0xba617a), 49x3 Gamma (0xba627a)
- *   - 32B dual 4-quadrant YCbCr chroma matrix (0xba578c)
- *   - 1+8B nonlinear enhancer (0xba58f8 / 0xba590e)
- *   - ILI7807 MIPI DSI DCS 0x55 override (0x7055e2)
- *   - VPH P1 on-chip CABC engine (0xf42a7200/7208/7214 via 0xba5e86/0xba5f68/0xba5f2e)
- *   - VPH P1 CABC sub-block (0xf42a7204/7210 via 0xba5e9c/0xba5eb2)
- *   - VPH P1 YCbCr->RGB 3x3 s11 matrix (0xf42a7190..71a0 via 0xba5968) */
-#define DCAL_FILE_MAGIC        0x334C4344u /* "DCL3" little-endian (strictly rejects DCL1/DCL2) */
-#define DCAL_FILE_VERSION      3u
-#define DCAL_FILE_SIZE         864u
+/* 2,064-byte 'DCL4' v4 Display Color Calibration file format (R5 4.93+, breaks DCL1..DCL3).
+ * Decouples VPH P1 LCD hardware base (416 B) from VFX4B MLUT linear-light analytic
+ * calibration (1,616 B: 3x3 M_wb in Q14 + 257-pt Q20 De-Gamma + 274-pt clz Q13 Re-Gamma).
+ * EVF stays 100% factory passthrough (legacy unused evf profile block removed). */
+#define DCAL_FILE_MAGIC        0x344C4344u /* "DCL4" little-endian (strictly rejects DCL1..DCL3) */
+#define DCAL_FILE_VERSION      4u
 #define DCAL_PROFILE_SIZE      416u
+#define DCAL_ANALYTIC_SIZE     1616u       /* 4 + 36 + 1028 + 548 */
+#define DCAL_FILE_SIZE         (32u + DCAL_PROFILE_SIZE + DCAL_ANALYTIC_SIZE) /* 2,064 B */
 
-/* Per-display calibration flags (VPH P1 + ILI7807 hardware-verified semantics). */
-#define DCAL_F_ENABLE          (1u << 0)  /* Master enable for this display */
+/* Per-display VPH P1 + MLUT calibration flags. */
+#define DCAL_F_ENABLE          (1u << 0)  /* Master enable for LCD */
 #define DCAL_F_MTX2            (1u << 1)  /* Apply 3x3 RGB Q9 matrix (512 = 1.0x) */
 #define DCAL_F_GAMMA_DIRECT    (1u << 2)  /* Apply calibrated 49x3 11-bit Gamma directly */
 #define DCAL_F_GAMMA_SCALE     (1u << 3)  /* Scale Sony brightness-dependent Gamma by cal/1024 */
 #define DCAL_F_GAIN            (1u << 4)  /* Multiply Sony factory (R,G,B) gain by gain_q8/256 */
 #define DCAL_F_BYPASS          (1u << 5)  /* Temporary raw bypass */
-#define DCAL_F_CHROMA4Q_BYPASS (1u << 6)  /* Force VPH P1 0xba578c 4-quadrant YCbCr chroma to unity (0x40x8+0x00x8 x2) */
+#define DCAL_F_CHROMA4Q_BYPASS (1u << 6)  /* Force VPH P1 0xba578c 4-quadrant YCbCr chroma to unity */
 #define DCAL_F_CHROMA4Q_CUSTOM (1u << 7)  /* Write custom chroma4q[32] to VPH P1 0xba578c */
 #define DCAL_F_ENH8_BYPASS     (1u << 8)  /* Force VPH P1 0xba58f8 enable=0 & 0xba590e all-zero */
 #define DCAL_F_ENH8_CUSTOM     (1u << 9)  /* Write custom enh_en + enh8[8] to VPH P1 0xba58f8/0xba590e */
@@ -34,13 +30,28 @@
 #define DCAL_F_VPH_CABC_SUB    (1u << 13) /* Write custom vph_cabc_sub_en (0xba5e9c) + thr/p4 (0xba5eb2) */
 #define DCAL_F_YCC2RGB_BT709   (1u << 14) /* Force VPH P1 0xba5968 YCbCr->RGB matrix to exact BT.709 */
 #define DCAL_F_YCC2RGB_CUSTOM  (1u << 15) /* Write custom 9x s11 ycc2rgb[9] to VPH P1 0xba5968 */
-#define DCAL_F_VALID_MASK      0xffffu
+#define DCAL_F_ANALYTIC        (1u << 16) /* Enable VFX4B MLUT linear-light analytic calibration */
+#define DCAL_F_VALID_MASK      0x1ffffu
+
+/* Analytic linear-light calibration flags (r5_dcal_analytic.flags). */
+#define DCAL_AF_ENABLE         (1u << 0)  /* Analytic calibration master enable */
+#define DCAL_AF_LIN_MTX        (1u << 1)  /* Linear-light 3x3 M_wb (Q14, 16384 = 1.0) */
+#define DCAL_AF_DEGAMMA        (1u << 2)  /* 257-pt uniform Q20 De-Gamma (1048576 = 1.0) */
+#define DCAL_AF_REGAMMA        (1u << 3)  /* 274-pt clz log-segmented Q13 Re-Gamma (8191 = 1.0) */
+#define DCAL_AF_VALID_MASK     0x0fu
+
+#define DCAL_LIN_MTX_MIN       (-65536)
+#define DCAL_LIN_MTX_MAX       65535
+#define DCAL_DEGAMMA_MAX       1048576u   /* 2^20 (Q20 = 1.0) */
+#define DCAL_REGAMMA_MAX       8191u      /* Q13 max (0x1fff) */
 
 /* AP -> CP atomic LCD calibration push over native 0xE7 IPC channel. */
 #define DCAL_IPC_TAG           0xe7u
-#define DCAL_IPC_VER           3u
-#define DCAL_OP_SET_LCD        1u          /* AP -> CP, 432 bytes (16B hdr + 416B lcd profile) */
-#define DCAL_SET_LCD_LEN       432u
+#define DCAL_IPC_VER           4u
+#define DCAL_OP_SET_LCD        1u         /* AP -> CP, 432 bytes (16B hdr + 416B r5_dcal_profile) */
+#define DCAL_OP_SET_ANALYTIC   2u         /* AP -> CP, 1,632 bytes (16B hdr + 1,616B r5_dcal_analytic) */
+#define DCAL_SET_LCD_LEN       (16u + DCAL_PROFILE_SIZE)   /* 432 B */
+#define DCAL_SET_ANALYTIC_LEN  (16u + DCAL_ANALYTIC_SIZE)  /* 1,632 B */
 
 struct r5_dcal_profile {
     uint32_t flags;              /* +0   DCAL_F_* bitmask */
@@ -64,21 +75,39 @@ struct r5_dcal_profile {
     uint8_t  pad2[2];            /* +414 */
 };
 
+struct r5_dcal_analytic {        /* 1,616 bytes, little-endian */
+    uint32_t flags;              /* +0x000  DCAL_AF_* bitmask */
+    int32_t  lin_mtx[9];         /* +0x004  3x3 row-major Q14 (16384=1.0, [-65536, 65535]) */
+    uint32_t degamma[257];       /* +0x028  257-pt uniform EOTF, Q20 (0..1048576, monotonic, [0]==0) */
+    uint16_t regamma[274];       /* +0x42c  clz log-segmented OETF, Q13 (0..8191):
+                                              [0..16]  : direct linear table lin = 0..16
+                                              [17..272]: 16 octaves (msb=4..19, oct=msb-4) x 16 sub-bins
+                                                         idx = 16 + (oct<<4) + sub, [272] at lin = 2^20
+                                                         [0..272] monotonic non-decreasing and [0]==0
+                                              [273]    : padding 0 (4-byte alignment) */
+};
+
 struct r5_dcal_file {
-    uint32_t              magic;         /* DCAL_FILE_MAGIC ('DCL3') */
-    uint32_t              version;       /* DCAL_FILE_VERSION (3) */
-    uint32_t              size;          /* DCAL_FILE_SIZE (864) */
-    uint32_t              crc32;         /* IEEE CRC32 over bytes [16..864) */
-    uint32_t              master_enable; /* 0 = disabled, 1 = active */
-    uint32_t              reserved[3];
-    struct r5_dcal_profile lcd;          /* Logical display 0 (LCD) */
-    struct r5_dcal_profile evf;          /* Logical display 2 (EVF: ignored, 100% factory passthrough) */
+    uint32_t                magic;         /* DCAL_FILE_MAGIC ('DCL4') */
+    uint32_t                version;       /* DCAL_FILE_VERSION (4) */
+    uint32_t                size;          /* DCAL_FILE_SIZE (2064) */
+    uint32_t                crc32;         /* IEEE CRC32 over bytes [16..2064) */
+    uint32_t                master_enable; /* 0 = disabled, 1 = active */
+    uint32_t                reserved[3];
+    struct r5_dcal_profile  lcd;           /* +32   VPH P1 LCD profile (416 B) */
+    struct r5_dcal_analytic analytic;      /* +448  MLUT linear-light analytic calibration (1,616 B) */
 };
 
 _Static_assert(sizeof(struct r5_dcal_profile) == DCAL_PROFILE_SIZE, "r5_dcal_profile size mismatch");
+_Static_assert(sizeof(struct r5_dcal_analytic) == DCAL_ANALYTIC_SIZE, "r5_dcal_analytic size mismatch");
 _Static_assert(sizeof(struct r5_dcal_file) == DCAL_FILE_SIZE, "r5_dcal_file size mismatch");
 _Static_assert(__builtin_offsetof(struct r5_dcal_profile, vph_cabc_en) == 382u, "vph_cabc_en offset");
 _Static_assert(__builtin_offsetof(struct r5_dcal_profile, vph_cabc_sub_thr) == 394u, "vph_cabc_sub_thr offset");
 _Static_assert(__builtin_offsetof(struct r5_dcal_profile, ycc2rgb) == 396u, "ycc2rgb offset");
+_Static_assert(__builtin_offsetof(struct r5_dcal_analytic, lin_mtx) == 4u, "lin_mtx offset");
+_Static_assert(__builtin_offsetof(struct r5_dcal_analytic, degamma) == 0x28u, "degamma offset");
+_Static_assert(__builtin_offsetof(struct r5_dcal_analytic, regamma) == 0x42cu, "regamma offset");
+_Static_assert(__builtin_offsetof(struct r5_dcal_file, lcd) == 32u, "lcd offset");
+_Static_assert(__builtin_offsetof(struct r5_dcal_file, analytic) == 448u, "analytic offset");
 
 #endif

@@ -33,7 +33,7 @@ def main():
     if out.exists():
         parser.error('Output must be a new directory')
     out.mkdir(parents=True)
-    with tarfile.open(config['original_tar'], 'r:') as archive:
+    with config['original_tar'].open('rb') as source_stream, tarfile.open(fileobj=source_stream, mode='r:') as archive:
         raw = archive.extractfile('0700_part_image/dev/nflasha3').read()
     avcam = FatImage(raw).read('/av-cam.bin')
     del raw
@@ -61,7 +61,7 @@ def main():
     assert compiled.returncode == 0, compiled.stdout + compiled.stderr
     resource_sha = sha(out / 'resources/manifest.json')
     assert resource_sha == '97d53cc175b07ee72517b1e9e9a45f57d68cd9e6d4bd8370945608b501ed5c27'
-    report = dict(passed=True, version='4.85', camera_io=False,
+    report = dict(passed=True, version='5.26', camera_io=False,
         AVCAM=av_report['sha256'], MPR=mp_report['sha256'],
         resource_manifest_sha256=resource_sha,
         previous_custom_firmware_input=False)

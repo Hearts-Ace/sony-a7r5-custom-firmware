@@ -8,7 +8,7 @@
 #define FN(a,t) ((t)(uintptr_t)(a))
 #define CLAIMED 0x80000000u
 extern void od_grid_forget_range(uintptr_t,uint32_t);
-static unsigned task_index(uintptr_t object){
+static __attribute__((noinline)) unsigned task_index(uintptr_t object){
  uintptr_t base=*(volatile uint32_t *)0x1112c64u;
  unsigned count=*(volatile uint32_t *)0x1112c58u;
  if(!base||!count||count>OD_TASKS||object<base||object-base>=count*0x6688u)return OD_TASKS;
@@ -42,7 +42,7 @@ static __attribute__((noinline)) struct od_field_owner *find_owner(uintptr_t fie
  if(empty_out)*empty_out=empty;
  return 0;
 }
-const struct od_context *od_field_pin(uintptr_t field,struct r5g_lease *out){
+__attribute__((noinline)) const struct od_context *od_field_pin(uintptr_t field,struct r5g_lease *out){
  *out=(struct r5g_lease){0,0};
  uint32_t *owner=pool_owner(field);
  if(owner){(void)r5g_owner_read(&OD_STATE->submit.pool,owner,out);return out->data;}
@@ -62,7 +62,7 @@ const struct od_context *od_work_pin(const uint32_t *work,struct r5g_lease *out)
  if(!work||!work[0]){*out=(struct r5g_lease){0,0};return 0;}
  return od_field_pin(work[0],out);
 }
-int od_field_take(uintptr_t field,struct r5g_lease *owned){
+__attribute__((noinline)) int od_field_take(uintptr_t field,struct r5g_lease *owned){
  if(!field||(field&CLAIMED))return 0;
  uint32_t *owner=pool_owner(field);
  if(owner){r5g_owner_replace(&OD_STATE->submit.pool,owner,owned);return 1;}
@@ -129,23 +129,18 @@ void *od_clone_task_settings(void *dst, const void *src, uint32_t size)
         r5g_owner_replace(&OD_STATE->submit.pool, target, &lease);
     return result;
 }
-static __attribute__((noinline)) void *od_copy_owner(void *dst,const void *src,uint32_t size,uint32_t off,uint32_t expect){
+extern void *od_aspect_freeze(void *,const void *,uint32_t);
+extern void od_aspect_capture(void *,const void *);
+static __attribute__((noinline)) void *od_copy_owner(void *dst,const void *src,uint32_t size,uint32_t off,uint32_t expect,void *(*fn)(void *,const void *,uint32_t)){
  struct r5g_lease lease;od_field_pin((uintptr_t)src+off,&lease);
- void *result=od_native_memcpy(dst,src,size);
+ void *result=fn(dst,src,size);
  if(!expect||size==expect)(void)od_field_take((uintptr_t)dst+off,&lease);
  od_work_drop(&lease);return result;
 }
-void *od_settings_snapshot(void *dst,const void *src,uint32_t size){return od_copy_owner(dst,src,size,0xa40u,0);}
+void *od_settings_snapshot(void *dst,const void *src,uint32_t size){return od_copy_owner(dst,src,size,0xa40u,0,od_native_memcpy);}
 /* These wrappers compose with the optional aspect module at its original
  * guards and call the same aspect targets before returning to the owner code. */
-extern void *od_aspect_freeze(void *,const void *,uint32_t);
-extern void od_aspect_capture(void *,const void *);
-void *od_freeze_snapshot(void *dst,const void *src,uint32_t size){
- struct r5g_lease lease;od_field_pin((uintptr_t)src+0xa40u,&lease);
- void *result=od_aspect_freeze(dst,src,size);
- if(size==0xdbc)(void)od_field_take((uintptr_t)dst+0xa40u,&lease);
- od_work_drop(&lease);return result;
-}
+void *od_freeze_snapshot(void *dst,const void *src,uint32_t size){return od_copy_owner(dst,src,size,0xa40u,0xdbc,od_aspect_freeze);}
 void od_capture_snapshot(void *dst,const void *src){
  struct r5g_lease lease;od_field_pin((uintptr_t)src+0xa40u,&lease);
  od_aspect_capture(dst,src);
@@ -162,4 +157,4 @@ void od_native_frame_end(uintptr_t frame,uint32_t extent){
 /* Exact 0x54-byte native pending container copies retain raw-color owner at
  * container+0x10. Destination may be another fixed snapshot or a stack scope;
  * its caller must retire stack fields before the native frame is reused. */
-void *od_pending_snapshot(void *dst,const void *src,uint32_t size){return od_copy_owner(dst,src,size,0x10u,0x54u);}
+void *od_pending_snapshot(void *dst,const void *src,uint32_t size){return od_copy_owner(dst,src,size,0x10u,0x54u,od_native_memcpy);}

@@ -36,7 +36,15 @@ def load_inputs(path, *, signing=False):
     values = json.loads(Path(path).read_text())
     paths = {key: Path(value).expanduser().resolve() for key, value in values.items()}
     locked = json.loads((HERE / 'inputs.lock.json').read_text())
+    compact = 'stock_tar_metadata' in paths
+    if compact:
+        if 'original_tar' in paths or 'original_fdat' in paths:
+            raise ValueError('Specify either stock views or full archive paths')
+        from stock_view import open_stock_view
+        paths['original_tar'] = open_stock_view(paths, locked)
     for key, expected in locked.items():
+        if compact and key in ('original_tar', 'original_fdat'):
+            continue  # Both hashes and lengths verified together by open_stock_view.
         actual = paths.get(key)
         if key == 'sony_public_key' and (actual is None or not actual.is_file()):
             paths.pop(key, None)
@@ -59,6 +67,16 @@ def recipe(name):
     return json.loads((HERE / 'dependencies/baseline_recipes.json').read_text())[name]
 
 
+def copy_baseline(source, target):
+    """Create an independent copy, requesting copy-on-write on APFS."""
+    import sys
+    if sys.platform == 'darwin':
+        import subprocess
+        subprocess.run(['/bin/cp', '-c', str(source), str(target)], check=True)
+    else:
+        shutil.copyfile(source, target)
+
+
 def apply_recipe(source, target, name):
     """Apply nonoverlapping before-byte patches to a separate derived output."""
     source, target = Path(source), Path(target)
@@ -77,7 +95,7 @@ def apply_recipe(source, target, name):
             raise ValueError('Overlapping stock patches')
         ranges.append((lo, hi))
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, target)
+    copy_baseline(source, target)
     try:
         with target.open('r+b') as stream:
             for row in spec['patches']:
