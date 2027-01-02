@@ -1,8 +1,9 @@
-/* One AP worker owns file I/O, commands, and recovery. A prepared cookie is
- * attached to one native color task; only its native CP acceptance commits. */
+/* One AP worker owns file I/O, commands, MLUT sync, and recovery. A prepared
+ * cookie is attached to one native color task; only its native CP acceptance commits. */
 #include "r5_filter_runtime.h"
 #include "r5_filter_store.h"
 #include "r5_runtime_session.h"
+#include "r5_mlut.h"
 #include "job.h"
 extern void *r5_stage411_dlsym(void *,const char *);
 extern int r5_native_ap_send(void *,const uint8_t *,size_t);
@@ -11,6 +12,9 @@ extern void r5_native_creative_sequence_request(const void *);
 extern void r5_native_refresh_construct425(void *,const void *);
 extern void r5_native_refresh_execute425(void *);
 extern void r5_native_serialize_color(uint32_t,uint32_t,uint8_t *);
+#ifdef R5_MLUT_DIAG_HELP
+extern unsigned r5_dcal_menu_selected(void);
+#endif
 #define LOAD(p) __atomic_load_n((p),__ATOMIC_ACQUIRE)
 #define STORE(p,v) __atomic_store_n((p),(v),__ATOMIC_RELEASE)
 #define CAS(p,e,v) __atomic_compare_exchange_n((p),(e),(v),0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE)
@@ -29,11 +33,13 @@ typedef int (*clock_fn)(int,struct time_value *);
 typedef int (*sleep_fn)(const void *,void *);
 static const struct time_value pause={0,10000000};
 static struct r5f_index catalog;
-static uint32_t published,ready,applied,dirty,service_busy,command_state,command_sequence;
+static uint32_t published,ready,applied,isp_applied,dirty,service_busy,command_state,command_sequence;
 static uint64_t desired,handled;
 static uint32_t saved,saved_valid,sequence,token,synced,attempts;
 static uint64_t retry_at,attempted,collect_at;
 static uint32_t collect_pending;
+static uint32_t mlut_active_slot,mlut_pending_slot;
+static uint64_t mlut_retry_at;
 /* PREPARE, ABORT or COLLECT responses use the synchronous worker mailbox.
  * An unsolicited ACCEPT can arrive while the native task is still running. */
 static uint32_t inbox_state;
@@ -45,7 +51,7 @@ static uint32_t job_state;
 static uintptr_t job_object;
 /* If ABORT times out, keep the key (never the payload). Reconcile it before
  * any later file read or PREPARE; the old operation might already be active. */
-static struct {struct key key;uint64_t want;uint32_t cookie,executed,accepted,explicit_command;} recovery;
+static struct {struct key key;uint64_t want;uint32_t logical_slot,cookie,executed,accepted,explicit_command;} recovery;
 static uint32_t get32(const uint8_t *p){return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
 static void put32(uint8_t *p,uint32_t v){for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(v>>(8*i));}
 static uint32_t wire_crc(const uint8_t *p,size_t n){uint32_t c=~0u;for(size_t i=0;i<n;i++){c^=(i>=28&&i<32)?0:p[i];for(unsigned b=0;b<8;b++)c=(c>>1)^(0xedb88320u&(0u-(c&1u)));}return ~c;}
@@ -60,9 +66,19 @@ unsigned r5_filter_selected(void){return LOAD(&applied);}
 unsigned r5_filter_pending(void){return LOAD(&desired)!=LOAD(&handled)||LOAD(&dirty);}
 unsigned r5_filter_command_state(void){return LOAD(&command_state);}
 unsigned r5_filter_command_sequence(void){return LOAD(&command_sequence);}
-uint32_t r5_filter_available_mask(void){return LOAD(&published)?catalog.mask:0;}
-const char *r5_filter_short_name(unsigned n){return n&&n<=R5F_SLOTS&&(r5_filter_available_mask()&(1u<<(n-1)))?catalog.entry[n-1].short_name:0;}
-const char *r5_filter_full_name(unsigned n){return n&&n<=R5F_SLOTS&&(r5_filter_available_mask()&(1u<<(n-1)))?catalog.entry[n-1].full_name:0;}
+/* Same aligned word as the native PP getter. Do not recursively enter the
+ * menu settings lock or write native parameters from the filter worker. */
+extern const uint32_t *r5_native_pp_pointer(void);
+extern void r5_native_pp_browse(unsigned);
+extern void r5_native_pp_commit(unsigned);
+static unsigned pp_active(void){return LOAD(r5_native_pp_pointer())!=0u;}
+unsigned r5_filter_blocks_pp(void){return 0u;}
+void r5_pp_browse(unsigned value){r5_native_pp_browse(value);}
+void r5_pp_commit(unsigned row){r5_native_pp_commit(row);}
+static uint32_t installed_mask(void){return LOAD(&published)?catalog.mask:0;}
+uint32_t r5_filter_available_mask(void){return installed_mask();}
+const char *r5_filter_short_name(unsigned n){return n&&n<=R5F_SLOTS&&(installed_mask()&(1u<<(n-1)))?catalog.entry[n-1].short_name:0;}
+const char *r5_filter_full_name(unsigned n){return n&&n<=R5F_SLOTS&&(installed_mask()&(1u<<(n-1)))?catalog.entry[n-1].full_name:0;}
 int r5_filter_catalog_ready(const struct r5f_index *index,unsigned selected,unsigned persisted){
     if(!index||index->mask&~R5F_MASK||selected>R5F_SLOTS)return -1;
     if(LOAD(&published)){
@@ -70,10 +86,9 @@ int r5_filter_catalog_ready(const struct r5f_index *index,unsigned selected,unsi
         for(size_t i=0;i<sizeof(catalog);i++)if(a[i]!=b[i])return -1;
     }else{catalog=*index;STORE(&published,1);}
     if(selected&&!(catalog.mask&(1u<<(selected-1)))){selected=0;persisted=0;}
-    /* Accepted UI request, including one interrupted by power, wins over the
-     * boot snapshot. A new epoch's PREPARE invalidates an old pending key. */
     {uint64_t old=LOAD(&desired);if(!(old>>32))(void)CAS(&desired,&old,selected);}
-    saved=selected;saved_valid=persisted;synced=0;attempted=UINT64_MAX;attempts=0;retry_at=0;
+    saved=selected;saved_valid=persisted;synced=0;STORE(&isp_applied,0);attempted=UINT64_MAX;attempts=0;retry_at=0;
+    mlut_pending_slot=0;mlut_retry_at=0; /* Reconcile an interrupted upload on resume. */
     recovery.key.seq=0;STORE(&accept_stamp,0);STORE(&job_state,0);STORE(&job_object,0);
     token=r5_session_epoch()+1;collect_pending=1;collect_at=0;
     if(LOAD(&command_state)==3)STORE(&command_state,0);STORE(&dirty,1);STORE(&ready,1);return 0;
@@ -88,8 +103,6 @@ int r5_filter_request(unsigned n){
 void r5_filter_refresh_construct425(void *object,const void *params){
     uint32_t state=LOAD(&job_state);
     r5_native_refresh_construct425(object,params);
-    /* Native request calls the constructor synchronously with argument+16;
-     * ordinary E4 parameters can never identify the worker-owned request. */
     if(params==job_request+4&&state&&!(state&~R5S_COOKIE_MAX)&&state==LOAD(&job_state))STORE(&job_object,(uintptr_t)object);
 }
 void r5_filter_refresh_execute425(void *object){
@@ -99,8 +112,6 @@ void r5_filter_refresh_execute425(void *object){
             r5_native_refresh_execute425(&copy);
             (void)CAS(&job_state,&running,state|JOB_FINISHED);return;
         }
-        /* Unknown selector representation: keep stock semantics, send no tag,
-         * and let the worker ABORT its still-unaccepted preparation. */
         (void)CAS(&job_state,&running,0);
     }
     r5_native_refresh_execute425(object);
@@ -134,7 +145,6 @@ static void header(uint8_t *p,unsigned op,const struct key *key){
 static int exchange(uint8_t *packet,size_t length,const struct key *key,unsigned budget,struct reply *reply){
     clock_fn clock=clock_source();sleep_fn sleep=sleep_source();uint64_t start,last,t;uint32_t old;
     if(!sleep||now(clock,&start))return -1;last=start;
-    /* Never erase a callback that owns the mail slot while it copies bytes. */
     for(unsigned poll=0;;poll++){
         old=LOAD(&inbox_state);if(old!=1&&CAS(&inbox_state,&old,3))break;
         if(poll==10||sleep(&pause,0))return -1;
@@ -169,17 +179,78 @@ static void native_submit(const struct key *key,uint32_t cookie,uint32_t *execut
     *executed=(__atomic_exchange_n(&job_state,0,__ATOMIC_ACQ_REL)==(cookie|JOB_FINISHED));STORE(&job_object,0);
     *accepted=(__atomic_exchange_n(&accept_stamp,0,__ATOMIC_ACQ_REL)==(stamp|ACK_FINISHED));
 }
+static int slot_has_mlut(unsigned n){
+    return n>=1u && n<=R5F_SLOTS && (catalog.mask&(1u<<(n-1u))) && (catalog.entry[n-1u].flags & R5F_SLOT_HAS_MLUT);
+}
+static int mlut_should_abort(void *ctx){
+    uint64_t want=*(const uint64_t *)ctx;
+    return !current() || LOAD(&desired)!=want;
+}
+static void mlut_sync_step(uint64_t t){
+    uint32_t slot=mlut_pending_slot;
+    if(!synced || !slot || slot!=LOAD(&applied) || t<mlut_retry_at)return;
+    if(!slot_has_mlut(slot)){
+        mlut_pending_slot=0;
+        return;
+    }
+    void *(*alloc_fn)(size_t)=(void *)r5_stage411_dlsym(0,"malloc");
+    void (*free_fn)(void *)=(void *)r5_stage411_dlsym(0,"free");
+    if(!alloc_fn||!free_fn){mlut_retry_at=t+1000;return;}
+    uint8_t *buf=alloc_fn(R5F_MLUT_RAW+MLUT_SRAM_BYTES);
+    if(!buf){mlut_retry_at=t+1000;return;}
+    uint8_t *raw=buf;
+    uint8_t *sram=buf+R5F_MLUT_RAW;
+    uint64_t want=LOAD(&desired);
+    int rc=-1;
+    if(r5_filter_store_read_mlut(&catalog,slot,raw)==0 &&
+       r5_mlut_expand_q13_to_sram(raw,sram)==0){
+        uint32_t scrc=r5_mlut_crc32(sram,MLUT_SRAM_BYTES);
+        mlut_active_slot=~0u; /* Unknown until CP confirms this generation. */
+        rc=r5_mlut_push_sram(sram,scrc,mlut_should_abort,&want);
+    }
+    free_fn(buf);
+    if(rc==0){
+        mlut_active_slot=slot;
+        mlut_pending_slot=0;
+        mlut_retry_at=0;
+    }else if(rc==1){
+        /* Aborted by newer UI switch or power loss; next tick handles new desired. */
+        mlut_pending_slot=0;
+    }else{
+        mlut_retry_at=t+1000;
+    }
+}
 static int save(unsigned n){unsigned v=n;if(r5_filter_store_selection(&v,1))return -1;saved=n;saved_valid=1;return 0;}
 static void finish(uint64_t want,unsigned n,unsigned explicit_command,int active,int complete,uint64_t t){
     if(!current())return;
     if(active){
         synced=1;STORE(&applied,n);STORE(&dirty,0);
+        if(slot_has_mlut(n)){
+            if(mlut_active_slot!=n){mlut_pending_slot=n;mlut_retry_at=0;}
+        }else{
+            mlut_pending_slot=0;
+            /* Caller already confirmed OFF before switching away from an active MLUT slot. */
+        }
         if(complete&&(!saved_valid||saved!=n)&&save(n))complete=0;
     }
     if(!current())return;
-    if(complete){STORE(&handled,want);if(explicit_command)STORE(&command_state,2);return;}
+    if(complete){
+        STORE(&handled,want);
+        /* The active slot has changed. Report success to the UI only
+         * after the CP confirms the matching MLUT commit. */
+        if(explicit_command){
+            if(mlut_pending_slot)mlut_sync_step(t);
+            if(current())STORE(&command_state,mlut_pending_slot?3:2);
+        }
+        return;
+    }
     if(!explicit_command){retry_at=t+1000;return;}
-    want=(want&0xffffffff00000000ull)|r5_filter_selected();STORE(&desired,want);STORE(&handled,want);STORE(&command_state,3);
+    /* If OFF succeeded but switching ISP failed, reconcile the surviving owner. */
+    unsigned prior=r5_filter_selected();
+    if(synced && slot_has_mlut(prior) && mlut_active_slot!=prior){
+        mlut_pending_slot=prior;mlut_retry_at=0;
+    }
+    want=(want&0xffffffff00000000ull)|prior;STORE(&desired,want);STORE(&handled,want);STORE(&command_state,3);
 }
 static void recover(uint64_t t){
     struct reply r;uint8_t packet[32];struct key key=recovery.key;
@@ -189,7 +260,8 @@ static void recover(uint64_t t){
     if(r.status==ACK_ACCEPTED&&recovery.cookie&&r.detail==recovery.cookie)recovery.accepted=1;
     else if(r.status!=ACK_OK&&r.status!=ACK_STALE){retry_at=t+500;return;}
     if(!current())return;
-    finish(recovery.want,key.slot,recovery.explicit_command,recovery.accepted,recovery.accepted&&recovery.executed,t);
+    if(recovery.accepted)STORE(&isp_applied,key.slot);
+    finish(recovery.want,recovery.logical_slot,recovery.explicit_command,recovery.accepted,recovery.accepted&&recovery.executed,t);
     recovery.key.seq=0;collect_pending=1;collect_at=0;
 }
 static void collect(uint64_t t){
@@ -198,38 +270,85 @@ static void collect(uint64_t t){
     key.seq=++sequence;header(packet,R5S_COLLECT,&key);
     if(!exchange(packet,sizeof(packet),&key,40,&r)&&r.status==ACK_OK&&!r.detail)collect_pending=0;
 }
-static void prepare(uint64_t want,unsigned n,unsigned explicit_command,uint64_t t){
-    uint8_t packet[32+R5F_COMPACT];struct key key={token,0,n,0};struct reply r;uint32_t executed=0,accepted=0,cookie=0;
-    if(sequence==UINT32_MAX||(n&&r5_filter_store_read(&catalog,n,packet+32))){finish(want,n,explicit_command,0,0,t);return;}
-    key.seq=++sequence;if(n)key.digest=r5f_crc(packet+32,R5F_COMPACT);
+static int mlut_turn_off_if_needed(uint64_t want,unsigned n,unsigned explicit_command,uint64_t t){
+    if(mlut_active_slot && (!synced || mlut_active_slot!=n)){
+        /* A lost OFF reply can mean CP already disabled the old table. */
+        mlut_active_slot=~0u;
+        if(r5_mlut_send_off()){
+            retry_at=t+250;
+            if(explicit_command && attempts>=3)finish(want,n,1,0,0,t);
+            return -1;
+        }
+        mlut_active_slot=0;
+        mlut_pending_slot=0;
+    }
+    return 0;
+}
+static void prepare(uint64_t want,unsigned n,unsigned isp_n,unsigned explicit_command,uint64_t t){
+    uint8_t packet[32+R5F_COMPACT];struct key key={token,0,isp_n,0};struct reply r;uint32_t executed=0,accepted=0,cookie=0;
+    if(isp_n && r5_filter_store_read(&catalog,isp_n,packet+32)){
+        finish(want,n,explicit_command,0,0,t);return;
+    }
+    if(mlut_turn_off_if_needed(want,n,explicit_command,t))return;
+    if(sequence==UINT32_MAX){
+        finish(want,n,explicit_command,0,0,t);return;
+    }
+    key.seq=++sequence;if(isp_n)key.digest=r5f_crc(packet+32,R5F_COMPACT);
     header(packet,R5S_PREPARE,&key);
-    if(!exchange(packet,n?sizeof(packet):32,&key,1350,&r)){
+    if(!exchange(packet,isp_n?sizeof(packet):32,&key,1350,&r)){
         if((r.status==ACK_OK||r.status==ACK_ACCEPTED)&&r.detail&&r.detail<=R5S_COOKIE_MAX){
             cookie=r.detail;
             if(r.status==ACK_OK)native_submit(&key,cookie,&executed,&accepted);
-            else accepted=1;
+            else if(r.status==ACK_ACCEPTED)accepted=1;
         }else if(r.status!=ACK_OK&&r.status!=ACK_ACCEPTED){
             finish(want,n,explicit_command,0,0,t);collect_pending=1;collect_at=0;return;
         }
     }
     if(!current())return;
-    if(executed&&accepted){finish(want,n,explicit_command,1,1,t);collect_pending=1;collect_at=0;return;}
-    recovery.key=key;recovery.want=want;recovery.cookie=cookie;recovery.executed=executed;recovery.accepted=accepted;
+    if(executed&&accepted){STORE(&isp_applied,isp_n);finish(want,n,explicit_command,1,1,t);collect_pending=1;collect_at=0;return;}
+    recovery.key=key;recovery.want=want;recovery.logical_slot=n;recovery.cookie=cookie;recovery.executed=executed;recovery.accepted=accepted;
     recovery.explicit_command=explicit_command;retry_at=0;recover(t);
 }
 void r5_filter_service(void){
-    uint64_t want,t;unsigned n,state,explicit_command;uint32_t busy=0;
-    if(!current()||!CAS(&service_busy,&busy,1))return;
-    if(now(clock_source(),&t))goto done;
-    if(recovery.key.seq){recover(t);goto done;}
+    uint64_t want,t;unsigned n,isp_n,state,explicit_command;uint32_t busy=0;
+    if(!r5_session_current()||!CAS(&service_busy,&busy,1))return;
+    if(now(clock_source(),&t))goto done_notime;
+    if(!LOAD(&ready))goto done;
+    if(recovery.key.seq){
+        recover(t);
+        if(!recovery.key.seq&&!LOAD(&dirty)&&LOAD(&desired)==LOAD(&handled))mlut_sync_step(t);
+        goto done;
+    }
     state=LOAD(&command_state);if(state==4)goto done;
+    /* Decouple front-end ISP from back-end 17^3 MLUT: PP ON forces front-end
+     * ISP to 0 while keeping applied/desired and 17^3 MLUT active; PP OFF
+     * restores front-end ISP to applied without interrupting MLUT. */
+    if(synced && state!=1 && LOAD(&isp_applied)!=(pp_active()?0u:LOAD(&applied))){
+        STORE(&dirty,1);
+        if(state==3)STORE(&command_state,0);
+        state=0;attempts=0;retry_at=0;
+    }
     want=LOAD(&desired);n=(unsigned)want;explicit_command=state==1;
-    if(state==3||(!LOAD(&dirty)&&want==LOAD(&handled))){collect(t);goto done;}
+    if(state==3||(!LOAD(&dirty)&&want==LOAD(&handled))){
+        mlut_sync_step(t);
+        collect(t);
+        goto done;
+    }
     if(n>R5F_SLOTS||(n&&!(catalog.mask&(1u<<(n-1))))){finish(want,n,explicit_command,0,0,t);goto done;}
+    isp_n=pp_active()?0u:n;
     if(attempted!=want){attempted=want;attempts=0;retry_at=0;}
+    if(!isp_n && attempts>=30 && t>=retry_at)attempts=0;
     if(t<retry_at||attempts>=30){collect(t);goto done;}
     attempts++;
-    if(synced&&n==r5_filter_selected())finish(want,n,explicit_command,1,1,t);
-    else prepare(want,n,explicit_command,t);
-done:STORE(&service_busy,0);
+    if(synced && LOAD(&isp_applied)==isp_n){
+        if(n==r5_filter_selected())finish(want,n,explicit_command,1,1,t);
+        else if(!mlut_turn_off_if_needed(want,n,explicit_command,t))finish(want,n,explicit_command,1,1,t);
+    }else prepare(want,n,isp_n,explicit_command,t);
+    /* Push newly committed slot's MLUT immediately after R5S_ACCEPT or PP-mode switch. */
+    if(!LOAD(&dirty)&&LOAD(&desired)==LOAD(&handled))mlut_sync_step(t);
+done:
+#ifdef R5_MLUT_DIAG_HELP
+    r5_mlut_poll_stat(t,mlut_active_slot!=0u||mlut_pending_slot!=0u||r5_dcal_menu_selected()!=0u);
+#endif
+done_notime:STORE(&service_busy,0);
 }

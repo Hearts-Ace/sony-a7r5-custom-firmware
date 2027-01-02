@@ -1,4 +1,4 @@
-"""Insert one native menu peer and relocate the PLT RELA table without growth.
+"""Insert native menu peers and relocate the PLT RELA table without growth.
 
 No original evidence is edited. The caller passes its new AP image, after
 adding the module PT_LOAD. Every original parent record and PLT relocation is
@@ -124,7 +124,6 @@ def patch_menu_parent(image, rx_file, runtime_code, module_audit, rx_capacity=65
         if section.name == '.rela.dyn': patch(shoff+i*shentsize+32,struct.pack('<Q',rela['sh_size']+120))
         if section.name == '.rela.plt':
             patch(shoff+i*shentsize+16,struct.pack('<2Q',plt_va,plt_file))
-    # Update the actual new executable PT_LOAD range; module audit stays source-only.
     phoff, phentsize = elf['e_phoff'], elf['e_phentsize']
     for i, segment in enumerate(elf.iter_segments()):
         if segment['p_type']=='PT_LOAD' and segment['p_vaddr']==rx:

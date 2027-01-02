@@ -2,6 +2,7 @@
 #include "r5_runtime_session.h"
 #include "r5_native_lut_directory.h"
 extern void *r5_stage411_dlsym(void *,const char *);
+#define R5_STREAM_CHUNK 16384u
 struct store {
     struct r5_lut_directory directory;
     intptr_t (*pread)(int,void *,size_t,int64_t);
@@ -28,43 +29,74 @@ static int end(struct store *s,int result){
 }
 static int read_at(void *ctx,uint32_t offset,uint8_t *out,size_t n,size_t *actual){
     struct store *s=ctx;intptr_t got;
-    *actual=0;if(!s->opened||n>R5F_MAX+1)return -1;
+    *actual=0;if(!s->opened||n>32768u)return -1;
     got=s->pread((int)s->file,out,n,(int64_t)offset);
     if(got<0||(size_t)got>n)return -1;*actual=(size_t)got;return 0;
 }
 int r5_filter_store_available(void){struct store s={0};if(begin(&s))return -1;return end(&s,0);}
 int r5_filter_store_index(struct r5f_index *index){
-    struct store s={0};size_t used=0,got;int rc;uint8_t *bytes;
-    void *(*allocate)(size_t)=(void *)r5_stage411_dlsym(0,"malloc");
-    if(!allocate||begin(&s))return -1;
+    struct store s={0};struct r5f_reader reader={&s,read_at};int rc;
+    if(!index||begin(&s))return -1;
     rc=r5_lut_directory_read_open(&s.directory,R5_LOOK_STORE,&s.file);
     if(rc)return end(&s,rc==1?1:-1);s.opened=1;
-    bytes=allocate(R5F_MAX+1);if(!bytes)return end(&s,-1);s.scratch=bytes;
-    do{got=0;rc=read_at(&s,(uint32_t)used,bytes+used,R5F_MAX+1-used,&got);
-       if(rc)break;used+=got;}while(got&&used<R5F_MAX+1);
-    rc=rc?-1:r5f_index_bytes(bytes,used,index);return end(&s,rc);
+    /* Lightweight index: reads only header + TOC + slot names (<4 KiB).
+     * Rejects residual R5CUST4 cleanly with return code 2 (R5_INVALID). */
+    rc=r5f_index_reader(&reader,index,0)?2:0;
+    return end(&s,rc);
 }
-int r5_filter_store_publish(const uint8_t *bytes,size_t length,struct r5f_index *index){
-    struct store s={0};struct r5f_index next;uint8_t chunk[512];size_t used,got;int rc=-1;
-    if(r5f_index_bytes(bytes,length,&next)||begin(&s))return -1;
-    if(r5_lut_directory_unlink(&s.directory,R5_LOOK_PENDING)||r5_lut_directory_create(&s.directory,R5_LOOK_PENDING,&s.file))goto done;
+static int write_all(struct store *s,const uint8_t *buf,size_t len){
+    size_t used=0;
+    while(used<len){
+        size_t wrote=0;
+        if(r5_lut_directory_write(&s->directory,s->file,buf+used,len-used,&wrote)||!wrote||wrote>len-used)return -1;
+        used+=wrote;
+    }
+    return 0;
+}
+int r5_filter_store_publish_stream(int (*read_next)(void *,uint8_t *,size_t,size_t *),
+                                   void *ctx,struct r5f_index *index,uint32_t *out_bytes){
+    struct store s={0};struct r5f_index next;struct r5f_reader reader={&s,read_at};
+    void *(*allocate)(size_t)=(void *)r5_stage411_dlsym(0,"malloc");
+    uint8_t *chunk;size_t total=0;int rc=-1;
+    if(out_bytes)*out_bytes=0;
+    if(!read_next||!index||!allocate||begin(&s))return -1;
+    chunk=allocate(R5_STREAM_CHUNK);if(!chunk)return end(&s,-1);
+    s.scratch=chunk;
+    if(r5_lut_directory_unlink(&s.directory,R5_LOOK_PENDING)||
+       r5_lut_directory_create(&s.directory,R5_LOOK_PENDING,&s.file))goto done;
     s.opened=1;
-    for(used=0;used<length;used+=got){
-        got=0;if(r5_lut_directory_write(&s.directory,s.file,bytes+used,length-used,&got)||!got||got>length-used)goto done;
+    for(;;){
+        size_t got=0;
+        if(!r5_session_current())goto done;
+        if(read_next(ctx,chunk,R5_STREAM_CHUNK,&got))goto done;
+        if(!got)break;
+        if(got>R5_STREAM_CHUNK || total>R5F_MAX || got>R5F_MAX-total)goto done;
+        if(write_all(&s,chunk,got))goto done;
+        total+=got;
+    }
+    if(out_bytes)*out_bytes=(uint32_t)total;
+    if(total==0){
+        uint8_t empty[R5F_HEADER];
+        r5f_empty(empty);
+        if(write_all(&s,empty,sizeof(empty)))goto done;
     }
     if(r5_lut_directory_sync(&s.directory,s.file))goto done;
     if(r5_lut_directory_close(&s.directory,s.file)){s.opened=0;goto done;}s.opened=0;
     if(r5_lut_directory_read_open(&s.directory,R5_LOOK_PENDING,&s.file))goto done;s.opened=1;
-    for(used=0;used<length;used+=got){
-        size_t n=length-used;if(n>sizeof(chunk))n=sizeof(chunk);got=0;
-        if(read_at(&s,(uint32_t)used,chunk,n,&got)||!got||got>n)goto done;
-        for(size_t i=0;i<got;i++)if(chunk[i]!=bytes[used+i])goto done;
-    }
-    got=0;if(read_at(&s,(uint32_t)length,chunk,1,&got)||got)goto done;
+    /* Full streaming verification on R5NATIVE.NEW: header, TOC, non-overlap,
+     * EOF, every 1232 B ISP record, every 29480 B MLUT CRC32, and whole-file CRC32. */
+    if(r5f_index_reader(&reader,&next,1))goto done;
     if(r5_lut_directory_close(&s.directory,s.file)){s.opened=0;goto done;}s.opened=0;
-    if(!r5_session_current()||s.directory.api.renameat(s.directory.fd,"R5NATIVE.NEW",s.directory.fd,"R5NATIVE.BIN")||s.directory.api.sync(s.directory.fd))goto done;
+    if(!r5_session_current()||
+       s.directory.api.renameat(s.directory.fd,"R5NATIVE.NEW",s.directory.fd,"R5NATIVE.BIN")||
+       s.directory.api.sync(s.directory.fd))goto done;
     *index=next;rc=0;
-done:return end(&s,rc);
+done:
+    if(rc){
+        if(s.opened){(void)r5_lut_directory_close(&s.directory,s.file);s.opened=0;}
+        (void)r5_lut_directory_unlink(&s.directory,R5_LOOK_PENDING);
+    }
+    return end(&s,rc);
 }
 int r5_filter_store_read(const struct r5f_index *index,unsigned slot,uint8_t compact[R5F_COMPACT]){
     struct store s={0};struct r5f_reader reader={&s,read_at};int rc;
@@ -72,6 +104,13 @@ int r5_filter_store_read(const struct r5f_index *index,unsigned slot,uint8_t com
     rc=r5_lut_directory_read_open(&s.directory,R5_LOOK_STORE,&s.file);
     if(rc)return end(&s,-1);s.opened=1;
     rc=r5f_read_one(&reader,index,slot,compact);return end(&s,rc);
+}
+int r5_filter_store_read_mlut(const struct r5f_index *index,unsigned slot,uint8_t mlut[R5F_MLUT_RAW]){
+    struct store s={0};struct r5f_reader reader={&s,read_at};int rc;
+    if(begin(&s))return -1;
+    rc=r5_lut_directory_read_open(&s.directory,R5_LOOK_STORE,&s.file);
+    if(rc)return end(&s,-1);s.opened=1;
+    rc=r5f_read_mlut(&reader,index,slot,mlut);return end(&s,rc);
 }
 
 #define R5_FILTER_SELECTION_FILE "R5FILTER.BIN"

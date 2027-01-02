@@ -9,10 +9,8 @@
 .thumb_func
 wfm2_cp_opd_publish_hook:
     strb.w  r4, [r5, #0x7e0]
-    push    {r4, lr}
     mov     r0, r5
-    bl      wfm2_cp_on_opd_publish
-    pop     {r4, pc}
+    b.w     wfm2_cp_on_opd_publish
 
 /* 2. VFXMIX0 VSYNC progressive arm hook at 0x00b8705a (B.W, replaces: orr.w r4, r5, r1 = 45ea0104) */
 .section .text.wfm2_cp_vsync_arm_hook, "ax", %progbits
@@ -105,123 +103,222 @@ dcal_cp_gain_hook:
     add     sp, sp, #8
     pop     {r4, pc}
 
-/* 8. 4.81 VPH P1 3x3 MTX2 hook at 0x005303fc (BL 0x00ba617a(r0=mtx9, r1=phys_ch), r4=logical_disp) */
-.section .text.dcal_cp_mtx2_hook, "ax", %progbits
+/* 8..18. VPH P1 DCAL tail-call hooks (packed in one section without per-stub 4B padding) */
+.section .text.dcal_cp_hooks, "ax", %progbits
 .balign 4
 .global dcal_cp_mtx2_hook
 .thumb_func
 dcal_cp_mtx2_hook:
-    push    {r4, lr}
     mov     r2, r4
-    bl      dcal_cp_on_mtx2
-    pop     {r4, pc}
+    b.w     dcal_cp_on_mtx2
 
-/* 9. 4.81 VPH P1 49x3 Gamma hook at 0x0053040c (BL 0x00ba627a(r0=gam49x3, r1=phys_ch), r4=logical_disp) */
-.section .text.dcal_cp_gamma_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_gamma_hook
 .thumb_func
 dcal_cp_gamma_hook:
-    push    {r4, lr}
     mov     r2, r4
-    bl      dcal_cp_on_gamma
-    pop     {r4, pc}
+    b.w     dcal_cp_on_gamma
 
-/* 10. 4.82 VPH P1 32B 4-quadrant YCbCr Chroma hook at 0x00530846 (BL 0x00ba578c(r0=c32, r1=phys_ch), r5=logical_disp) */
-.section .text.dcal_cp_chroma4q_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_chroma4q_hook
 .thumb_func
 dcal_cp_chroma4q_hook:
-    push    {r4, lr}
     mov     r2, r5
-    bl      dcal_cp_on_chroma4q
-    pop     {r4, pc}
+    b.w     dcal_cp_on_chroma4q
 
-/* 11. 4.82 VPH P1 8B enhancer enable hook at 0x00530432 (BL 0x00ba58f8(r0=en, r1=phys_ch), r4=logical_disp) */
-.section .text.dcal_cp_enh_en_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_enh_en_hook
 .thumb_func
 dcal_cp_enh_en_hook:
-    push    {r4, lr}
     mov     r2, r4
-    bl      dcal_cp_on_enh_en
-    pop     {r4, pc}
+    b.w     dcal_cp_on_enh_en
 
-/* 12. 4.82 VPH P1 8B enhancer params hook at 0x0053043a (BL 0x00ba590e(r0=p8, r1=phys_ch), r4=logical_disp) */
-.section .text.dcal_cp_enh8_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_enh8_hook
 .thumb_func
 dcal_cp_enh8_hook:
-    push    {r4, lr}
     mov     r2, r4
-    bl      dcal_cp_on_enh8
-    pop     {r4, pc}
+    b.w     dcal_cp_on_enh8
 
-/* 13. DCL3 VPH P1 CABC enable hook at 0x0052fb70 (BL 0x00ba5e86(r0=en, r1=phys_ch), r5=logical_disp) */
-.section .text.dcal_cp_cabc_en_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_cabc_en_hook
 .thumb_func
 dcal_cp_cabc_en_hook:
-    push    {r4, lr}
     mov     r2, r5
-    bl      dcal_cp_on_cabc_en
-    pop     {r4, pc}
+    b.w     dcal_cp_on_cabc_en
 
-/* 14. DCL3 VPH P1 CABC mode hook at 0x0052fb7a (BL 0x00ba5f68(r0=mode, r1=phys_ch), r5=logical_disp) */
-.section .text.dcal_cp_cabc_mode_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_cabc_mode_hook
 .thumb_func
 dcal_cp_cabc_mode_hook:
-    push    {r4, lr}
     mov     r2, r5
-    bl      dcal_cp_on_cabc_mode
-    pop     {r4, pc}
+    b.w     dcal_cp_on_cabc_mode
 
-/* 15. DCL3 VPH P1 CABC 4B params hook at 0x0052fb82 (BL 0x00ba5f2e(r0=p4, r1=phys_ch), r5=logical_disp) */
-.section .text.dcal_cp_cabc_p4_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_cabc_p4_hook
 .thumb_func
 dcal_cp_cabc_p4_hook:
-    push    {r4, lr}
     mov     r2, r5
-    bl      dcal_cp_on_cabc_p4
-    pop     {r4, pc}
+    b.w     dcal_cp_on_cabc_p4
 
-/* 16. DCL3 VPH P1 CABC sub-block enable hook at 0x00ba0bb0 (BL 0x00ba5e9c(r0=en, r1=phys_ch), r4=logical_disp) */
-.section .text.dcal_cp_cabc_sub_en_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_cabc_sub_en_hook
 .thumb_func
 dcal_cp_cabc_sub_en_hook:
-    push    {r4, lr}
     mov     r2, r4
-    bl      dcal_cp_on_cabc_sub_en
-    pop     {r4, pc}
+    b.w     dcal_cp_on_cabc_sub_en
 
-/* 17. DCL3 VPH P1 CABC sub-block 6B params hook at 0x00ba0bd4 (BL 0x00ba5eb2(r0=p6, r1=phys_ch), r4=logical_disp) */
-.section .text.dcal_cp_cabc_sub6_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_cabc_sub6_hook
 .thumb_func
 dcal_cp_cabc_sub6_hook:
-    push    {r4, lr}
     mov     r2, r4
-    bl      dcal_cp_on_cabc_sub6
-    pop     {r4, pc}
+    b.w     dcal_cp_on_cabc_sub6
 
-/* 18. DCL3 VPH P1 YCbCr->RGB 3x3 s11 matrix hook at 0x005312e2 (BL 0x00ba5968(r0=m9, r1=phys_ch), sb/r9=logical_disp) */
-.section .text.dcal_cp_ycc2rgb_hook, "ax", %progbits
-.balign 4
 .global dcal_cp_ycc2rgb_hook
 .thumb_func
 dcal_cp_ycc2rgb_hook:
-    push    {r4, lr}
     mov     r2, sb
-    bl      dcal_cp_on_ycc2rgb
+    b.w     dcal_cp_on_ycc2rgb
+
+/* 19. 4.86 MLUT boot init hook at 0x001514a6 (wraps BL 0x00bb5904 DMAC init) */
+.section .text.mlut_cp_boot_hook, "ax", %progbits
+.balign 4
+.global mlut_cp_boot_hook
+.thumb_func
+mlut_cp_boot_hook:
+    push    {r4, lr}
+    ldr     r4, 1f
+    blx     r4                  /* original DMAC init 0x00bb5904 */
+    bl      mlut_cp_boot_init   /* activate Task 171, IRQ 0x17F, DMAC ch 5 (zero MMIO) */
     pop     {r4, pc}
+    .balign 4
+1:  .word   0x00bb5905
+
+/* 20. 4.86 MLUT Task 171 dispatch hook at 0x00b4374e (wraps BL 0x0050cfc4(r0=msg)) */
+.section .text.mlut_cp_uipc_hook, "ax", %progbits
+.balign 4
+.global mlut_cp_uipc_hook
+.thumb_func
+mlut_cp_uipc_hook:
+    ldr     r1, [r0]
+    ldr     r2, 1f
+    cmp     r1, r2
+    beq     .Lmlut_task_load
+    ldr.w   pc, 3f
+.Lmlut_task_load:
+    b.w     mlut_cp_task_load
+    .balign 4
+1:  .word   0x4d4c5431
+3:  .word   0x0050cfc5
+
+/* 21. 4.86 MLUT VFX4B per-frame 0x10FC bypass hook at 0x00b73866 (BL 0x00b72442(r0=v13, r1=ch), r5=a1) */
+.section .text.mlut_cp_frame_hook, "ax", %progbits
+.balign 4
+.global mlut_cp_frame_hook
+.thumb_func
+mlut_cp_frame_hook:
+    push    {r0-r3, r12, lr}
+    mov     r2, r5
+    bl      mlut_cp_on_frame_apply
+    pop     {r0-r3, r12, lr}
+    ldr.w   pc, 1f
+    .balign 4
+1:  .word   0x00b72443
+
+/* 22. 4.86 MLUT VFX4B preserve bit 21/28 hook at 0x00b764d6 (BL 0x00b71052(r0=a1, r1=ch)) */
+.section .text.mlut_cp_preserve_hook, "ax", %progbits
+.balign 4
+.global mlut_cp_preserve_hook
+.thumb_func
+mlut_cp_preserve_hook:
+    push    {r0-r3, r12, lr}
+    movs    r2, #174
+    bl      mlut_preserve
+    pop     {r0-r3, r12, lr}
+    ldr.w   pc, 1f
+    .balign 4
+1:  .word   0x00b71053
+
+/* 23. 4.86 MLUT VFX4B preserve sub-struct bit 21/28 hook at 0x00b764fc (BL 0x00b72034(r0=s612, r1=ch)) */
+.section .text.mlut_cp_preserve_sub_hook, "ax", %progbits
+.balign 4
+.global mlut_cp_preserve_sub_hook
+.thumb_func
+mlut_cp_preserve_sub_hook:
+    push    {r0-r3, r12, lr}
+    movs    r2, #21
+    bl      mlut_preserve
+    pop     {r0-r3, r12, lr}
+    ldr.w   pc, 1f
+    .balign 4
+1:  .word   0x00b72035
+
+/* 24. 4.86 MLUT VFX4B HW Open hook at 0x00b73f50 (wraps BL 0x00b764e6(r0=ctx, r1=ch)) */
+.section .text.mlut_cp_vfx_open_hook, "ax", %progbits
+.balign 4
+.global mlut_cp_vfx_open_hook
+.thumb_func
+mlut_cp_vfx_open_hook:
+    push    {r4, r5, r6, lr}
+    mov     r4, r0
+    mov     r5, r1
+    mov     r0, r1
+    bl      mlut_cp_pre_vfx_open
+    mov     r6, r0
+    mov     r0, r4
+    mov     r1, r5
+    ldr     r12, 1f
+    blx     r12
+    mov     r4, r0
+    mov     r0, r5
+    mov     r1, r6
+    bl      mlut_cp_post_vfx_open
+    mov     r0, r4
+    pop     {r4, r5, r6, pc}
+    .balign 4
+1:  .word   0x00b764e7
+
+
+/* The original memory-manager release paths hold the entry in r4/r6.
+ * Pass the entry to the observer with the three stock arguments intact. */
+.section .text.mlut_pin_by_sa, "ax", %progbits
+.balign 4
+.global mlut_pin_by_sa
+.thumb_func
+mlut_pin_by_sa:
+    mov r3,r4
+    b.w mlut_pin_drop
+.global mlut_pin_by_id
+.thumb_func
+mlut_pin_by_id:
+    mov r3,r6
+    b.w mlut_pin_drop
+
+/* VPH 0xb9c29e: r0 = logical display, r8 = selected PA descriptor. */
+.section .text.mlut_vph_skip_hook, "ax", %progbits
+.balign 4
+.global mlut_vph_skip_hook
+.thumb_func
+mlut_vph_skip_hook:
+    mov r1, r8
+    b.w mlut_vph_skip
+
+/* VPH 0xb9c320: atomic commit wrapper (0xb9ab8e + 0xb892f8 + 0xb9c166) -> 0xb9c36b. */
+.section .text.mlut_vph_commit_hook, "ax", %progbits
+.balign 4
+.global mlut_vph_commit_hook
+.thumb_func
+mlut_vph_commit_hook:
+    bl      mlut_vph_commit
+    ldr.w   pc, 1f
+    .balign 4
+1:  .word   0x00b9c36b
+
+/* R5 4.00 still live-view selector. Forward the actual crop flag to
+ * the policy and return to the stock builder with only r1 adjusted.
+ * The original fifth and sixth arguments remain on the caller stack. */
+.section .text.mlut_hq_hook, "ax", %progbits
+.balign 4
+.global mlut_hq_hook
+.thumb_func
+mlut_hq_hook:
+    push    {r0, r2, r3, lr}
+    ldr     r2, [sp, #16]
+    bl      mlut_hq_mode
+    mov     r1, r0
+    pop.w   {r0, r2, r3, lr}
+    ldr.w   pc, 1f
+    .balign 4
+1:  .word   0x00af746f

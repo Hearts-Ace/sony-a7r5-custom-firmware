@@ -1,0 +1,151 @@
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "r5_mlut.h"
+
+static uint16_t get16(const uint8_t *p) {
+    return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
+}
+
+static void put16(uint8_t *p, uint16_t v) {
+    p[0] = (uint8_t)v;
+    p[1] = (uint8_t)(v >> 8);
+}
+
+static size_t sony_sram_off(unsigned ch, unsigned r17, unsigned g17, unsigned b17) {
+    unsigned sb = ((r17 & 1u) << 2) | ((g17 & 1u) << 1) | (b17 & 1u);
+    unsigned idx10 = (r17 >> 1) * 100u + (g17 >> 1) * 10u + (b17 >> 1);
+    return (size_t)(ch * 8000u + sb * 1000u + idx10) * 2u;
+}
+
+/* Exercise the production transport, including invalid and missing commit replies. */
+static uint32_t tx_seq, offset, failure, sleeps;
+static uint32_t read32(const uint8_t *p){
+    return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+}
+static void write32(uint8_t *p,uint32_t x){for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(x>>(8*i));}
+static uint32_t checksum(const uint8_t *p,size_t n){
+    uint32_t h=2166136261u;
+    for(size_t i=0;i<n;i++)h=(h^(i>=12 && i<16?0:p[i]))*16777619u;
+    return h;
+}
+int r5_session_current(void){return 1;}
+uint32_t r5_osal_msg_size(const void *p){(void)p;return MLUT_STAT_REPLY_LEN;}
+static int sleep_mock(const void *a,void *b){(void)a;(void)b;sleeps++;return 0;}
+void *r5_stage411_dlsym(void *ctx,const char *name){
+    (void)ctx;assert(!strcmp(name,"nanosleep"));return (void *)sleep_mock;
+}
+int r5_native_ap_send(void *ctx,const uint8_t *p,size_t n){
+    (void)ctx;assert(checksum(p,n)==read32(p+12));
+    if(p[2]==MLUT_OP_CHUNK){
+        assert(n==824 && read32(p+20)==800 && read32(p+16)==offset);
+        if(!offset)tx_seq=read32(p+8);
+        assert(tx_seq==read32(p+8));offset+=800;return 0;
+    }
+    assert(p[2]==MLUT_OP_SET_MODE && n==32);
+    if(p[3])assert(offset==48000 && tx_seq==read32(p+8));
+    offset=0;
+    if(failure==1)return 0;
+    uint8_t ack[MLUT_STAT_REPLY_LEN]={0xe7,1,MLUT_OP_STAT_REPLY,0};
+    ack[3]=p[3]?6:0;
+    if(failure==2)ack[3]^=6;
+    if(failure==3)ack[3]^=4;
+    write32(ack+4,MLUT_FILE_MAGIC);
+    write32(ack+0x10,669u | (0x2du << 24));
+    write32(ack+0x14,77u | (0x5101u << 16));
+    write32(ack+0x18,0x00255101u);
+    write32(ack+0x1c,88);
+    write32(ack+8,89);
+    write32(ack+0x24,0x11000000u);
+    write32(ack+0x3c,0x38f023f0u);
+    write32(ack+0x28,42);
+    write32(ack+0x2c,1280u | (720u << 16));
+    write32(ack+0x30,0x5a102021u);
+    write32(ack+0x34,1600u | (904u << 16));
+    write32(ack+0x38,1280u | (720u << 16));
+    write32(ack+32,read32(p+8)-(failure==4));
+    write32(ack+12,checksum(ack,MLUT_STAT_REPLY_LEN)+(failure==5));
+    assert(r5_mlut_inbound(ack,0x90030001u+(failure==6))==(failure!=6));
+    return 0;
+}
+
+int main(void) {
+    uint8_t *compact = malloc(R5_MLUT_COMPACT_BYTES);
+    uint8_t *sram = malloc(MLUT_SRAM_BYTES);
+    uint8_t *touched = calloc(MLUT_SRAM_BYTES, 1u);
+    assert(compact && sram && touched);
+
+    /* Fill compact 17^3 LUT in .cube order (b outer, g mid, r inner) with distinct Q13 values. */
+    size_t pos = 0;
+    for (unsigned b = 0; b < 17u; b++) {
+        for (unsigned g = 0; g < 17u; g++) {
+            for (unsigned r = 0; r < 17u; r++) {
+                uint16_t rv = (uint16_t)(r * 512u + g * 7u + b * 3u);
+                uint16_t gv = (uint16_t)(g * 512u + b * 5u + r * 2u);
+                uint16_t bv = (uint16_t)(b * 512u + r * 11u + g);
+                put16(compact + pos + 0u, rv);
+                put16(compact + pos + 2u, gv);
+                put16(compact + pos + 4u, bv);
+                pos += 6u;
+            }
+        }
+    }
+    assert(pos == R5_MLUT_COMPACT_BYTES);
+
+    /* Pre-fill sram with garbage to confirm expansion zeroes all unused subbank padding. */
+    memset(sram, 0xa5, MLUT_SRAM_BYTES);
+    assert(r5_mlut_expand_q13_to_sram(compact, sram) == 0);
+
+    for (unsigned b = 0; b < 17u; b++) {
+        for (unsigned g = 0; g < 17u; g++) {
+            for (unsigned r = 0; r < 17u; r++) {
+                uint16_t exp[3] = {
+                    (uint16_t)(r * 512u + g * 7u + b * 3u),
+                    (uint16_t)(g * 512u + b * 5u + r * 2u),
+                    (uint16_t)(b * 512u + r * 11u + g),
+                };
+                for (unsigned c = 0; c < 3u; c++) {
+                    size_t off = sony_sram_off(c, r, g, b);
+                    assert(off + 2u <= MLUT_SRAM_BYTES);
+                    assert(get16(sram + off) == exp[c]);
+                    touched[off] = 1u;
+                    touched[off + 1u] = 1u;
+                }
+            }
+        }
+    }
+    for (size_t i = 0; i < MLUT_SRAM_BYTES; i++) {
+        if (!touched[i]) assert(sram[i] == 0u);
+    }
+
+    /* CRC32 determinism & error handling */
+    uint32_t c1 = r5_mlut_crc32(sram, MLUT_SRAM_BYTES);
+    assert(c1 != 0u);
+    sram[1234] ^= 1u;
+    assert(r5_mlut_crc32(sram, MLUT_SRAM_BYTES) != c1);
+    assert(r5_mlut_expand_q13_to_sram(NULL, sram) != 0);
+    assert(r5_mlut_expand_q13_to_sram(compact, NULL) != 0);
+
+    for(failure=0;failure<=6;failure++){
+        sleeps=0;
+        assert(r5_mlut_push_sram(sram,r5_mlut_crc32(sram,48000),NULL,NULL)==(failure?-1:0));
+        assert(sleeps==(failure?115u:15u));
+        assert(r5_mlut_send_off()==(failure?-1:0));
+    }
+    assert(!strcmp(r5_mlut_diag_line(),"AF1 LCD904+488 EVF904 F9528R15/0 O0 Q16/90 X88/89 P15H3S0 T0 C0 B0 E0 L669 V42 SK77/17 1280x720 D1R0W1A5 K2 L1600x904 D1R0W1A5 V1280x720 D1R2W0A2"));
+    {
+        uint8_t z[64]={0xe7,1,MLUT_OP_STAT_REPLY,6};
+        write32(z+4,MLUT_FILE_MAGIC); write32(z+0x10,10); write32(z+0x28,5);
+        write32(z+0x34,1600u|(904u<<16)); write32(z+0x18,0x00002101u);
+        write32(z+12,checksum(z,64));
+        assert(r5_mlut_inbound(z,0x90030001u)==1);
+        assert(!strcmp(r5_mlut_diag_line(),"AF0 LCD0 EVF0 F0R0/0 O0 Q0/0 X0/0 P0H0S0 T1 C0 B0 E0 L10 V5 SK0 K0 L1600x904 D1R0W1A2"));
+    }
+    free(touched);
+    free(sram);
+    free(compact);
+    printf("mlut 5.25 layout, CRC, 60 chunks, ON/OFF ACK tests PASS\n");
+    return 0;
+}

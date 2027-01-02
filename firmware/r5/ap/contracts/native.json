@@ -105,5 +105,8 @@
   "r5_native_fsys_read": 57217336,
   "r5_native_fsys_close": 57217316,
   "r5_native_creative_sequence_request": 38471552,
-  "r5_native_serialize_color": 55903060
+  "r5_native_serialize_color": 55903060,
+  "r5_native_pp_pointer": 42657024,
+  "r5_native_pp_browse": 29815740,
+  "r5_native_pp_commit": 29972232
 }

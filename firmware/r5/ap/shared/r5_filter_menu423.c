@@ -13,6 +13,7 @@ _Static_assert(R5_FILTER_ROW_FIRST + R5_FILTER_ROW_COUNT <= R5_LENSWB_ROW_FIRST,
 _Static_assert(R5_LENSWB_ROW_FIRST + R5_LENSWB_ROW_COUNT <= R5_DCAL_ROW_FIRST, "lenswb/dcal row overlap");
 _Static_assert(R5_DCAL_ROW_FIRST + R5_DCAL_ROW_COUNT <= R5_ASPECT_ALIAS_FIRST, "dcal/aspect row overlap");
 extern unsigned r5_filter_selected(void);
+extern unsigned r5_filter_blocks_pp(void);
 extern int r5_filter_request(unsigned);
 extern uint32_t r5_filter_available_mask(void);
 extern const char *r5_filter_short_name(unsigned);

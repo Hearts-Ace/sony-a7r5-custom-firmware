@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream a fully verified local 4.85 DAT from the original archive.
+"""Stream a fully verified local 5.19 DAT from the original archive.
 
 Only the final DAT and replacement members are stored. No second complete TAR,
 FDAT plaintext or previous custom-firmware archive is created or consumed.
@@ -35,7 +35,7 @@ def main():
     config = load_inputs(args.inputs, signing=True)
     report = json.loads((args.build / 'build.json').read_text())
     component_hash_diffs = match_components(validation, report['components'], strict=args.strict_component_hashes)
-    assert report['passed'] and report['version'] == '4.85'
+    assert report['passed'] and report['version'] == '5.25'
     assert set(report['partitions']) == {'nflasha3', 'nflasha5', 'nflasha8', 'nflasha15'}
     for name, row in report['partitions'].items():
         assert identity(args.build / 'partitions' / name) == row
@@ -52,9 +52,12 @@ def main():
         'sony_public_key': 'sony_public.pem', 'private_key': 'private.pem'}.items():
         if key in config:
             (inputs / name).symlink_to(config[key])
+    if 'stock_fdat_prefix' in config and 'original_fdat' not in config:
+        # Only the header and the updater precede the verified TAR view.
+        (inputs / 'original.fdat').symlink_to(config['stock_fdat_prefix'])
     replacements = {'0700_part_image/dev/' + name: args.build / 'partitions' / name
         for name in report['partitions']}
-    with tarfile.open(config['original_tar'], 'r:') as archive:
+    with config['original_tar'].open('rb') as source_stream, tarfile.open(fileobj=source_stream, mode='r:') as archive:
         members = archive.getmembers()
         by_name = {member.name: member for member in members}
         assert len(by_name) == len(members)
@@ -92,7 +95,8 @@ def main():
     with overlay.open('rb') as stream:
         archive_sha = digest_stream(stream)
     facts = []
-    with tarfile.open(config['original_tar'], 'r:') as original, overlay.open('rb') as stream, tarfile.open(fileobj=stream, mode='r:') as result:
+    with config['original_tar'].open('rb') as stock, tarfile.open(fileobj=stock, mode='r:') as original, \
+            overlay.open('rb') as stream, tarfile.open(fileobj=stream, mode='r:') as result:
         assert [member.get_info() for member in original.getmembers()] == [member.get_info() for member in result.getmembers()]
         for member in members:
             if not member.isfile():
@@ -114,7 +118,7 @@ def main():
     package.ROOT = out / 'work'
     package.OUT = out
     package.TAR = overlay
-    package.VERSION = '4.85'
+    package.VERSION = '5.25'
     package.TAG = '472'
     package.NAME = 'BODYDATA.DAT'
     package.REFERENCE_DAT = args.reference_dat.expanduser().resolve() if args.reference_dat else None
@@ -137,7 +141,7 @@ def main():
         device_acceptance_tested=False)
     save(out / 'verification.json', receipt)
     check()
-    print(json.dumps(dict(passed=True, version='4.85', output_sha256=receipt['output_sha256'],
+    print(json.dumps(dict(passed=True, version='5.25', output_sha256=receipt['output_sha256'],
         all_plaintext_verified=True, camera_io=False), ensure_ascii=False))
 
 

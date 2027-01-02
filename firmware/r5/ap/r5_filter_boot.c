@@ -1,5 +1,6 @@
-/* Whole-package SD import is confined to cold boot. Only the immutable file
- * index survives; every later selection reads one record from eMMC. */
+/* Whole-package SD import is confined to cold boot (streaming 16 KiB chunks
+ * directly into R5NATIVE.NEW -> full verification -> atomic rename). Only the
+ * immutable file index survives; every later selection reads one record on demand. */
 #include <stdint.h>
 #include <stddef.h>
 #include "r5_fsys_adapter.h"
@@ -58,16 +59,31 @@ void r5_stage411_media(uint32_t slot,uint32_t status,uint32_t drive) {
     if(!status&&drive>='A'&&drive<='Z')value|=0x40000000u|drive;
     STORE(&r5_stage411_state.media[slot],value);r5sound_media(slot,status,drive);
 }
+
+struct sd_stream_ctx {
+    struct r5_fsys_reader *reader;
+    uintptr_t handle;
+    clock_fn clock;
+    uint64_t start;
+    uint64_t last;
+};
+static int sd_stream_read(void *vctx,uint8_t *buf,size_t cap,size_t *actual) {
+    struct sd_stream_ctx *c=vctx;
+    *actual=0;
+    if(!within(c->clock,c->start,&c->last,15000u))return -1;
+    return r5_fsys_read_file(c->reader,c->handle,buf,cap,actual)?-1:0;
+}
+
 void *r5_stage411_child(void *argument){
     struct r5_stage411_diagnostics *s=argument;struct r5f_index index;
     uint32_t slot,media[2],required,selected=2,tried=0;unsigned poll;
     clock_fn clock=0;sleep_fn sleep=0;uint64_t start,last,discovery;
     struct r5_fsys_reader reader={0};struct r5_fsys_api api;
-    uintptr_t handle=0;size_t used=0,got;int result=R5_IO_ERROR,cold;
+    uintptr_t handle=0;int result=R5_IO_ERROR,cold;
     int (*schedule)(int,int,const void *);int priority=0;
-    void *(*allocate)(size_t)=0;void (*release)(void *)=0;uint8_t *bytes=0;
     const struct timespec64 delay={0,100000000};
     unsigned selected_filter=0,persisted=0;
+    int lwb_early=0,dcal_early=0,emmc_ready=0;
     if(s!=&r5_stage411_state||!r5_session_current())return 0;
     cold=r5_session_cold_start();STORE(&s->entered,1);STORE(&s->exited,0);STORE(&s->terminal,0);
     s->bytes_read=s->read_calls=s->decoded_mask=0;s->attempts=0;s->selected_drive=0;
@@ -76,9 +92,14 @@ void *r5_stage411_child(void *argument){
     clock=(void *)r5_stage411_dlsym(0,"clock_gettime");sleep=(void *)r5_stage411_dlsym(0,"nanosleep");
     if(!clock||!sleep||now_ms(clock,&start))goto complete;
     if(!cold){result=R5_ABSENT;goto done;}
-    allocate=(void *)r5_stage411_dlsym(0,"malloc");release=(void *)r5_stage411_dlsym(0,"free");
-    if(!allocate||!release||(bytes=allocate(R5F_MAX+1))==0)goto done;
-    /* Select and persist exactly one package before any CP activation. */
+    /* Wait for internal eMMC mount before streaming SD -> R5NATIVE.NEW so peak heap stays <= 16 KiB. */
+    if(!r5_session_current()||now_ms(clock,&start))goto done;
+    last=start;
+    for(poll=0;poll<151;poll++){
+        if(!within(clock,start,&last,15000u))goto complete;
+        if(!r5_filter_store_available()){emmc_ready=1;break;}
+        if(poll==150||sleep(&delay,0))goto complete;
+    }
     if(!r5_session_current()||now_ms(clock,&start))goto done;
     last=start;discovery=start;
 scan:
@@ -93,30 +114,21 @@ scan:
                 if(state-1u<2u)required|=1u<<slot;
                 media[slot]=LOAD(&s->media[slot]);
             }
-            {
-                /* A slow/failed second slot must not hold a ready first slot.
-                 * Each candidate still requires its own scan completion. */
-                for(slot=0;slot<2;slot++)if((required&(1u<<slot))&&!(tried&(1u<<slot))&&LOAD(&s->scan.completed[slot])&&
-                     (media[slot]&0x40000000u)){selected=slot;break;}
-                if(selected==2){if((!required||poll>=299) && r5_scan_gate_ready(&s->scan) &&
-                    (!(required&1u)||(media[0]&0x80000000u)) &&
-                    (!(required&2u)||(media[1]&0x80000000u))){result=R5_ABSENT;goto done;}}
-                else break;
-            }
+            for(slot=0;slot<2;slot++)if((required&(1u<<slot))&&!(tried&(1u<<slot))&&LOAD(&s->scan.completed[slot])&&
+                 (media[slot]&0x40000000u)){selected=slot;break;}
+            if(selected==2){if((!required||poll>=299) && r5_scan_gate_ready(&s->scan) &&
+                (!(required&1u)||(media[0]&0x80000000u)) &&
+                (!(required&2u)||(media[1]&0x80000000u))){result=R5_ABSENT;goto done;}}
+            else break;
         }
         if(poll==300||sleep(&delay,0))goto done;
     }
     if(selected==2)goto done;
     s->selected_slot=selected;s->selected_drive=media[selected]&255u;
-    /* Runtime ADRP/ADD callback pointers; no absolute PIE relocations. */
     api.open=r5_native_fsys_open;api.read=r5_native_fsys_read;api.close=r5_native_fsys_close;
     if(r5_fsys_reader_init(&reader,&api,(char)s->selected_drive))goto done;
-    /* Card discovery has its own budget. A late ready callback leaves the
-     * complete read/close/validation budget available in this same boot. */
     if(now_ms(clock,&start))goto done;last=start;
     STORE(&s->child_phase,2);
-    /* Retry open failures only before reading; never call unknown errors absent.
-     * Every attempt is read-only. At most 3 attempts and 15s polling budget. */
     for(poll=0;poll<3;poll++) {
         r5_filter_service();
         if(!within(clock,start,&last,15000u))goto done;
@@ -125,83 +137,68 @@ scan:
         if(poll==2)goto other_card;
         if(sleep(&delay,0))goto done;
     }
-    while(used<R5F_MAX+1) {
-        if(!within(clock,start,&last,15000u))goto close;
-        got=0;
-        if(r5_fsys_read_file(&reader,handle,bytes+used,R5F_MAX+1-used,&got))goto close;
-        used+=got;
-        if(!got){result=R5_IMPORTED;break;}
-    }
-    if(used>R5F_MAX)result=R5_INVALID;
-close:
-    s->bytes_read=(uint32_t)used;s->read_calls=128u-reader.calls_remaining;
-    s->last_native_status=reader.last_native_status;
-    s->close_status=r5_fsys_close_file(&reader,handle);
-    if(s->close_status||!within(clock,start,&last,15000u))result=R5_IO_ERROR;
-    if(result==R5_IMPORTED) {
+    {
+        struct sd_stream_ctx sctx={&reader,handle,clock,start,last};
+        uint32_t streamed_bytes=0;
         STORE(&s->child_phase,3);
-        if(!used){r5f_empty(bytes);used=R5F_HEADER;}
-        result=r5f_index_bytes(bytes,used,&index)?R5_INVALID:R5_IMPORTED;
-        if(result==R5_IMPORTED)s->decoded_mask=index.mask;
+        int pub_rc=r5_filter_store_publish_stream(sd_stream_read,&sctx,&index,&streamed_bytes);
+        s->bytes_read=streamed_bytes;
+        s->read_calls=128u-reader.calls_remaining;
+        s->last_native_status=reader.last_native_status;
+        s->close_status=r5_fsys_close_file(&reader,handle);
+        if(!pub_rc && !s->close_status){
+            result=R5_IMPORTED;
+            s->decoded_mask=index.mask;
+        }else{
+            result=R5_INVALID;
+        }
     }
 other_card:
-    /* A ready card with no usable BIN must not hide a later-ready other card.
-     * At most one closed read (three open attempts) per physical slot. */
     if(result!=R5_IMPORTED && selected<2 && r5_session_current()){
         tried|=1u<<selected;
         required=0;for(slot=0;slot<2;slot++)if(LOAD(&s->scan.initial_status[slot])-1u<2u)required|=1u<<slot;
         if(required&~tried){
-            selected=2;used=0;result=R5_IO_ERROR;start=discovery;
+            selected=2;result=R5_IO_ERROR;start=discovery;
             if(now_ms(clock,&last))goto done;
             goto scan;
         }
     }
 done:
     if(r5_session_current()){
-        /* Publish the complete validated SD package before reading any CP data.
-         * Any uncertain/failed publish rereads the actual active eMMC file. */
-        /* Wait for internal mount readiness by read-only attempts. Publish is
-         * attempted exactly once: uncertain rename/fsync is never blindly retried. */
-        {int rc=-1;
-         int lwb_early=0,dcal_early=0;
-         /* On warm wake, already-booted LENSWB/DCAL only re-sync CP IPC without eMMC I/O;
-          * if cold boot failed/interrupted (!boot_done), defer until eMMC mount poll succeeds. */
-         if(!cold){
-             if(r5_lenswb_boot_done()){r5_lenswb_boot(s->media,0u,0);lwb_early=1;}
-             if(r5_dcal_boot_done()){r5_dcal_boot(s->media,0u,0);dcal_early=1;}
-         }
-         if(now_ms(clock,&start))goto complete;last=start;
-         for(poll=0;poll<151;poll++){
-             if(!within(clock,start,&last,15000u))goto complete;
-             rc=r5_filter_store_available();if(!rc)break;
-             if(poll==150||sleep(&delay,0))goto complete;
-         }
-         /* Decouple LENSWB & DCAL cold-boot/recovery import from filter store health. */
-         if(!lwb_early||!dcal_early){
-             uint32_t aux_req=0u;
-             if(cold){for(slot=0;slot<2u;slot++){uint32_t st=LOAD(&s->scan.initial_status[slot]);if(st-1u<2u)aux_req|=1u<<slot;}}
-             if(!lwb_early)r5_lenswb_boot(s->media,aux_req,cold);
-             if(!dcal_early)r5_dcal_boot(s->media,aux_req,cold);
-         }
-         if(result==R5_IMPORTED){
-             if(r5_filter_store_publish(bytes,used,&index)){
-                 result=R5_COMMIT_ERROR;rc=r5_filter_store_index(&index);
-                 if(rc)goto complete;
-             }
-         }else{
-             rc=r5_filter_store_index(&index);
-             if(rc==1){uint8_t empty[R5F_HEADER];r5f_empty(empty);if(r5f_index_bytes(empty,sizeof(empty),&index))goto complete;}
-             else if(rc)goto complete;
-         }
+        int rc=-1;
+        if(!cold){
+            if(r5_lenswb_boot_done()){r5_lenswb_boot(s->media,0u,0);lwb_early=1;}
+            if(r5_dcal_boot_done()){r5_dcal_boot(s->media,0u,0);dcal_early=1;}
         }
-        /* No complete package survives into selection/transport/E4 waits. */
-        if(bytes){release(bytes);bytes=0;}
+        if(!emmc_ready){
+            if(now_ms(clock,&start))goto complete;last=start;
+            for(poll=0;poll<151;poll++){
+                if(!within(clock,start,&last,15000u))goto complete;
+                if(!r5_filter_store_available()){emmc_ready=1;break;}
+                if(poll==150||sleep(&delay,0))goto complete;
+            }
+        }
+        if(!lwb_early||!dcal_early){
+            uint32_t aux_req=0u;
+            if(cold){for(slot=0;slot<2u;slot++){uint32_t st=LOAD(&s->scan.initial_status[slot]);if(st-1u<2u)aux_req|=1u<<slot;}}
+            if(!lwb_early)r5_lenswb_boot(s->media,aux_req,cold);
+            if(!dcal_early)r5_dcal_boot(s->media,aux_req,cold);
+        }
+        if(result!=R5_IMPORTED){
+            rc=r5_filter_store_index(&index);
+            /* rc==1 (absent) or rc==2 (residual legacy R5CUST4 / invalid): silently treat as empty catalog. */
+            if(rc==1 || rc==2){
+                uint8_t empty[R5F_HEADER];
+                r5f_empty(empty);
+                if(r5f_index_bytes(empty,sizeof(empty),&index))goto complete;
+            }else if(rc)goto complete;
+        }
         persisted=r5_filter_store_selection(&selected_filter,0)==R5_IMPORTED;
         if(!persisted)selected_filter=0;
         if(r5_session_current()&&!r5_filter_catalog_ready(&index,selected_filter,persisted))r5_filter_service();
     }
 complete:
-    if(bytes&&release)release(bytes);s->result=(uint32_t)result;
+    s->result=(uint32_t)result;
     STORE(&s->terminal,1);STORE(&s->exited,1);STORE(&s->child_phase,4);
     return (void *)(uintptr_t)(clock&&sleep);
 }
@@ -245,7 +242,6 @@ int r5_stage411_startup(void) {
     rc = create(&s->thread, attributes, r5_stage421_loop, s);
     s->attr_destroy_status = attr_destroy(attributes);
     s->status = rc;
-    /* Child may have already returned. Never overwrite its phase/counters. */
     __atomic_store_n(&s->launch_phase, rc ? 5u : 4u, __ATOMIC_RELEASE);
     return rc;
 refused:

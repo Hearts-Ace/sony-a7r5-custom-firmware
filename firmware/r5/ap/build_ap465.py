@@ -48,7 +48,7 @@ def main():
     raw=baseline.read_bytes();elf=ELFFile(io.BytesIO(raw));assert elf['e_phnum']==6
     native=json.loads((HERE/'contracts/native.json').read_text());native.update(layout_header(raw,elf,objects_dir))
     manifest=json.loads((HERE/'shared_sources.json').read_text())
-    main_sources=[HERE/name for name in ['r5_filter_file.c','r5_filter_store.c','r5_filter_runtime.c','r5_filter_boot.c','r5_runtime_session.c','r5_filter_dispatch.c','r5_lenswb.c','r5_dcal.c','job.c']]
+    main_sources=[HERE/name for name in ['r5_filter_file.c','r5_filter_store.c','r5_filter_runtime.c','r5_filter_boot.c','r5_runtime_session.c','r5_filter_dispatch.c','r5_lenswb.c','r5_dcal.c','r5_mlut.c','job.c']]
     main_sources += [HERE/'shared'/name for name in manifest['main']if name!='r5_sound_menu437.c']
     sound_menu=HERE/'shared/r5_sound_menu437.c'
     sound_sources=[HERE/'shared'/name for name in manifest['sound']]
@@ -56,7 +56,7 @@ def main():
     sources=main_sources+[sound_menu,amalgam];objects=[];commands=[]
     for source in sources:
         obj=objects_dir/(source.stem+('_asm'if source.suffix=='.S'else'')+'.o')
-        cmd=['clang','--target=aarch64-none-elf','-Oz','-ffreestanding','-fno-builtin','-fno-stack-protector','-fno-unwind-tables','-fno-asynchronous-unwind-tables','-ffunction-sections','-fdata-sections','-mno-outline-atomics','-mllvm','-enable-machine-outliner=always','-mllvm','-machine-outliner-reruns=2','-mllvm','-enable-merge-functions','-fno-jump-tables','-Wall','-Wextra','-Werror','-Wno-misleading-indentation','-I',str(HERE),'-I',str(HERE.parent/'common'),'-I',str(HERE/'shared'),'-I',str(objects_dir)]
+        cmd=['clang','--target=aarch64-none-elf','-Oz','-ffreestanding','-fno-builtin','-fno-stack-protector','-fno-unwind-tables','-fno-asynchronous-unwind-tables','-ffunction-sections','-fdata-sections','-mno-outline-atomics','-mllvm','-enable-machine-outliner=always','-mllvm','-machine-outliner-reruns=2','-mllvm','-enable-merge-functions','-fno-jump-tables','-DR5_MLUT_DIAG_HELP','-Wall','-Wextra','-Werror','-Wno-misleading-indentation','-I',str(HERE),'-I',str(HERE.parent/'common'),'-I',str(HERE/'shared'),'-I',str(objects_dir)]
         if source.suffix!='.S':cmd+=['-std=c11']
         if source.suffix=='.c' and source.name not in ['r5_stage411_hooks.c','ui_draw.c']:cmd+=['-mgeneral-regs-only']
         if source in [sound_menu,amalgam]:cmd+=['-DR5SS_SHARED_MEMSET','-I',str(HERE/'shared/include')]
@@ -92,6 +92,13 @@ def main():
         for s in elf.iter_segments():
             if s['p_type']=='PT_LOAD'and s['p_vaddr']<=va<s['p_vaddr']+s['p_filesz']:return s['p_offset']+va-s['p_vaddr']
         raise ValueError(hex(va))
+    # PID 0x692, its stock direct read and all 16 PP/PP-LUT row identities.
+    assert raw[off(0x28ae500):off(0x28ae500)+20].hex()=='80b202b000602a910080409100a03691c0035fd6'
+    assert raw[off(0x1c24324):off(0x1c24324)+8].hex()=='77283294140040b9'
+    for value in range(16):
+        row=off(0x3f5ac80+128*value)
+        assert struct.unpack_from('<II',raw,row)==(0x867+value,)*2
+        assert struct.unpack_from('<II',raw,row+0x34)==(value,0x692)
     plan=json.loads((HERE/'contracts/patches.json').read_text());patches={r['va']:r for r in plan['patches']}
     for name,site,before in STARTUP_HOOKS:patches[site]=dict(va=site,kind='B',symbol='r5_stage411_'+name+'_hook',before=before)
     for va in CREATE:patches[va]=dict(va=va,kind='BL',symbol='r5_ui_create_hook',before='00013fd6')
@@ -111,7 +118,7 @@ def main():
     image,rows,menu_report=patch_menu_parent(image,rxfile,code,audit,rx_capacity=CAPACITY);changes+=rows
     plt=elf.get_section_by_name('.rela.plt');assert EXTRA_RX==plt['sh_addr']+120 and EXTRA_BYTES==plt['sh_size']-120
     edit(plt['sh_offset']+120,extra['data'])
-    # Preserve native secondary identity for registered private menu IDs.
+    # Preserve native secondary identity for registered private menu IDs (0x635..0x639).
     at=align(menu_report['final_rx_bytes'],16);wrapper=RX+at;entry=0x1bd2020
     delta=(0x5959000//4096)-((wrapper+48)//4096);assert -(1<<20)<=delta<(1<<20)
     adrp=0x90000000|((delta&3)<<29)|(((delta>>2)&0x7ffff)<<5)
@@ -145,6 +152,6 @@ def main():
     for name in ['.dynsym','.dynstr','.init_array','.fini_array']:assert elf.get_section_by_name(name).data()==finalelf.get_section_by_name(name).data()
     (out/'appFw.so').write_bytes(image);(out/'runtime_rx.bin').write_bytes(code);(out/'runtime_extra_rx.bin').write_bytes(extra['data'])
     save(out/'module_audit.json',dict(**audit,commands=commands,section_gc=gc,extra_rx_bytes=len(extra['data']),sources={str(p.relative_to(HERE)):sha(p)for p in sorted(set(main_sources+[sound_menu]+sound_sources))}))
-    save(out/'ap_build.json',dict(passed=True,version='4.85',sha256=digest(image),bytes=len(image),stock_recipe=baseline_report,reverse_to_baseline_exact=True,patches=changes,menu_parent=menu_report,fn=fn_report,rx_bytes=final_rx_size,bss_bytes=memory,all_features_linked_once=True,legacy_bank_flow_present=False,device_tested=False))
-    print(json.dumps(dict(passed=True,version='4.85',AP_sha256=digest(image),bytes=len(image),rx_bytes=final_rx_size,bss_bytes=memory)))
+    save(out/'ap_build.json',dict(passed=True,version='5.07',sha256=digest(image),bytes=len(image),stock_recipe=baseline_report,reverse_to_baseline_exact=True,patches=changes,menu_parent=menu_report,fn=fn_report,rx_bytes=final_rx_size,bss_bytes=memory,all_features_linked_once=True,legacy_bank_flow_present=False,device_tested=False))
+    print(json.dumps(dict(passed=True,version='5.07',AP_sha256=digest(image),bytes=len(image),rx_bytes=final_rx_size,bss_bytes=memory)))
 if __name__=='__main__':main()
